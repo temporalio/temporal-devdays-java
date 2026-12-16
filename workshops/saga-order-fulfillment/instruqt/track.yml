@@ -27,10 +27,10 @@ description: |-
   an Activity and a Worker are.
 icon: ""
 tags:
-- compensation
 - temporal
-- saga
 - java
+- saga
+- compensation
 - patterns
 owner: temporal
 developers:
@@ -58,5 +58,5 @@ lab_config:
   hideStopButton: false
   default_layout: AssignmentLeft
   default_layout_sidebar_size: 33
-checksum: "8643520818892938123"
+checksum: "658244255710250468"
 enhanced_loading: false

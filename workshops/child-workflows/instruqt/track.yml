@@ -21,10 +21,10 @@ description: |-
   and a Worker are.
 icon: ""
 tags:
-- child-workflows
 - temporal
 - java
 - patterns
+- child-workflows
 owner: temporal
 developers:
 - nikolay.advolodkin@temporal.io
@@ -49,5 +49,5 @@ lab_config:
   hideStopButton: false
   default_layout: AssignmentLeft
   default_layout_sidebar_size: 33
-checksum: "4010562100412242278"
+checksum: "18348538354254951138"
 enhanced_loading: false
