@@ -1,8 +1,10 @@
 ---
 slug: register-the-handler
+id: 2z8gu1kwye8j
 type: challenge
-title: "4. Register the Handler"
-teaser: "Give Compliance its own Worker, in its own Namespace, and make it answer Nexus calls."
+title: 4. Register the Handler
+teaser: Give Compliance its own Worker, in its own Namespace, and make it answer Nexus
+  calls.
 notes:
 - type: text
   contents: |-
@@ -16,18 +18,21 @@ notes:
     `ComplianceWorkflow` and its Activity, but nothing tells it to answer Nexus
     calls yet.
 tabs:
-- title: Code
+- id: 4hxamz9yizl6
+  title: Code
   type: service
   hostname: workshop
   path: /?folder=/root/workshop/nexus-payments-compliance
   port: 8080
-- title: Lab
+- id: fs6iewj892ap
+  title: Lab
   type: service
   hostname: workshop
   path: /
   port: 8090
 difficulty: advanced
 timelimit: 900
+enhanced_loading: null
 ---
 
 # Predict

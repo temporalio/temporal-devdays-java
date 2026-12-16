@@ -1,8 +1,9 @@
 ---
 slug: write-the-contract
+id: wiijnyihqsol
 type: challenge
-title: "2. Write the Contract"
-teaser: "Turn ComplianceNexusService into a Nexus Service: the menu Compliance offers."
+title: 2. Write the Contract
+teaser: 'Turn ComplianceNexusService into a Nexus Service: the menu Compliance offers.'
 notes:
 - type: text
   contents: |-
@@ -14,18 +15,21 @@ notes:
     With Nexus, the two teams share only a contract: the names of the calls and
     their input and result types. Compliance's code stays Compliance's.
 tabs:
-- title: Code
+- id: vmxq1yyajrz3
+  title: Code
   type: service
   hostname: workshop
   path: /?folder=/root/workshop/nexus-payments-compliance
   port: 8080
-- title: Lab
+- id: lpuexqcmsub0
+  title: Lab
   type: service
   hostname: workshop
   path: /
   port: 8090
 difficulty: advanced
 timelimit: 900
+enhanced_loading: null
 ---
 
 # Predict

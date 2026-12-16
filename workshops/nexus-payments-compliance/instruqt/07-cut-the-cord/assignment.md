@@ -1,8 +1,10 @@
 ---
 slug: cut-the-cord
+id: gek1jeyifqqg
 type: challenge
-title: "7. Cut the Cord, Then Break It Again"
-teaser: "Delete the last coupling, then take Compliance down and make it fail. Payments keeps going."
+title: 7. Cut the Cord, Then Break It Again
+teaser: Delete the last coupling, then take Compliance down and make it fail. Payments
+  keeps going.
 notes:
 - type: text
   contents: |-
@@ -15,18 +17,21 @@ notes:
     Then repeat Challenge 1's outage, this time on Compliance alone, and make
     Compliance fail on demand with the dock's **Compliance failure rate**.
 tabs:
-- title: Code
+- id: dnqushs8zsap
+  title: Code
   type: service
   hostname: workshop
   path: /?folder=/root/workshop/nexus-payments-compliance
   port: 8080
-- title: Lab
+- id: 1sj2eyxxaxcr
+  title: Lab
   type: service
   hostname: workshop
   path: /
   port: 8090
 difficulty: advanced
 timelimit: 1140
+enhanced_loading: null
 ---
 
 # Predict

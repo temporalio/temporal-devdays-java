@@ -1,8 +1,9 @@
 ---
 slug: call-through-nexus
+id: mjvxfjhnl5t0
 type: challenge
-title: "6. Call Compliance Through Nexus"
-teaser: "Make the compliance field a Nexus stub. The line that calls it does not change."
+title: 6. Call Compliance Through Nexus
+teaser: Make the compliance field a Nexus stub. The line that calls it does not change.
 notes:
 - type: text
   contents: |-
@@ -15,18 +16,21 @@ notes:
     Build it as a Nexus stub instead, and the same call goes to Compliance's
     Namespace, durably.
 tabs:
-- title: Code
+- id: 1bndcyizbjge
+  title: Code
   type: service
   hostname: workshop
   path: /?folder=/root/workshop/nexus-payments-compliance
   port: 8080
-- title: Lab
+- id: vlpxazf9llbk
+  title: Lab
   type: service
   hostname: workshop
   path: /
   port: 8090
 difficulty: advanced
 timelimit: 960
+enhanced_loading: null
 ---
 
 # Predict

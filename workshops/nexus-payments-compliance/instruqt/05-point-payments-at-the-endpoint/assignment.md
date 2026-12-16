@@ -1,8 +1,9 @@
 ---
 slug: point-payments-at-the-endpoint
+id: yvcuogmc3hnp
 type: challenge
-title: "5. Point Payments at the Endpoint"
-teaser: "Create compliance-endpoint, then tell Payments that it serves ComplianceNexusService."
+title: 5. Point Payments at the Endpoint
+teaser: Create compliance-endpoint, then tell Payments that it serves ComplianceNexusService.
 notes:
 - type: text
   contents: |-
@@ -15,18 +16,21 @@ notes:
     You create the Endpoint once, then map the Service to it on the Payments side.
     Nothing calls it yet, so payments keep completing between the two steps.
 tabs:
-- title: Code
+- id: 9ujn5jpedijj
+  title: Code
   type: service
   hostname: workshop
   path: /?folder=/root/workshop/nexus-payments-compliance
   port: 8080
-- title: Lab
+- id: xlggs9eg507m
+  title: Lab
   type: service
   hostname: workshop
   path: /
   port: 8090
 difficulty: advanced
 timelimit: 960
+enhanced_loading: null
 ---
 
 # Predict

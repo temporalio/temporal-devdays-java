@@ -1,8 +1,10 @@
 ---
 slug: run-the-monolith
+id: iyjiobx8idqf
 type: challenge
-title: "1. Run the Monolith, Then Break It"
-teaser: "One Worker runs both teams' code. Send payments, stop that Worker, and watch everything stop."
+title: 1. Run the Monolith, Then Break It
+teaser: One Worker runs both teams' code. Send payments, stop that Worker, and watch
+  everything stop.
 notes:
 - type: text
   contents: |-
@@ -36,18 +38,21 @@ notes:
     **Handler.** The kitchen: Compliance's code that serves each call, here by
     starting a Workflow Compliance already owns.
 tabs:
-- title: Code
+- id: adzrjbbfgvz4
+  title: Code
   type: service
   hostname: workshop
   path: /?folder=/root/workshop/nexus-payments-compliance
   port: 8080
-- title: Lab
+- id: lmv0g4rxajc4
+  title: Lab
   type: service
   hostname: workshop
   path: /
   port: 8090
 difficulty: advanced
 timelimit: 960
+enhanced_loading: null
 ---
 
 # Predict

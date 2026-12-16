@@ -1,8 +1,10 @@
 ---
 slug: write-the-handler
+id: fggpuwrm7lul
 type: challenge
-title: "3. Write the Handler"
-teaser: "Serve checkCompliance by starting the ComplianceWorkflow that Compliance already owns."
+title: 3. Write the Handler
+teaser: Serve checkCompliance by starting the ComplianceWorkflow that Compliance already
+  owns.
 notes:
 - type: text
   contents: |-
@@ -14,18 +16,21 @@ notes:
     Compliance already has a durable `ComplianceWorkflow` that runs the check and
     retries it when it fails. The handler's only job is to start it.
 tabs:
-- title: Code
+- id: loyr5aitdawb
+  title: Code
   type: service
   hostname: workshop
   path: /?folder=/root/workshop/nexus-payments-compliance
   port: 8080
-- title: Lab
+- id: wgyp3hksb0z0
+  title: Lab
   type: service
   hostname: workshop
   path: /
   port: 8090
 difficulty: advanced
 timelimit: 1020
+enhanced_loading: null
 ---
 
 # Predict

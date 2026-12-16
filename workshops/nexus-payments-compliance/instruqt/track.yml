@@ -1,7 +1,9 @@
 slug: nexus-java
-title: "Nexus: Call Another Team's Workflow (Java)"
+id: lc1mnxg00hbf
+title: 'Nexus: Call Another Team''s Workflow (Java)'
 teaser: Two teams share one Worker, so one team's outage stops the other. Split them
-  with Nexus, one change at a time, then break Compliance and watch Payments keep going.
+  with Nexus, one change at a time, then break Compliance and watch Payments keep
+  going.
 description: |-
   Payments and Compliance run in one Worker, in one Namespace. When Compliance
   breaks, every payment stops, even the ones that never needed it.
@@ -26,8 +28,8 @@ description: |-
   an Activity, a Worker and a Namespace are.
 icon: ""
 tags:
-- java
 - temporal
+- java
 - nexus
 owner: temporal
 developers:
@@ -52,4 +54,5 @@ lab_config:
   hideStopButton: false
   default_layout: AssignmentLeft
   default_layout_sidebar_size: 33
+checksum: "10290110467745699833"
 enhanced_loading: false
