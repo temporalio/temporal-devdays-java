@@ -2,7 +2,7 @@
 slug: point-payments-at-the-endpoint
 type: challenge
 title: "5. Point Payments at the Endpoint"
-teaser: Create compliance-endpoint, then tell Payments that it serves ComplianceNexusService.
+teaser: "Create compliance-endpoint, then tell Payments that it serves ComplianceNexusService."
 notes:
 - type: text
   contents: |-

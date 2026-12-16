@@ -2,7 +2,7 @@
 slug: write-the-contract
 type: challenge
 title: "2. Write the Contract"
-teaser: Turn ComplianceNexusService into a Nexus Service: the menu Compliance offers.
+teaser: "Turn ComplianceNexusService into a Nexus Service: the menu Compliance offers."
 notes:
 - type: text
   contents: |-

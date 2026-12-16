@@ -2,7 +2,7 @@
 slug: call-through-nexus
 type: challenge
 title: "6. Call Compliance Through Nexus"
-teaser: Make the compliance field a Nexus stub. The line that calls it does not change.
+teaser: "Make the compliance field a Nexus stub. The line that calls it does not change."
 notes:
 - type: text
   contents: |-

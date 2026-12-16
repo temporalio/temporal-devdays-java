@@ -3,6 +3,7 @@
 # the tabs, the Predict block and the feedback block stay identical in every
 # Challenge. Edit the copy here, then run:
 #   python3 scenes/assignments.py && python3 ../../scripts/check-snippets.py . --fix
+import json
 import os
 import re
 
@@ -57,7 +58,7 @@ def front(slug, n, title, teaser, notes, minutes):
     notes_yaml = "\n".join(
         "- type: text\n  contents: |-\n" + "\n".join(("    " + l) if l else "" for l in note.strip("\n").split("\n"))
         for note in notes)
-    return (f"---\nslug: {slug[3:]}\n{idline}type: challenge\ntitle: \"{n}. {title}\"\nteaser: {teaser}\n"
+    return (f"---\nslug: {slug[3:]}\n{idline}type: challenge\ntitle: \"{n}. {title}\"\nteaser: {json.dumps(teaser, ensure_ascii=False)}\n"
             f"notes:\n{notes_yaml}\n{tabs}\ndifficulty: advanced\ntimelimit: {minutes * 60 + 600}\n---\n\n")
 
 

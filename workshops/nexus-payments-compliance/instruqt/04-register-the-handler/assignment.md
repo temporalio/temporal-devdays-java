@@ -2,7 +2,7 @@
 slug: register-the-handler
 type: challenge
 title: "4. Register the Handler"
-teaser: Give Compliance its own Worker, in its own Namespace, and make it answer Nexus calls.
+teaser: "Give Compliance its own Worker, in its own Namespace, and make it answer Nexus calls."
 notes:
 - type: text
   contents: |-

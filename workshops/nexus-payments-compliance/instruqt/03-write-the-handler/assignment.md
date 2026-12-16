@@ -2,7 +2,7 @@
 slug: write-the-handler
 type: challenge
 title: "3. Write the Handler"
-teaser: Serve checkCompliance by starting the ComplianceWorkflow that Compliance already owns.
+teaser: "Serve checkCompliance by starting the ComplianceWorkflow that Compliance already owns."
 notes:
 - type: text
   contents: |-

@@ -2,7 +2,7 @@
 slug: cut-the-cord
 type: challenge
 title: "7. Cut the Cord, Then Break It Again"
-teaser: Delete the last coupling, then take Compliance down and make it fail. Payments keeps going.
+teaser: "Delete the last coupling, then take Compliance down and make it fail. Payments keeps going."
 notes:
 - type: text
   contents: |-

@@ -2,7 +2,7 @@
 slug: run-the-monolith
 type: challenge
 title: "1. Run the Monolith, Then Break It"
-teaser: One Worker runs both teams' code. Send payments, stop that Worker, and watch everything stop.
+teaser: "One Worker runs both teams' code. Send payments, stop that Worker, and watch everything stop."
 notes:
 - type: text
   contents: |-
