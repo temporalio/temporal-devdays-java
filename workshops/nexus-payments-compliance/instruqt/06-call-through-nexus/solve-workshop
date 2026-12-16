@@ -1,0 +1,27 @@
+#!/bin/bash
+# ABOUTME: Skip for Challenge 6. Splices only "TODO 5" from solution/ into the
+# learner's PaymentProcessingWorkflowImpl.java, keeping their own work everywhere else (the original is
+# saved as PaymentProcessingWorkflowImpl.java.bak). Then restarts Payments on the new code and sends one batch through Nexus.
+set -euxo pipefail
+W=/root/workshop/nexus-payments-compliance
+
+workshop-solve "$W/exercise" "$W/solution" \
+    src/main/java/io/temporal/devdays/nexus/payments/PaymentProcessingWorkflowImpl.java "TODO 5"
+count() {
+    temporal workflow count --address 127.0.0.1:7233 --namespace payments-namespace \
+        --query "WorkflowType=\"PaymentProcessingWorkflow\" AND ExecutionStatus=\"$1\"" 2>/dev/null \
+        | grep -oE "[0-9]+" | head -1
+}
+wait_payments_done() {
+    for _ in $(seq 1 120); do
+        [ "$(count Running)" = "0" ] && return 0
+        sleep 1
+    done
+    return 1
+}
+panelctl restart payments
+panelctl start compliance
+panelctl wait payments
+panelctl wait compliance
+panelctl send
+wait_payments_done

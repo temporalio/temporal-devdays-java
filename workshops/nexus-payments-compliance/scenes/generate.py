@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+# ABOUTME: Generates the Track's Predict scenes: animated SVGs (SMIL, no script, so
+# they play inside an <img> in an assignment) in assets/. Each Challenge has a
+# "-predict" scene shown with the question and a "-reveal" scene that plays out what
+# really happens. Re-run after editing: python3 scenes/generate.py
+import html
+import os
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "instruqt", "assets")
+W, H = 760, 300
+T = 9  # seconds per loop; every animation shares it so the scene stays in step
+
+C = dict(bg="#f4f5f9", surface="#ffffff", line="#d9dbe6", ink="#141414", muted="#5b5d6e",
+         accent="#444ce7", soft="#e7e8fd", ok="#0d8a5c", oksoft="#daf5e9", now="#b86b00",
+         nowsoft="#fdf0d6", bad="#c2362c", badsoft="#fbe2df", pay="#2f6fde", comp="#8a3ffc", code="#111114")
+FONT = "font-family='Instrument Sans, system-ui, -apple-system, Segoe UI, sans-serif'"
+MONO = "font-family='JetBrains Mono, ui-monospace, Menlo, monospace'"
+
+
+def kt(*ts):
+    """keyTimes from seconds."""
+    return ";".join(f"{t / T:.4f}" for t in ts)
+
+
+def anim(attr, values, times, mode="linear"):
+    return (f"<animate attributeName='{attr}' values='{';'.join(map(str, values))}' keyTimes='{kt(*times)}' "
+            f"dur='{T}s' repeatCount='indefinite' calcMode='{mode}'/>")
+
+
+def move(points, times):
+    vals = ";".join(f"{x},{y}" for x, y in points)
+    return (f"<animateTransform attributeName='transform' type='translate' values='{vals}' keyTimes='{kt(*times)}' "
+            f"dur='{T}s' repeatCount='indefinite' calcMode='spline' "
+            f"keySplines='{';'.join(['.4 0 .2 1'] * (len(points) - 1))}'/>")
+
+
+def text(x, y, s, size=13, color=C["ink"], weight=500, anchor="start", mono=False, extra=""):
+    return (f"<text x='{x}' y='{y}' font-size='{size}' fill='{color}' font-weight='{weight}' text-anchor='{anchor}' "
+            f"{MONO if mono else FONT} {extra}>{s}</text>")
+
+
+def namespace(x, y, w, h, name, color):
+    return (f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='14' fill='{C['surface']}' stroke='{color}' "
+            f"stroke-width='1.5' stroke-dasharray='6 5'/>"
+            f"<rect x='{x + 14}' y='{y - 11}' width='{len(name) * 7.4 + 18}' height='22' rx='11' fill='{color}'/>"
+            + text(x + 23, y + 4.5, name, 12, "#fff", 600, mono=True))
+
+
+def box(x, y, w, h, label, sub=None, color=C["ink"], fill=C["surface"], extra=""):
+    s = f"<g {extra}><rect x='{x}' y='{y}' width='{w}' height='{h}' rx='10' fill='{fill}' stroke='{color}' stroke-width='1.5'/>"
+    s += text(x + w / 2, y + (h / 2 + 4 if sub is None else h / 2 - 2), label, 13, color, 600, "middle")
+    if sub:
+        s += text(x + w / 2, y + h / 2 + 14, sub, 11, C["muted"], 500, "middle", mono=True)
+    return s + "</g>"
+
+
+def worker(x, y, label, alive_times=None, w=150):
+    """A Worker chip. alive_times: list of (t, alive) switch points; None = always up."""
+    s = f"<g><rect x='{x}' y='{y}' width='{w}' height='30' rx='15' fill='{C['oksoft']}'>"
+    if alive_times:
+        vals, ts = zip(*[(C["oksoft"] if a else C["badsoft"], t) for t, a in alive_times])
+        s += anim("fill", vals, ts, "discrete")
+    s += "</rect>"
+    s += f"<circle cx='{x + 16}' cy='{y + 15}' r='4.5' fill='{C['ok']}'>"
+    if alive_times:
+        vals, ts = zip(*[(C["ok"] if a else C["bad"], t) for t, a in alive_times])
+        s += anim("fill", vals, ts, "discrete")
+    s += "</circle>"
+    s += text(x + 28, y + 19.5, label, 12.5, C["ink"], 600)
+    if alive_times:
+        vals, ts = zip(*[("0" if a else "1", t) for t, a in alive_times])
+        s += (f"<g opacity='0'>{anim('opacity', vals, ts, 'discrete')}"
+              f"<line x1='{x + w + 6}' y1='{y + 9}' x2='{x + w + 18}' y2='{y + 21}' stroke='{C['bad']}' stroke-width='2.5' stroke-linecap='round'/>"
+              f"<line x1='{x + w + 18}' y1='{y + 9}' x2='{x + w + 6}' y2='{y + 21}' stroke='{C['bad']}' stroke-width='2.5' stroke-linecap='round'/></g>")
+    return s + "</g>"
+
+
+def dot(label, points, times, color=C["pay"], fade=None):
+    s = f"<g>{move(points, times)}"
+    if fade:
+        s += anim("opacity", fade[0], fade[1])
+    s += (f"<circle r='13' fill='{color}'/>" + text(0, 4.5, label, 11, "#fff", 700, "middle"))
+    return s + "</g>"
+
+
+def caption(lines, times=None):
+    """Captions along the bottom. lines: list of (text, t_from, t_to); None times = always."""
+    s = ""
+    for i, (msg, a, b) in enumerate(lines):
+        s += f"<g opacity='{0 if a is not None else 1}'>"
+        if a is not None:
+            s += anim("opacity", [0, 0, 1, 1, 0, 0], [0, max(0, a - .01), a + .25, b - .25, b, T])
+        s += text(W / 2, H - 16, msg, 14, C["ink"], 600, "middle") + "</g>"
+    return s
+
+
+def svg(name, body, title):
+    doc = (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}' height='{H}' role='img' aria-label='{html.escape(title)}'>"
+           f"<title>{html.escape(title)}</title><rect width='{W}' height='{H}' rx='16' fill='{C['bg']}'/>{body}</svg>")
+    with open(os.path.join(OUT, name + ".svg"), "w") as f:
+        f.write(doc + "\n")
+
+
+def check(x, y, t_on, color=C["ok"]):
+    return (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1], [0, t_on, t_on + .3, T])}"
+            f"<circle cx='{x}' cy='{y}' r='11' fill='{color}'/>"
+            f"<path d='M{x - 5} {y} l3.5 3.5 6.5 -7' stroke='#fff' stroke-width='2.4' fill='none' stroke-linecap='round'/></g>")
+
+
+def hourglass(x, y, t_on, t_off=T):
+    return (f"<g opacity='0'>{anim('opacity', [0, 0, 1, .35, 1, .35, 1, 0, 0], [0, t_on, t_on + .3, t_on + .9, t_on + 1.5, t_on + 2.1, min(t_off - .3, t_on + 2.7), t_off, T])}"
+            f"<circle cx='{x}' cy='{y}' r='11' fill='{C['now']}'/>" + text(x, y + 4, "…", 13, "#fff", 700, "middle") + "</g>")
+
+
+os.makedirs(OUT, exist_ok=True)
+
+# --------------------------------------------------------------------------- 1: the monolith
+def monolith(reveal):
+    b = namespace(30, 40, 700, 190, "payments-namespace", C["pay"])
+    b += box(60, 95, 130, 56, "Send payments", None, C["accent"], C["soft"])
+    b += box(430, 70, 270, 120, "", None, C["muted"])
+    b += text(445, 92, "One Worker runs everything", 12, C["muted"], 600)
+    b += box(445, 105, 115, 46, "Payments", "validate · pay", C["pay"])
+    b += box(570, 105, 115, 46, "Compliance", "check", C["comp"])
+    alive = [(0, True), (2.6, False), (T, False)] if reveal else None
+    b += worker(495, 157, "Monolith Worker", alive, 160)
+    q = [(250, 123), (290, 123), (330, 123)]
+    if not reveal:
+        for i, (lbl, done_y) in enumerate((("A", 70), ("C", 123), ("D", 176))):
+            t0 = .6 + i * .5
+            b += dot(lbl, [(190, 123), (190, 123), (500, 128), (720, done_y), (720, done_y)],
+                     [0, t0, t0 + 1.6, t0 + 3, T], fade=([0, 1, 1, 1, 0, 0], [0, t0, t0 + 3, t0 + 3.5, t0 + 3.8, T]))
+        b += caption([("Three payments go in. The Monolith Worker runs all of it, then they finish.", None, None)])
+    else:
+        for i, lbl in enumerate("ACD"):
+            t0 = 2.8 + i * .4
+            b += dot(lbl, [(190, 123), (190, 123), q[i], q[i]], [0, t0, t0 + 1.2, T],
+                     fade=([0, 1, 1, 1, .45, 1, .45, 1], [0, t0, t0 + 1.2, t0 + 1.8, t0 + 2.4, t0 + 3, t0 + 3.6, T]))
+        b += caption([("The Monolith Worker stops…", .2, 2.9),
+                      ("…and every payment waits. Even TXN-D, which never needed Compliance.", 3.2, T)])
+    return b
+
+
+svg("01-predict", monolith(False), "Three payments run through one Monolith Worker that does both Payments and Compliance")
+svg("01-reveal", monolith(True), "The Monolith Worker stops and all three payments wait, TXN-D included")
+
+# --------------------------------------------------------------------------- 2: the contract
+def contract(reveal):
+    b = namespace(30, 40, 250, 190, "payments-namespace", C["pay"])
+    b += namespace(480, 40, 250, 190, "compliance-namespace", C["comp"])
+    b += box(60, 100, 190, 56, "PaymentProcessing", "Workflow", C["pay"])
+    b += box(510, 100, 190, 56, "ComplianceChecker", "Compliance's code", C["comp"])
+    if not reveal:
+        b += f"<g>{anim('opacity', [1, .4, 1], [0, T / 2, T])}" + box(318, 92, 124, 72, "?", "what to call", C["muted"]) + "</g>"
+        b += caption([("Payments needs Compliance's answer. What should it depend on?", None, None)])
+    else:
+        card = (f"<rect x='300' y='72' width='160' height='118' rx='10' fill='{C['surface']}' stroke='{C['accent']}' stroke-width='2'/>"
+                + text(380, 94, "@Service", 12, C["accent"], 700, "middle", True)
+                + text(380, 112, "ComplianceNexusService", 11, C["ink"], 700, "middle", True)
+                + f"<line x1='312' y1='122' x2='448' y2='122' stroke='{C['line']}'/>"
+                + text(380, 142, "@Operation", 11.5, C["accent"], 700, "middle", True)
+                + text(380, 160, "checkCompliance(req)", 11, C["ink"], 500, "middle", True)
+                + text(380, 178, "→ ComplianceResult", 11, C["muted"], 500, "middle", True))
+        b += f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1], [0, .4, 1.2, T])}{card}</g>"
+        b += (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1], [0, 2, 2.6, T])}"
+              f"<path d='M250 128 H296' stroke='{C['pay']}' stroke-width='2.5' marker-end='url(#ar)'/>"
+              f"<path d='M464 128 H506' stroke='{C['comp']}' stroke-width='2' stroke-dasharray='4 4'/>"
+              + text(273, 120, "uses", 11, C["pay"], 600, "middle") + text(485, 120, "serves", 11, C["comp"], 600, "middle") + "</g>")
+        b = ("<defs><marker id='ar' viewBox='0 0 10 10' refX='8' refY='5' markerWidth='7' markerHeight='7' orient='auto'>"
+             f"<path d='M0 0 L10 5 L0 10z' fill='{C['pay']}'/></marker></defs>") + b
+        b += caption([("The menu: one interface both teams share. Payments never imports Compliance's code.", 2.4, T)])
+    return b
+
+
+svg("02-predict", contract(False), "Payments and Compliance in two Namespaces, with a question mark between them")
+svg("02-reveal", contract(True), "A shared ComplianceNexusService interface sits between the two teams")
+
+# --------------------------------------------------------------------------- 3: the handler
+def handler(reveal):
+    b = namespace(250, 40, 480, 190, "compliance-namespace", C["comp"])
+    b += box(40, 104, 150, 50, "a Nexus call", "checkCompliance", C["accent"], C["soft"])
+    b += box(280, 104, 140, 50, "Handler", "checkCompliance()", C["comp"])
+    if not reveal:
+        b += dot("A", [(190, 129), (190, 129), (276, 129), (276, 129)], [0, 1, 2.2, T], C["pay"])
+        b += f"<g>{anim('opacity', [1, .35, 1], [0, T / 2, T])}" + box(470, 92, 220, 74, "?", "what runs the check", C["muted"]) + "</g>"
+        b += caption([("A call reaches Compliance's handler. What should the handler do with it?", None, None)])
+    else:
+        b += dot("A", [(190, 129), (190, 129), (276, 129), (470, 129), (470, 129), (276, 129), (190, 129), (190, 129)],
+                 [0, .6, 1.8, 3.2, 5.6, 6.8, 8, T], C["pay"])
+        b += (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1, 0, 0], [0, 2.6, 3.2, 7.6, 8.2, T])}"
+              + box(470, 92, 230, 74, "ComplianceWorkflow", "started by the handler", C["comp"], "#f4ecff")
+              + "</g>")
+        b += (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1, 0, 0], [0, 3.6, 4, 5.4, 5.8, T])}"
+              + text(585, 190, "runs the check Activity, retries if it fails", 11.5, C["comp"], 600, "middle") + "</g>")
+        b += check(680, 129, 5.4)
+        b += caption([("fromWorkflowMethod: the handler starts a ComplianceWorkflow…", .6, 4.6),
+                      ("…and its result goes back to the caller.", 4.8, T)])
+    return b
+
+
+svg("03-predict", handler(False), "A Nexus call arrives at Compliance's handler")
+svg("03-reveal", handler(True), "The handler starts a ComplianceWorkflow and returns its result")
+
+# --------------------------------------------------------------------------- 4: register
+def register(reveal):
+    b = namespace(30, 40, 700, 190, "compliance-namespace", C["comp"])
+    b += text(60, 82, "Task Queue: compliance-risk", 12, C["muted"], 600, mono=True)
+    lanes = [("Workflow tasks", True), ("Activity tasks", True), ("Nexus tasks", False)]
+    for i, (lbl, on) in enumerate(lanes):
+        y = 100 + i * 36
+        color = C["comp"] if on else C["muted"]
+        b += f"<rect x='60' y='{y}' width='400' height='26' rx='6' fill='{C['surface']}' stroke='{C['line']}'/>"
+        b += text(72, y + 17.5, lbl, 12, color, 600)
+        if not on:
+            if reveal:
+                b += (f"<rect x='60' y='{y}' width='400' height='26' rx='6' fill='none' stroke='{C['accent']}' stroke-width='2' opacity='0'>"
+                      f"{anim('opacity', [0, 0, 1, 1], [0, 2.2, 2.6, T])}</rect>")
+    b += worker(520, 132, "Compliance Worker", None, 180)
+    for i in range(2):
+        y = 113 + i * 36
+        b += f"<path d='M460 {y} C490 {y} 490 147 520 147' stroke='{C['comp']}' stroke-width='1.6' fill='none'/>"
+    if reveal:
+        b += (f"<path d='M460 185 C490 185 490 147 520 147' stroke='{C['accent']}' stroke-width='2' fill='none' opacity='0'>"
+              f"{anim('opacity', [0, 0, 1, 1], [0, 2.2, 2.6, T])}</path>")
+        b += dot("A", [(300, 185), (300, 185), (440, 185), (440, 185), (610, 147), (610, 147)],
+                 [0, .4, 1.4, 2.8, 4, T], C["pay"], fade=([1, 1, 1, 0, 0], [0, 4, 4.6, 5, T]))
+        b += check(712, 147, 4.4)
+        b += caption([("registerNexusServiceImplementation: the Worker starts polling Nexus tasks too.", 2.2, T)])
+    else:
+        b += dot("A", [(300, 185), (300, 185), (440, 185), (440, 185)], [0, .4, 1.4, T], C["pay"],
+                 fade=([1, 1, .4, 1, .4, 1], [0, 1.4, 2.6, 3.8, 5, T]))
+        b += caption([("A Nexus task waits on compliance-risk. Will this Worker pick it up?", None, None)])
+    return b
+
+
+svg("04-predict", register(False), "A Nexus task waits on the compliance-risk Task Queue, whose Worker polls only Workflow and Activity tasks")
+svg("04-reveal", register(True), "Once registered, the Compliance Worker polls Nexus tasks and picks the task up")
+
+# --------------------------------------------------------------------------- 5: the endpoint
+def endpoint(reveal):
+    b = namespace(30, 40, 230, 190, "payments-namespace", C["pay"])
+    b += namespace(500, 40, 230, 190, "compliance-namespace", C["comp"])
+    b += box(55, 100, 180, 56, "Payments", "workflowOptions()", C["pay"])
+    b += box(525, 100, 180, 56, "compliance-risk", "Task Queue", C["comp"])
+    desk = (f"<rect x='300' y='96' width='160' height='64' rx='12' fill='{C['soft']}' stroke='{C['accent']}' stroke-width='2'/>"
+            + text(380, 122, "compliance-endpoint", 11.5, C["accent"], 700, "middle", True)
+            + text(380, 142, "Nexus Endpoint", 11, C["muted"], 600, "middle"))
+    b += desk
+    if not reveal:
+        b += f"<g>{anim('opacity', [1, .3, 1], [0, T / 2, T])}" + text(380, 196, "where does it lead?", 12, C["muted"], 600, "middle") + "</g>"
+        b += caption([("Payments knows one name. What does the name point to?", None, None)])
+    else:
+        b += (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1], [0, .4, 1, T])}"
+              + text(380, 182, "→ compliance-namespace", 11, C["accent"], 600, "middle", True)
+              + text(380, 198, "  compliance-risk", 11, C["accent"], 600, "middle", True) + "</g>")
+        b += dot("A", [(235, 128), (235, 128), (380, 128), (380, 128), (521, 128), (521, 128)],
+                 [0, 1.6, 2.8, 3.8, 5, T], C["pay"])
+        b += caption([("The front desk: a name in the cluster that routes to Compliance's Namespace and Task Queue.", 1.2, T)])
+    return b
+
+
+svg("05-predict", endpoint(False), "Payments names compliance-endpoint, a Nexus Endpoint between the two Namespaces")
+svg("05-reveal", endpoint(True), "compliance-endpoint routes calls to compliance-namespace and the compliance-risk Task Queue")
+
+# --------------------------------------------------------------------------- 6: the call
+def call(reveal):
+    b = namespace(30, 40, 260, 190, "payments-namespace", C["pay"])
+    b += namespace(470, 40, 260, 190, "compliance-namespace", C["comp"])
+    b += f"<rect x='50' y='82' width='220' height='88' rx='10' fill='{C['code']}'/>"
+    b += text(62, 104, "PaymentProcessingWorkflowImpl", 10.5, "#8b90ff", 600, mono=True)
+    b += text(62, 128, "compliance.checkCompliance(", 11, "#dcdce4", 500, mono=True)
+    b += text(80, 146, "request);", 11, "#dcdce4", 500, mono=True)
+    b += text(62, 162, "// the same line as before", 10, "#6a6a78", 500, mono=True)
+    b += box(330, 106, 100, 44, "Endpoint", None, C["accent"], C["soft"])
+    b += box(500, 100, 200, 56, "ComplianceWorkflow", "its own Worker", C["comp"])
+    if not reveal:
+        b += f"<g>{anim('opacity', [1, .35, 1], [0, T / 2, T])}" + text(380, 180, "where does", 12, C["muted"], 600, "middle") + text(380, 196, "it run now?", 12, C["muted"], 600, "middle") + "</g>"
+        b += caption([("Only the stub behind compliance changes. Where does the check run?", None, None)])
+    else:
+        b += dot("A", [(270, 128), (270, 128), (380, 128), (496, 128), (496, 128), (380, 128), (270, 128), (270, 128)],
+                 [0, .5, 1.5, 2.5, 5, 6, 7, T], C["pay"])
+        b += (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1], [0, .6, .9, T])}" + text(150, 198, "NexusOperationScheduled", 10.5, C["pay"], 600, "middle", True) + "</g>")
+        b += (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1], [0, 2.6, 2.9, T])}" + text(150, 214, "NexusOperationStarted", 10.5, C["pay"], 600, "middle", True) + "</g>")
+        b += (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1], [0, 6.6, 6.9, T])}" + text(600, 198, "result returned ✓", 11, C["ok"], 700, "middle") + "</g>")
+        b += caption([("The same call line now crosses into Compliance's Namespace, durably.", .5, T)])
+    return b
+
+
+svg("06-predict", call(False), "The Payments Workflow calls compliance.checkCompliance, with an Endpoint and ComplianceWorkflow on the other side")
+svg("06-reveal", call(True), "The call goes through the Endpoint to ComplianceWorkflow and the result comes back")
+
+# --------------------------------------------------------------------------- 7: cut the cord
+def cord(reveal):
+    b = namespace(30, 40, 330, 190, "payments-namespace", C["pay"])
+    b += namespace(470, 40, 260, 190, "compliance-namespace", C["comp"])
+    b += worker(60, 190, "Payments Worker", None, 150)
+    b += box(395, 106, 60, 44, "EP", None, C["accent"], C["soft"])
+    b += box(500, 96, 200, 56, "ComplianceWorkflow", None, C["comp"])
+    alive = [(0, False), (5.6, True), (T, True)] if reveal else [(0, False), (T, False)]
+    b += worker(505, 190, "Compliance Worker", alive, 170)
+    b += text(80, 80, "A ($250)   C ($75k)   D (invalid)", 11, C["muted"], 600, mono=True)
+    if not reveal:
+        for i, lbl in enumerate("ACD"):
+            b += dot(lbl, [(90 + i * 60, 128), (90 + i * 60, 128)], [0, T], C["pay"],
+                     fade=([1, .5, 1], [0, T / 2, T]))
+        b += caption([("Compliance is down. Which of the three payments can still finish?", None, None)])
+    else:
+        b += dot("D", [(210, 128), (210, 128), (300, 60), (300, 60)], [0, .6, 1.6, T], C["pay"])
+        b += check(326, 60, 1.6)
+        for i, lbl in enumerate("AC"):
+            y = 118 + i * 20
+            b += dot(lbl, [(90 + i * 60, 128), (90 + i * 60, 128), (360 - i * 26, y), (360 - i * 26, y), (496, 124), (496, 124)],
+                     [0, .4, 1.6, 6, 7, T], C["pay"],
+                     fade=([1, 1, .45, 1, .45, 1, 1], [0, 1.6, 2.6, 3.6, 4.6, 5.6, T]))
+        b += hourglass(380, 186, 1.8, 6.4)
+        b += check(712, 124, 7.6)
+        b += caption([("TXN-D finishes: it fails validation and never needs Compliance.", .4, 3.4),
+                      ("TXN-A and TXN-C wait as pending Nexus Operations. Payments keeps working.", 3.4, 6.2),
+                      ("Compliance comes back: they finish where they left off.", 6.2, T)])
+    return b
+
+
+svg("07-predict", cord(False), "Compliance's Worker is down while three payments are sent")
+svg("07-reveal", cord(True), "TXN-D finishes at once; TXN-A and TXN-C wait for Compliance and finish when it comes back")
+print("wrote", sorted(os.listdir(OUT)))

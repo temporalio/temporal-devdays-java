@@ -19,7 +19,7 @@ public class ComplianceNexusServiceImpl {
 
     @OperationImpl
     public OperationHandler<ComplianceRequest, ComplianceResult> checkCompliance() {
-        // TODO 2 start
+        // TODO 2 start: start ComplianceWorkflow and hand its result back to the caller
         throw new UnsupportedOperationException("TODO 2");
         // TODO 2 end
     }

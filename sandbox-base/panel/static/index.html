@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <div id="notice" class="notice" hidden>The Temporal dev server isn't answering yet. It may still be starting: this page reconnects on its own.</div>
+  <main class="lab">
+    <iframe id="tui" title="Temporal UI"></iframe>
+    <nav class="dock" aria-label="Control Panel">
+      <div class="dgrp brand"><span class="mark" aria-hidden="true"></span><b>Control Panel</b></div>
+      <div class="dgrp" id="sendGrp" hidden>
+        <button class="btn primary" id="send" type="button">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l9 5-9 5z"/></svg><span id="sendLabel">Send</span>
+        </button>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <div class="dgrp" id="workers" aria-label="Workers"></div>
+      <div class="dgrp" id="conds"></div>
+      <div class="dgrp dend">
+        <button class="btn quiet" id="logsBtn" type="button" aria-expanded="false" aria-controls="logsPop">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h8M2 13.5h10"/></svg>Worker logs
+        </button>
+        <a class="ibtn" id="newTab" target="_blank" rel="noopener" title="Open the Temporal UI in a new tab">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2h5v5M14 2L7.5 8.5M12 9.5V14H2V4h4.5"/></svg>
+        </a>
+      </div>
+
+      <section class="pop wide" id="logsPop" hidden aria-label="Worker logs">
+        <header class="row between"><h3>Worker logs</h3><div class="tabs" id="logTabs" role="tablist"></div></header>
+        <pre class="log" id="logBody" tabindex="0"></pre>
+      </section>
+      <section class="pop" id="condPop" hidden></section>
+    </nav>
+  </main>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="panel.js"></script>
+</body>
+</html>

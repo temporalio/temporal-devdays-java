@@ -1,0 +1,26 @@
+#!/bin/bash
+# ABOUTME: Skip for Challenge 1. Plays the Challenge through the Control Panel:
+# start the Monolith, send, stop it, send again, start it, wait for every payment.
+set -euxo pipefail
+count() {
+    temporal workflow count --address 127.0.0.1:7233 --namespace payments-namespace \
+        --query "WorkflowType=\"PaymentProcessingWorkflow\" AND ExecutionStatus=\"$1\"" 2>/dev/null \
+        | grep -oE "[0-9]+" | head -1
+}
+wait_payments_done() {
+    for _ in $(seq 1 120); do
+        [ "$(count Running)" = "0" ] && return 0
+        sleep 1
+    done
+    return 1
+}
+panelctl start payments
+panelctl wait payments
+panelctl send
+wait_payments_done
+panelctl stop payments
+panelctl send
+sleep 3
+panelctl start payments
+panelctl wait payments
+wait_payments_done

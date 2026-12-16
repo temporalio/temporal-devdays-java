@@ -1,0 +1,40 @@
+#!/bin/bash
+# ABOUTME: Drives the Control Panel (sandbox-base/panel) from a Challenge's setup,
+# Check or Skip script, the same way the learner's clicks do.
+#
+#   panelctl stage <file.json>          make <file.json> the panel's config (Workers, conditions, Send)
+#   panelctl start|stop|restart <id>    start, kill or restart a Worker
+#   panelctl state <id>                 print up | starting | crashed | down
+#   panelctl wait <id> [seconds]        wait until the Worker is up (default 180 s); fails otherwise
+#   panelctl send                       press Send
+#   panelctl condition <id> <percent>   set a condition, e.g. panelctl condition compliance 0
+#   panelctl mark <id> <text>           write a marker line into a Worker's log
+set -uo pipefail
+PANEL="${PANEL_URL:-http://127.0.0.1:8090}"
+DIR="${PANEL_DIR:-/root/workshop/.panel}"
+cmd="${1:?usage: panelctl stage|start|stop|restart|state|wait|send|condition|mark ...}"
+shift
+case "$cmd" in
+    stage)
+        mkdir -p "$DIR/logs" && cp "${1:?panel config file}" "$DIR/panel.json" ;;
+    start|stop|restart)
+        curl -sf -X POST "$PANEL/api/workers/${1:?worker id}/$cmd" >/dev/null ;;
+    state)
+        curl -sf "$PANEL/api/state" | jq -r --arg id "${1:?worker id}" '.workers[] | select(.id == $id) | .state' ;;
+    wait)
+        for _ in $(seq 1 "${2:-180}"); do
+            [ "$("$0" state "$1")" = "up" ] && exit 0
+            sleep 1
+        done
+        echo "panelctl: Worker $1 is not up" >&2
+        exit 1 ;;
+    send)
+        curl -sf -X POST "$PANEL/api/send" ;;
+    condition)
+        curl -sf -X POST "$PANEL/api/conditions" -d "{\"${1:?condition id}\": ${2:?percent}}" >/dev/null ;;
+    mark)
+        mkdir -p "$DIR/logs" && printf '\n── %s ──\n' "${2:?text}" >> "$DIR/logs/${1:?worker id}.log" ;;
+    *)
+        echo "panelctl: unknown command $cmd" >&2
+        exit 2 ;;
+esac

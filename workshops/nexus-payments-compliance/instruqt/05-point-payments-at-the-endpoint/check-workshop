@@ -1,0 +1,16 @@
+#!/bin/bash
+# ABOUTME: Gated Check for Challenge 5 (ADR 0002). Compiles the Exercise, runs the
+# tests tagged challenge1..challenge5, and shows the first failing assertion, which
+# names the file and the TODO still to do.
+# First, the Nexus Endpoint must exist and route to Compliance's Namespace and
+# Task Queue.
+set -uo pipefail
+fail() {
+    if command -v fail-message >/dev/null 2>&1; then fail-message "$1"; else echo "FAIL: $1" >&2; fi
+    exit 1
+}
+OUT=$(temporal operator nexus endpoint get --address 127.0.0.1:7233 --name compliance-endpoint 2>&1) \
+    || fail "There is no Nexus Endpoint named compliance-endpoint yet. Run the temporal operator nexus endpoint create command in the Code tab's terminal."
+echo "$OUT" | grep -q compliance-namespace && echo "$OUT" | grep -q compliance-risk \
+    || fail "compliance-endpoint exists but does not target compliance-namespace and the compliance-risk Task Queue. Delete it (temporal operator nexus endpoint delete --name compliance-endpoint) and create it again."
+exec workshop-check /root/workshop/nexus-payments-compliance/exercise 5

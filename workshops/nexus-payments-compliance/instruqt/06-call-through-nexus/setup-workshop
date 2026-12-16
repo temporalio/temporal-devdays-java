@@ -1,0 +1,5 @@
+#!/bin/bash
+# ABOUTME: Challenge 6 setup. The dock gains the Compliance failure-rate slider.
+set -u
+panelctl stage /opt/lab/panel/split-failure.json
+exit 0

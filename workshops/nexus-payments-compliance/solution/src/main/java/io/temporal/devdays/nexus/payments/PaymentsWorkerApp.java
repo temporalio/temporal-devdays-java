@@ -31,13 +31,13 @@ public class PaymentsWorkerApp {
     public static void registerOn(Worker worker) {
         worker.registerWorkflowImplementationTypes(workflowOptions(), PaymentProcessingWorkflowImpl.class);
         worker.registerActivitiesImplementations(new PaymentActivitiesImpl());
-        // TODO 6 start
+        // TODO 6 start: Compliance's code should not run in the Payments Worker
         // TODO 6 end
     }
 
     /** Options for the Payments Workflow: which Nexus Endpoint serves which Nexus Service. */
     public static WorkflowImplementationOptions workflowOptions() {
-        // TODO 4 start
+        // TODO 4 start: tell Payments which Nexus Endpoint serves ComplianceNexusService
         return WorkflowImplementationOptions.newBuilder()
                 .setNexusServiceOptions(Map.of(
                         Shared.COMPLIANCE_SERVICE,

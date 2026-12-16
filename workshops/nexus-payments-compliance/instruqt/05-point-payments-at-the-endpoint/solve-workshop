@@ -1,0 +1,12 @@
+#!/bin/bash
+# ABOUTME: Skip for Challenge 5. Splices only "TODO 4" from solution/ into the
+# learner's PaymentsWorkerApp.java, keeping their own work everywhere else (the original is
+# saved as PaymentsWorkerApp.java.bak). Creates the Endpoint first if it is missing.
+set -euxo pipefail
+W=/root/workshop/nexus-payments-compliance
+temporal operator nexus endpoint get --address 127.0.0.1:7233 --name compliance-endpoint >/dev/null 2>&1 \
+    || temporal operator nexus endpoint create --address 127.0.0.1:7233 --name compliance-endpoint \
+        --target-namespace compliance-namespace --target-task-queue compliance-risk
+workshop-solve "$W/exercise" "$W/solution" \
+    src/main/java/io/temporal/devdays/nexus/payments/PaymentsWorkerApp.java "TODO 4"
+

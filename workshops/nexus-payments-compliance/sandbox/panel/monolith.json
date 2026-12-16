@@ -1,0 +1,55 @@
+{
+  "title": "Lab: Payments and Compliance",
+  "project": "/root/workshop/nexus-payments-compliance/exercise",
+  "ui": "/ui/namespaces/payments-namespace/workflows",
+  "send": {
+    "label": "Send payments",
+    "namespace": "payments-namespace",
+    "taskQueue": "payments-processing",
+    "type": "PaymentProcessingWorkflow",
+    "idPrefix": "payment-",
+    "items": [
+      {
+        "id": "TXN-A",
+        "input": {
+          "transactionId": "TXN-A",
+          "amount": 250.0,
+          "fromCountry": "US",
+          "toCountry": "US",
+          "fromAccount": "ACC-001",
+          "toAccount": "ACC-002"
+        }
+      },
+      {
+        "id": "TXN-C",
+        "input": {
+          "transactionId": "TXN-C",
+          "amount": 75000.0,
+          "fromCountry": "US",
+          "toCountry": "US",
+          "fromAccount": "ACC-005",
+          "toAccount": "ACC-006"
+        }
+      },
+      {
+        "id": "TXN-D",
+        "input": {
+          "transactionId": "TXN-D",
+          "amount": 0.0,
+          "fromCountry": "US",
+          "toCountry": "US",
+          "fromAccount": "ACC-007",
+          "toAccount": null
+        }
+      }
+    ]
+  },
+  "workers": [
+    {
+      "id": "payments",
+      "label": "Monolith",
+      "exec": "payments-worker"
+    }
+  ],
+  "conditions": []
+}

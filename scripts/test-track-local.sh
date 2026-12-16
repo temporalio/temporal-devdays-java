@@ -5,7 +5,8 @@
 #   scripts/test-track-local.sh workshops/<slug> <image>
 #
 # Boots the image, fakes Instruqt's bootstrap marker, runs track setup, confirms
-# the editor (8080) and Temporal UI (8233) answer, then for every Challenge in
+# every port in the Track's config.yml answers (the editor, the Temporal UI or
+# the Control Panel), then for every Challenge in
 # order: its setup-workshop runs (if it has one), the Check must FAIL on the
 # untouched state, the solve script runs, and the Check must PASS. Exits non-zero on the first broken Challenge.
 set -uo pipefail
@@ -28,7 +29,8 @@ x 'mkdir -p /opt/instruqt/bootstrap && touch /opt/instruqt/bootstrap/host-bootst
 echo "==> track setup"
 x 'bash /opt/track/track_scripts/setup-workshop' | tail -3
 
-for port in 8080 8233; do
+PORTS="$(sed -n '/^  ports:/,/^[^ ]/p' "$WS/instruqt/config.yml" | grep -oE '^  - [0-9]+' | grep -oE '[0-9]+')"
+for port in ${PORTS:-8080 8233}; do
     code="$(x "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$port/")"
     [ "$code" = "200" ] || [ "$code" = "302" ] && echo "[ OK ] port $port answers ($code)" \
         || { echo "[FAIL] port $port answers $code"; FAILS=$((FAILS + 1)); }

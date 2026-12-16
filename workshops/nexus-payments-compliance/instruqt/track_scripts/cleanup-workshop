@@ -1,0 +1,9 @@
+#!/bin/bash
+# ABOUTME: Track-level cleanup. Leaves no Worker holding a Task Queue.
+# One pkill per pattern: `pkill -f "a|b"` is a GNU-ism that silently kills
+# nothing on macOS.
+curl -s -X POST http://127.0.0.1:8090/api/workers/payments/stop >/dev/null 2>&1 || true
+curl -s -X POST http://127.0.0.1:8090/api/workers/compliance/stop >/dev/null 2>&1 || true
+pkill -x watchexec 2>/dev/null || true
+pkill -f "exec:java@" 2>/dev/null || true
+echo "Track cleanup: OK"

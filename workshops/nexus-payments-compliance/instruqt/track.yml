@@ -1,0 +1,55 @@
+slug: nexus-java
+title: "Nexus: Call Another Team's Workflow (Java)"
+teaser: Two teams share one Worker, so one team's outage stops the other. Split them
+  with Nexus, one change at a time, then break Compliance and watch Payments keep going.
+description: |-
+  Payments and Compliance run in one Worker, in one Namespace. When Compliance
+  breaks, every payment stops, even the ones that never needed it.
+
+  Nexus lets your Workflow call another team's Workflow, in another Namespace,
+  as easily as calling an Activity, and wait for it durably. You split the
+  monolith in seven short Challenges, one change each:
+
+  1. Run the monolith, then break it.
+  2. Write the contract: a Nexus Service.
+  3. Write the handler that starts Compliance's Workflow.
+  4. Register the handler on the Compliance Worker.
+  5. Create the Nexus Endpoint and point Payments at it.
+  6. Call Compliance through Nexus. The call line does not change.
+  7. Cut the cord, then break Compliance again.
+
+  A Control Panel under the Temporal UI starts and stops each Worker, sends
+  payments, and makes Compliance fail on demand. Every Check runs your code and
+  tells you what is missing and where.
+
+  **Prerequisite:** Temporal Essentials. You should already know what a Workflow,
+  an Activity, a Worker and a Namespace are.
+icon: ""
+tags:
+- java
+- temporal
+- nexus
+owner: temporal
+developers:
+- nikolay.advolodkin@temporal.io
+maintenance: false
+skipping_enabled: true
+idle_timeout: 3600
+timelimit: 3600
+lab_config:
+  extend_ttl: 900
+  sidebar_enabled: true
+  feedback_recap_enabled: true
+  feedback_tab_enabled: true
+  loadingMessages:
+  - Starting the Temporal dev server...
+  - Creating the Payments and Compliance Namespaces...
+  - Starting the Control Panel...
+  - Opening the code editor...
+  - Warming the Java language server...
+  - Almost ready...
+  override_challenge_layout: true
+  hideStopButton: false
+  default_layout: AssignmentLeft
+  default_layout_sidebar_size: 33
+enhanced_loading: false

@@ -1,0 +1,5 @@
+#!/bin/bash
+# ABOUTME: Challenge 4 setup. The dock now shows two Workers: Payments (the same process the Monolith chip ran) and Compliance.
+set -u
+panelctl stage /opt/lab/panel/split.json
+exit 0

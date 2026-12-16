@@ -19,7 +19,7 @@ public class ComplianceNexusServiceImpl {
 
     @OperationImpl
     public OperationHandler<ComplianceRequest, ComplianceResult> checkCompliance() {
-        // TODO 2 start
+        // TODO 2 start: start ComplianceWorkflow and hand its result back to the caller
         return WorkflowRunOperation.fromWorkflowMethod((context, details, input) ->
                 Nexus.getOperationContext().getWorkflowClient().newWorkflowStub(
                         ComplianceWorkflow.class,

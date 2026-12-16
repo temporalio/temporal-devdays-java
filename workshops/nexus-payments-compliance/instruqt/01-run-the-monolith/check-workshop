@@ -1,0 +1,25 @@
+#!/bin/bash
+# ABOUTME: Observe-only Check (ADR 0002). Passes once the learner has run payments
+# through the Monolith, stopped it so payments stalled, and started it again so
+# every payment finished.
+set -uo pipefail
+fail() {
+    if command -v fail-message >/dev/null 2>&1; then fail-message "$1"; else echo "FAIL: $1" >&2; fi
+    exit 1
+}
+count() {
+    temporal workflow count --address 127.0.0.1:7233 --namespace payments-namespace \
+        --query "WorkflowType=\"PaymentProcessingWorkflow\" AND ExecutionStatus=\"$1\"" 2>/dev/null \
+        | grep -oE "[0-9]+" | head -1
+}
+LOG=/root/workshop/.panel/logs/payments.log
+
+[ "$(count Completed)" -ge 1 ] 2>/dev/null \
+    || fail "No payment has completed yet. In the Lab tab, click the Monolith chip to start the Worker, wait for it to turn green, then click Send payments."
+grep -q "stopped from the Control Panel" "$LOG" 2>/dev/null \
+    || fail "Now break it: in the Lab tab, click the green Monolith chip to stop the Worker, then click Send payments again."
+[ "$(count Running)" = "0" ] \
+    || fail "Some payments are still waiting for a Worker. Click the red Monolith chip to start it again, and watch them finish."
+[ "$(count Completed)" -ge 6 ] 2>/dev/null \
+    || fail "Send payments once with the Monolith stopped, then start it again: both batches of three should complete."
+echo "PASS: payments stalled while the Monolith was down, and finished when it came back"

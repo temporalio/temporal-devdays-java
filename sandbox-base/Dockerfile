@@ -96,7 +96,14 @@ RUN code-server --user-data-dir /root/.cs-workshop --install-extension "redhat.j
 # --- Check, Skip and run helpers (ADR 0002) -----------------------------------
 COPY sandbox-base/bin/ /usr/local/bin/
 RUN chmod +x /usr/local/bin/workshop-check /usr/local/bin/workshop-solve \
-      /usr/local/bin/run-worker /usr/local/bin/run-starter
+      /usr/local/bin/run-worker /usr/local/bin/run-starter /usr/local/bin/panelctl
+
+# --- The Control Panel (a lab tab: the Temporal UI with a dock of controls) ---
+# One Java source file run by the JDK, no build. A Track that wants it starts it
+# from its setup script (java /opt/panel/Panel.java) and lists port 8090. Tracks
+# that don't are unaffected. See sandbox-base/panel/README.md.
+COPY sandbox-base/panel/ /opt/panel/
+RUN javac -d /tmp/panel-proof /opt/panel/Panel.java && rm -rf /tmp/panel-proof
 
 # --- Pre-warm ~/.m2 -----------------------------------------------------------
 # Every Workshop uses the same SDK, test, logging and plugin versions as the

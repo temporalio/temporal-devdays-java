@@ -1,0 +1,5 @@
+#!/bin/bash
+# ABOUTME: Challenge 3 setup. The dock still shows the Monolith.
+set -u
+panelctl stage /opt/lab/panel/monolith.json
+exit 0
