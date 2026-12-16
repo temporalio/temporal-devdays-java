@@ -13,7 +13,7 @@
 
 # Pinned by digest, not :latest. Re-pin after every base rebuild with:
 #   docker buildx imagetools inspect ghcr.io/nadvolod/devdays-java-sandbox-base:latest --format "{{.Manifest.Digest}}"
-ARG BASE=ghcr.io/nadvolod/devdays-java-sandbox-base@sha256:055a364af0f186ad20d859aa989106e04284e8fb20426109692eb18ae481d665
+ARG BASE=ghcr.io/nadvolod/devdays-java-sandbox-base@sha256:31e056c3a4a1af050ce3773c59946fef7c413827ae6898c1c1f050b52a0f2032
 FROM ${BASE}
 
 # --- Bake the workshop source -------------------------------------------------

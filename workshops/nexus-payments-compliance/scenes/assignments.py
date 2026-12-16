@@ -125,15 +125,20 @@ def write(slug, text):
 INTRO = """
 # Their outage is your outage
 
-Payments and Compliance are two teams. Payments moves money; Compliance decides
-whether a payment is allowed.
+![Payments and Compliance code run in one Monolith Worker in one Namespace](../assets/00-intro-1.svg)
 
-Today one Worker runs both teams' code, in one Namespace. When Compliance breaks,
-or the shared Worker goes down, every payment stops, even the ones that never
-needed Compliance. Each team ships on the other's schedule.
+<details>
+<summary><b>Next step &#9656;</b></summary>
 
-In this lab you split them with Nexus, one change per Challenge, and then break
-Compliance on purpose to watch Payments keep working.
+![A bug in Compliance takes the shared Worker down and every payment stops](../assets/00-intro-2.svg)
+
+<details>
+<summary><b>Next step &#9656;</b></summary>
+
+![Split with Nexus: Compliance is down, TXN-D still finishes, TXN-A and TXN-C wait](../assets/00-intro-3.svg)
+
+</details>
+</details>
 
 **Author:** [Nikolay Advolodkin](https://www.linkedin.com/in/nikolayadvolodkin/), Staff Developer Advocate
 """

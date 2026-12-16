@@ -322,4 +322,59 @@ def cord(reveal):
 
 svg("07-predict", cord(False), "Compliance's Worker is down while three payments are sent")
 svg("07-reveal", cord(True), "TXN-D finishes at once; TXN-A and TXN-C wait for Compliance and finish when it comes back")
+
+# --------------------------------------------------------------------------- 0: Challenge 1's intro, three steps
+def shared(broken):
+    b = namespace(30, 40, 700, 190, "payments-namespace", C["pay"])
+    b += box(60, 95, 120, 56, "Send payments", None, C["accent"], C["soft"])
+    b += box(360, 62, 330, 145, "", None, C["muted"])
+    b += text(375, 84, "One Worker runs both teams' code", 12, C["muted"], 600)
+    b += box(375, 97, 145, 56, "Payments", "moves money", C["pay"])
+    b += box(530, 97, 145, 56, "Compliance", "approves payments", C["comp"])
+    if broken:
+        b += (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1], [0, 1.1, 1.4, T])}"
+              f"<rect x='530' y='97' width='145' height='56' rx='10' fill='{C['badsoft']}' stroke='{C['bad']}' stroke-width='2'/>"
+              + text(602, 121, "Compliance", 13, C["bad"], 700, "middle")
+              + text(602, 140, "\u2715 bug", 12, C["bad"], 700, "middle", mono=True) + "</g>")
+        b += worker(445, 166, "Monolith Worker", [(0, True), (2.2, False), (T, False)], 160)
+        q = [(230, 123), (270, 123), (310, 123)]
+        for i, lbl in enumerate("ACD"):
+            t0 = 2.8 + i * .4
+            b += dot(lbl, [(196, 123), (196, 123), q[i], q[i]], [0, t0, t0 + 1.2, T],
+                     fade=([0, 0, 1, 1, .45, 1, .45, 1], [0, t0 - .01, t0 + .2, t0 + 1.8, t0 + 2.4, t0 + 3, t0 + 3.6, T]))
+        b += caption([("Compliance ships a bug, and the shared Worker goes down…", .2, 3.0),
+                      ("…so every payment stops. Even TXN-D, which never needed Compliance.", 3.2, T)])
+    else:
+        b += worker(445, 166, "Monolith Worker", None, 160)
+        for i, (lbl, y) in enumerate((("A", 100), ("C", 123), ("D", 146))):
+            t0 = .6 + i * .6
+            b += dot(lbl, [(196, 123), (196, 123), (447, 125), (602, 125), (712, y), (712, y)],
+                     [0, t0, t0 + 1.2, t0 + 2.2, t0 + 3, T], fade=([0, 0, 1, 1, 0, 0], [0, t0 - .01, t0 + .2, t0 + 3, t0 + 3.3, T]))
+            b += check(712, y, t0 + 3.1)
+        b += caption([("Two teams. One Worker. One Namespace.", None, None)])
+    return b
+
+
+def split():
+    b = namespace(30, 40, 330, 190, "payments-namespace", C["pay"])
+    b += namespace(470, 40, 260, 190, "compliance-namespace", C["comp"])
+    b += worker(60, 190, "Payments Worker", None, 150)
+    b += box(385, 104, 70, 44, "Nexus", None, C["accent"], C["soft"])
+    b += box(500, 96, 200, 56, "Compliance", None, C["bad"], C["badsoft"])
+    b += worker(505, 190, "Compliance Worker", [(0, False), (T, False)], 170)
+    b += dot("D", [(90, 128), (90, 128), (300, 70), (300, 70)], [0, .8, 2, T], C["pay"])
+    b += check(326, 70, 2)
+    for i, lbl in enumerate("AC"):
+        b += dot(lbl, [(150 + i * 60, 128), (150 + i * 60, 128), (335 - i * 30, 116 + i * 22), (335 - i * 30, 116 + i * 22)],
+                 [0, .6, 1.8, T], C["pay"], fade=([1, 1, .45, 1, .45, 1, .45, 1], [0, 1.8, 2.8, 3.8, 4.8, 5.8, 6.8, T]))
+    b += hourglass(420, 172, 2, T)
+    b += caption([("Split with Nexus. Compliance goes down…", .2, 3.2),
+                  ("…TXN-D still finishes. A and C wait safely at the boundary.", 3.2, 6.2),
+                  ("Their outage stays theirs. You build this in the lab.", 6.2, T)])
+    return b
+
+
+svg("00-intro-1", shared(False), "Payments and Compliance code run in one Monolith Worker in one Namespace; three payments finish")
+svg("00-intro-2", shared(True), "A bug in Compliance takes the shared Worker down and all three payments stop, TXN-D included")
+svg("00-intro-3", split(), "Split with Nexus: Compliance is down, TXN-D still finishes, TXN-A and TXN-C wait at the boundary")
 print("wrote", sorted(os.listdir(OUT)))
