@@ -88,7 +88,7 @@ variant: planet-teal
 
 <!--
 Temporal Essentials, the Foundations Deck for a Java Dev Day. Every snippet
-here is idiomatic Java 21 against the Temporal Java SDK 1.40.0, and the code on
+here is idiomatic Java 21 against the Temporal Java SDK 1.42.0, and the code on
 each slide is proven by the runnable snippets in `snippets/`.
 
 The opening follows decks/_template: cover, presenter, agenda

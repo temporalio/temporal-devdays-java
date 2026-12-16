@@ -54,7 +54,7 @@ asks how to run the full cluster locally. On Linux or Windows, install the CLI
 from the Temporal docs instead of Homebrew.
 
 The Java side is a JDK and a build tool. The SDK is one dependency,
-`io.temporal:temporal-sdk` (this Deck is proven against 1.40.0), plus
+`io.temporal:temporal-sdk` (this Deck is proven against 1.42.0), plus
 `io.temporal:temporal-testing` for tests; Maven and Gradle both work.
 temporalio/samples-java builds with Gradle and needs Java 17 or later; its
 `HelloActivity` starts a Worker and a Workflow in one process, prints the

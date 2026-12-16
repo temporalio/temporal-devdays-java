@@ -11,7 +11,7 @@ Beyond the fundamentals: more of what the platform does for you.
 </ZiggyHero>
 
 <!--
-Every API in this section is checked against the Java SDK 1.40.0 sources and
+Every API in this section is checked against the Java SDK 1.42.0 sources and
 the Java docs.
 
 A tour, not a lab: features people ask about once the fundamentals land. Each
@@ -184,7 +184,7 @@ Source: docs.temporal.io/develop/java/workers/serverless-workers/aws-lambda.
 Code: snippets/src/main/java/io/temporal/devdays/essentials/features/OrdersHandler.java.
 `LambdaWorker` is from the `io.temporal:temporal-aws-lambda` module, in Public
 Preview; APIs may change before the stable release. The tests behind this Deck
-compile this against the 1.40.0 module; it only runs inside Lambda. The full
+compile this against the 1.42.0 module; it only runs inside Lambda. The full
 project is samples-java's `lambda-worker`.
 
 How it works: a server component watches the Task Queue. When a Task arrives
@@ -306,7 +306,7 @@ from `ActivityChatModel.forDefault()` with
 `TemporalChatClient.builder(chatModel)`, and every model call becomes an
 Activity. Tools are dispatched by type: an `@ActivityInterface` stub with
 `@Tool` methods runs as Activities, `@SideEffectTool` classes run in
-`Workflow.sideEffect`. It needs Spring AI 2, Spring Boot 4 and SDK 1.40.0;
+`Workflow.sideEffect`. It needs Spring AI 2, Spring Boot 4 and SDK 1.40.0 or later;
 Spring AI 1 applications stay on `io.temporal:temporal-spring-ai:1.40.x`.
 samples-java has `springai/basic`, `mcp`, `multimodel` and `rag`.
 
@@ -383,7 +383,7 @@ public class OrderWorkflowImpl implements OrderWorkflow {
 
 <!--
 Source: docs.temporal.io/develop/task-queue-priority-fairness, and the javadoc
-of `io.temporal.common.Priority` in SDK 1.40.0.
+of `io.temporal.common.Priority` in SDK 1.42.0.
 Code: snippets/src/main/java/io/temporal/devdays/essentials/features/OrderWorkflowImpl.java.
 The tests behind this Deck run this Workflow and find all three values on the
 ActivityTaskScheduled Event.
