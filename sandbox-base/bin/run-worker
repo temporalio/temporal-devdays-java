@@ -9,6 +9,9 @@
 # A Workshop with two Workers names each one (run-worker payments-worker).
 set -uo pipefail
 [ -f pom.xml ] || { echo "run-worker: no pom.xml here. cd into the exercise folder first." >&2; exit 1; }
-exec watchexec --restart --stop-signal SIGTERM --debounce 500ms \
-    --watch src/main --watch pom.xml --exts java,xml,properties \
-    -- mvn -B -q ${WORKSHOP_MVN_FLAGS--o} -Dstyle.color=always compile "exec:java@${1:-worker}"
+# Absolute paths throughout: when the Control Panel starts this under Instruqt,
+# watchexec ran Maven in /root instead of the project folder.
+DIR="$(pwd -P)"
+exec watchexec --restart --stop-signal SIGTERM --debounce 500ms --workdir "$DIR" \
+    --watch "$DIR/src/main" --watch "$DIR/pom.xml" --exts java,xml,properties \
+    -- mvn -B -q ${WORKSHOP_MVN_FLAGS--o} -Dstyle.color=always -f "$DIR/pom.xml" compile "exec:java@${1:-worker}"
