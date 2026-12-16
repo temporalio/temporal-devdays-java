@@ -24,11 +24,11 @@ description: |-
   an Activity, a Worker and a Retry Policy are.
 icon: ""
 tags:
-- heartbeats
-- timeouts
-- activities
 - temporal
 - java
+- activities
+- heartbeats
+- timeouts
 owner: temporal
 developers:
 - nikolay.advolodkin@temporal.io
@@ -53,5 +53,5 @@ lab_config:
   hideStopButton: false
   default_layout: AssignmentLeft
   default_layout_sidebar_size: 33
-checksum: "12026463519274668381"
+checksum: "7721002120035001335"
 enhanced_loading: false

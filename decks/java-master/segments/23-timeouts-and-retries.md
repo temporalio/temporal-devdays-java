@@ -318,7 +318,7 @@ A Retry Policy tells Temporal how and when to try again after a failure.
 <!--
 Source: docs.temporal.io/encyclopedia/retry-policies#default-behavior and
 #properties. The defaults match `io.temporal.common.RetryOptions` in SDK
-1.40.0: 1 second, 2.0, 100 times the initial interval, and unlimited attempts.
+1.42.0: 1 second, 2.0, 100 times the initial interval, and unlimited attempts.
 
 The Java shape, with the defaults spelled out, is a `RetryOptions` passed to
 `ActivityOptions.newBuilder().setRetryOptions(...)`:

@@ -28,7 +28,7 @@ RUN curl -fsSL "https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/b
     && ln -s /opt/apache-maven-${MAVEN_VERSION}/bin/mvn /usr/local/bin/mvn
 
 # --- Temporal CLI -------------------------------------------------------------
-ARG TEMPORAL_CLI_VERSION=1.9.1
+ARG TEMPORAL_CLI_VERSION=1.10.2
 RUN curl -fsSL \
       "https://github.com/temporalio/cli/releases/download/v${TEMPORAL_CLI_VERSION}/temporal_cli_${TEMPORAL_CLI_VERSION}_linux_${TARGETARCH:-amd64}.tar.gz" \
     | tar -xz -C /usr/local/bin temporal \

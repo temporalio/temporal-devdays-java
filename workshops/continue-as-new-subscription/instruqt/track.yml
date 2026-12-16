@@ -24,10 +24,10 @@ description: |-
   a Worker are.
 icon: ""
 tags:
-- continue-as-new
 - temporal
-- event-history
 - java
+- continue-as-new
+- event-history
 owner: temporal
 developers:
 - nikolay.advolodkin@temporal.io
@@ -53,5 +53,5 @@ lab_config:
   hideStopButton: false
   default_layout: AssignmentLeft
   default_layout_sidebar_size: 33
-checksum: "3148108194116626176"
+checksum: "1944896729209258044"
 enhanced_loading: false
