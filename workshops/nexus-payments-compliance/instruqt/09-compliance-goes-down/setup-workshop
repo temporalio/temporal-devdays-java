@@ -1,0 +1,7 @@
+#!/bin/bash
+# ABOUTME: Challenge 9 setup. Marks the Compliance Worker's log so the Check can
+# tell this Challenge's Stop from an earlier one.
+set -u
+panelctl stage /opt/lab/panel/split.json
+panelctl mark compliance "Challenge 9"
+exit 0

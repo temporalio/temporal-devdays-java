@@ -1,0 +1,19 @@
+#!/bin/bash
+# ABOUTME: Check for Challenge 9: Compliance was stopped in this Challenge, and
+# every payment finished once it came back.
+set -uo pipefail
+fail() {
+    if command -v fail-message >/dev/null 2>&1; then fail-message "$1"; else echo "FAIL: $1" >&2; fi
+    exit 1
+}
+count() {
+    temporal workflow count --address 127.0.0.1:7233 --namespace payments-namespace \
+        --query "WorkflowType=\"PaymentProcessingWorkflow\" AND ExecutionStatus=\"$1\"${2:-}" 2>/dev/null \
+        | grep -oE "[0-9]+" | head -1
+}
+LOG=/root/workshop/.panel/logs/compliance.log
+sed -n '/── Challenge 9 ──/,$p' "$LOG" 2>/dev/null | grep -q 'stopped from the Control Panel' \
+    || fail "In the Lab tab, click the green Compliance chip to stop it, then click Send payments."
+[ "$(count Running)" = "0" ] \
+    || fail "TXN-A and TXN-C are still waiting on Compliance. Click the red Compliance chip to start it, and watch them finish."
+echo "PASS: Payments kept going while Compliance was down, and every payment finished"

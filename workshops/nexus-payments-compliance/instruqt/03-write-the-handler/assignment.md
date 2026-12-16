@@ -3,18 +3,15 @@ slug: write-the-handler
 id: fggpuwrm7lul
 type: challenge
 title: 3. Write the Handler
-teaser: Serve checkCompliance by starting the ComplianceWorkflow that Compliance already
+teaser: Serve checkCompliance by starting the ComplianceWorkflow Compliance already
   owns.
 notes:
 - type: text
   contents: |-
     # Who does the work when a call arrives?
 
-    The contract says what Compliance offers. The handler is how Compliance serves
-    it: the kitchen behind the menu.
-
-    Compliance already has a durable `ComplianceWorkflow` that runs the check and
-    retries it when it fails. The handler's only job is to start it.
+    The handler is the kitchen behind the menu. Compliance already has a durable
+    `ComplianceWorkflow`: the handler only starts it.
 tabs:
 - id: loyr5aitdawb
   title: Code
@@ -29,7 +26,7 @@ tabs:
   path: /
   port: 8090
 difficulty: advanced
-timelimit: 1020
+timelimit: 960
 enhanced_loading: null
 ---
 
@@ -37,99 +34,96 @@ enhanced_loading: null
 
 ![The scene before you answer](../assets/03-predict.svg)
 
-A Nexus call reaches Compliance's handler. Who does the compliance check?
-
-- **A.** The handler itself, inline.
-- **B.** ComplianceWorkflow, started by the handler.
-- **C.** A new Activity in Payments.
-
-Pick one in your head, then open the answer. It plays out what really happens.
+**A Nexus call reaches Compliance's handler. Who does the compliance check?** Click the answer you expect.
 
 <details>
-<summary>Show what happens</summary>
+<summary><b>A.</b> The handler itself, inline.</summary>
+
+&#10060; **Not quite.** A handler should return fast. The durable work belongs in a Workflow.
 
 ![What really happens](../assets/03-reveal.svg)
 
-**B. ComplianceWorkflow, started by the handler.** The handler is the front door. It starts ComplianceWorkflow in Compliance's Namespace, and Temporal makes that run durable. Its result goes back to the caller.
+</details>
+
+<details>
+<summary><b>B.</b> ComplianceWorkflow, started by the handler.</summary>
+
+&#9989; **Correct.** The handler starts ComplianceWorkflow in Compliance's Namespace, and its result goes back to the caller.
+
+![What really happens](../assets/03-reveal.svg)
+
+</details>
+
+<details>
+<summary><b>C.</b> A new Activity in Payments.</summary>
+
+&#10060; **Not quite.** That would put Compliance's code back inside Payments.
+
+![What really happens](../assets/03-reveal.svg)
 
 </details>
 
 # Start ComplianceWorkflow from the handler (TODO 2)
 
-**Observe.** Open `ComplianceNexusServiceImpl.java` in the [button label="Code" background="#444CE7"](tab-0) tab. Press `Ctrl+P` (`Cmd+P` on a Mac) and type the file name.
+**Observe.** In the [button label="Code" background="#444CE7"](tab-0) tab, press `Ctrl+P` (`Cmd+P` on a Mac) and type `ComplianceNexusServiceImpl`:
 
-<!-- snippet: exercise/src/main/java/io/temporal/devdays/nexus/compliance/ComplianceNexusServiceImpl.java TODO 2 before=2 -->
-Lines 20-24 are the handler for the `checkCompliance` Operation:
+![Quick Open with ComplianceNexusServiceImpl.java picked](../assets/shots/open-ComplianceNexusServiceImpl.png)
+
+<!-- snippet: exercise/src/main/java/io/temporal/devdays/nexus/compliance/ComplianceNexusServiceImpl.java TODO 2 before=3 dedent=1 -->
+Lines 21-26 are the handler for `checkCompliance`:
 
 ```java
-    @OperationImpl
-    public OperationHandler<ComplianceRequest, ComplianceResult> checkCompliance() {
-        // TODO 2 start: start ComplianceWorkflow and hand its result back to the caller
-        throw new UnsupportedOperationException("TODO 2");
-        // TODO 2 end
+@OperationImpl
+public OperationHandler<ComplianceRequest, ComplianceResult>
+        checkCompliance() {
+    // TODO 2 start: start ComplianceWorkflow
+    throw new UnsupportedOperationException("TODO 2");
+    // TODO 2 end
 ```
 
-**Learn.** `@ServiceImpl` ties this class to the contract, and `@OperationImpl`
-ties `checkCompliance()` to the Operation. The method returns an
-`OperationHandler`: what to do with each call. Today it throws.
-
-`WorkflowRunOperation.fromWorkflowMethod` builds a handler that starts a
-Workflow and hands its result back to the caller. You give it a lambda that,
-for each call, returns the Workflow method to run. Inside a handler,
-`Nexus.getOperationContext().getWorkflowClient()` is a client for Compliance's
-own Namespace.
+**Learn.** `WorkflowRunOperation.fromWorkflowMethod` starts a Workflow for each
+call and returns its result. `newWorkflow(details, input)`, at the bottom of
+the file, builds the `ComplianceWorkflow` stub in Compliance's Namespace.
 
 **Do.**
 
-- [ ] Between the TODO 2 markers, return
-  `WorkflowRunOperation.fromWorkflowMethod((context, details, input) -> ...)`.
-  The lambda builds a `ComplianceWorkflow` stub with a Workflow Id that starts
-  with `compliance-` and returns its `run` method (`stub::run`).
+- [ ] Replace the `throw` with a `fromWorkflowMethod` whose lambda returns
+  `newWorkflow(details, input)::run`.
 
 <details>
 <summary>Hint</summary>
 
-The shape, for a different Workflow:
-
 ```java
-return WorkflowRunOperation.fromWorkflowMethod((context, details, input) ->
-        Nexus.getOperationContext().getWorkflowClient().newWorkflowStub(
-                SomeWorkflow.class,
-                WorkflowOptions.newBuilder()
-                        .setWorkflowId("some-" + details.getRequestId())
-                        .build())
-                ::someMethod);
+return WorkflowRunOperation.fromWorkflowMethod(
+        (context, details, input) ->
+                someStub(details, input)::someMethod);
 ```
-
-`details.getRequestId()` is unique per call, so two calls never collide.
 
 </details>
 
 <details>
 <summary>Show solution</summary>
 
-<!-- snippet: solution/src/main/java/io/temporal/devdays/nexus/compliance/ComplianceNexusServiceImpl.java TODO 2 -->
-Lines 22-30 of `solution/.../ComplianceNexusServiceImpl.java`:
+<!-- snippet: solution/src/main/java/io/temporal/devdays/nexus/compliance/ComplianceNexusServiceImpl.java TODO 2 before=3 dedent=1 -->
+Lines 21-28 of `solution/.../ComplianceNexusServiceImpl.java`:
 
 ```java
-        // TODO 2 start: start ComplianceWorkflow and hand its result back to the caller
-        return WorkflowRunOperation.fromWorkflowMethod((context, details, input) ->
-                Nexus.getOperationContext().getWorkflowClient().newWorkflowStub(
-                        ComplianceWorkflow.class,
-                        WorkflowOptions.newBuilder()
-                                .setWorkflowId("compliance-" + input.transactionId() + "-" + details.getRequestId())
-                                .build())
-                        ::run);
-        // TODO 2 end
+@OperationImpl
+public OperationHandler<ComplianceRequest, ComplianceResult>
+        checkCompliance() {
+    // TODO 2 start: start ComplianceWorkflow
+    return WorkflowRunOperation.fromWorkflowMethod(
+            (context, details, input) ->
+                    newWorkflow(details, input)::run);
+    // TODO 2 end
 ```
 
 </details>
 
 # Checkpoint
 
-Click **Check**. Its test calls the handler through a real Nexus Endpoint and
-expects TXN-A approved and TXN-C declined, which only a started
-`ComplianceWorkflow` can produce.
+Click **Check**. Its test calls your handler through a real Nexus Endpoint, and
+expects TXN-A approved and TXN-C declined.
 
 ---
 

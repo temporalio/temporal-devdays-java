@@ -2,6 +2,7 @@ package io.temporal.devdays.nexus.compliance;
 
 import io.nexusrpc.handler.OperationHandler;
 import io.nexusrpc.handler.OperationImpl;
+import io.nexusrpc.handler.OperationStartDetails;
 import io.nexusrpc.handler.ServiceImpl;
 import io.temporal.client.WorkflowOptions;
 import io.temporal.devdays.nexus.shared.ComplianceNexusService;
@@ -18,15 +19,22 @@ import io.temporal.nexus.WorkflowRunOperation;
 public class ComplianceNexusServiceImpl {
 
     @OperationImpl
-    public OperationHandler<ComplianceRequest, ComplianceResult> checkCompliance() {
-        // TODO 2 start: start ComplianceWorkflow and hand its result back to the caller
-        return WorkflowRunOperation.fromWorkflowMethod((context, details, input) ->
-                Nexus.getOperationContext().getWorkflowClient().newWorkflowStub(
-                        ComplianceWorkflow.class,
-                        WorkflowOptions.newBuilder()
-                                .setWorkflowId("compliance-" + input.transactionId() + "-" + details.getRequestId())
-                                .build())
-                        ::run);
+    public OperationHandler<ComplianceRequest, ComplianceResult>
+            checkCompliance() {
+        // TODO 2 start: start ComplianceWorkflow
+        return WorkflowRunOperation.fromWorkflowMethod(
+                (context, details, input) ->
+                        newWorkflow(details, input)::run);
         // TODO 2 end
+    }
+
+    /** A stub for a new ComplianceWorkflow in Compliance's Namespace. */
+    static ComplianceWorkflow newWorkflow(
+            OperationStartDetails details, ComplianceRequest input) {
+        String id = "compliance-" + input.transactionId()
+                + "-" + details.getRequestId();
+        return Nexus.getOperationContext().getWorkflowClient()
+                .newWorkflowStub(ComplianceWorkflow.class,
+                        WorkflowOptions.newBuilder().setWorkflowId(id).build());
     }
 }

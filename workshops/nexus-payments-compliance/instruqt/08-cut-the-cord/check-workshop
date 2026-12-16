@@ -1,0 +1,18 @@
+#!/bin/bash
+# ABOUTME: Check for Challenge 8: the Payments Worker no longer registers
+# Compliance's Activity (TODO 6), and a payment sent since then completed.
+set -uo pipefail
+fail() {
+    if command -v fail-message >/dev/null 2>&1; then fail-message "$1"; else echo "FAIL: $1" >&2; fi
+    exit 1
+}
+count() {
+    temporal workflow count --address 127.0.0.1:7233 --namespace payments-namespace \
+        --query "WorkflowType=\"PaymentProcessingWorkflow\" AND ExecutionStatus=\"$1\"${2:-}" 2>/dev/null \
+        | grep -oE "[0-9]+" | head -1
+}
+workshop-check /root/workshop/nexus-payments-compliance/exercise 8 || exit 1
+SINCE=$(cat /root/workshop/.panel/challenge8-start 2>/dev/null || echo 1970-01-01T00:00:00Z)
+[ "$(count Completed " AND StartTime > \"$SINCE\"")" -ge 1 ] 2>/dev/null \
+    || fail "Your code passes. Now see it run: in the Lab tab, wait for the Payments chip to turn green, then click Send payments and watch them complete."
+echo "PASS: Payments runs no Compliance code, and payments still complete through Nexus"

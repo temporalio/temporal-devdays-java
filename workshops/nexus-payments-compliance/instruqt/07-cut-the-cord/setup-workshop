@@ -1,7 +1,0 @@
-#!/bin/bash
-# ABOUTME: Challenge 7 setup. Keeps the failure slider, and marks the Compliance
-# Worker's log so the Check can tell this Challenge's Stop from an earlier one.
-set -u
-panelctl stage /opt/lab/panel/split-failure.json
-panelctl mark compliance "Challenge 7"
-exit 0

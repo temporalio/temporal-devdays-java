@@ -25,10 +25,13 @@ public class ComplianceWorkerApp {
 
     /** Everything the Compliance Worker runs. */
     public static void registerOn(Worker worker) {
-        worker.registerWorkflowImplementationTypes(ComplianceWorkflowImpl.class);
-        worker.registerActivitiesImplementations(new ComplianceActivitiesImpl());
+        worker.registerWorkflowImplementationTypes(
+                ComplianceWorkflowImpl.class);
+        worker.registerActivitiesImplementations(
+                new ComplianceActivitiesImpl());
         // TODO 3 start: answer Nexus calls on this Worker
-        worker.registerNexusServiceImplementation(new ComplianceNexusServiceImpl());
+        worker.registerNexusServiceImplementation(
+                new ComplianceNexusServiceImpl());
         // TODO 3 end
     }
 }

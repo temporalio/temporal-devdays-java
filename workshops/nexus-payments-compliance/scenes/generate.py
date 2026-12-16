@@ -113,6 +113,10 @@ def hourglass(x, y, t_on, t_off=T):
 
 
 os.makedirs(OUT, exist_ok=True)
+import re as _re
+for _f in os.listdir(OUT):
+    if _re.match(r"^\d\d-(predict|reveal)\.svg$", _f):
+        os.remove(os.path.join(OUT, _f))
 
 # --------------------------------------------------------------------------- 1: the monolith
 def monolith(reveal):
@@ -286,8 +290,8 @@ def call(reveal):
     return b
 
 
-svg("06-predict", call(False), "The Payments Workflow calls compliance.checkCompliance, with an Endpoint and ComplianceWorkflow on the other side")
-svg("06-reveal", call(True), "The call goes through the Endpoint to ComplianceWorkflow and the result comes back")
+svg("07-predict", call(False), "The Payments Workflow calls compliance.checkCompliance, with an Endpoint and ComplianceWorkflow on the other side")
+svg("07-reveal", call(True), "The call goes through the Endpoint to ComplianceWorkflow and the result comes back")
 
 # --------------------------------------------------------------------------- 7: cut the cord
 def cord(reveal):
@@ -320,8 +324,125 @@ def cord(reveal):
     return b
 
 
-svg("07-predict", cord(False), "Compliance's Worker is down while three payments are sent")
-svg("07-reveal", cord(True), "TXN-D finishes at once; TXN-A and TXN-C wait for Compliance and finish when it comes back")
+svg("09-predict", cord(False), "Compliance's Worker is down while three payments are sent")
+svg("09-reveal", cord(True), "TXN-D finishes at once; TXN-A and TXN-C wait for Compliance and finish when it comes back")
+
+# --------------------------------------------------------------------------- 6: map the Service to the Endpoint
+def mapped(reveal):
+    b = namespace(30, 40, 380, 190, "payments-namespace", C["pay"])
+    b += namespace(520, 40, 210, 190, "compliance-namespace", C["comp"])
+    b += box(50, 66, 340, 112, "", None, C["muted"])
+    b += text(64, 86, "Payments Worker", 12, C["muted"], 600)
+    b += box(64, 98, 150, 56, "PaymentProcessing", "Workflow", C["pay"])
+    b += box(228, 98, 148, 56, "Compliance", "local Activity", C["comp"])
+    ep = (f"<path d='M390 126 H426' stroke='{C['accent']}' stroke-width='1.6' stroke-dasharray='4 4'/>"
+          + box(430, 104, 80, 44, "Endpoint", None, C["accent"], C["soft"])
+          + text(450, 96, "mapped", 10.5, C["accent"], 600, "middle"))
+    b += box(535, 100, 180, 56, "ComplianceWorkflow", None, C["comp"])
+    if not reveal:
+        b += f"<g>{anim('opacity', [1, .35, 1], [0, T / 2, T])}{ep}</g>"
+        for i, lbl in enumerate("ACD"):
+            b += dot(lbl, [(110 + i * 40, 205), (110 + i * 40, 205)], [0, T], C["pay"], fade=([1, .5, 1], [0, T / 2, T]))
+        b += caption([("The Service is mapped to the Endpoint. What happens to three new payments?", None, None)])
+    else:
+        b += f"<g opacity='.4'>{ep}</g>"
+        for i, lbl in enumerate("ACD"):
+            t0 = .4 + i * .9
+            end = (110 + i * 40, 205)
+            if lbl == "D":
+                pts, ts = [(139, 126), (139, 126), end, end], [0, t0, t0 + 1, T]
+            else:
+                pts, ts = [(139, 126), (139, 126), (302, 126), (302, 126), (139, 126), end, end], \
+                          [0, t0, t0 + 1, t0 + 1.6, t0 + 2.4, t0 + 3, T]
+            b += dot(lbl, pts, ts, C["pay"], fade=([0, 0, 1, 1, 0, 0], [0, t0 - .01, t0 + .2, ts[-2] + .2, ts[-2] + .5, T]))
+            b += check(end[0], end[1], ts[-2] + .3)
+        b += caption([("The Workflow still calls the local Activity, so every payment completes…", .2, 5),
+                      ("…and the Endpoint is mapped, but unused for now.", 5.2, T)])
+    return b
+
+
+svg("06-predict", mapped(False), "Payments maps ComplianceNexusService to compliance-endpoint while its Workflow still calls the local Activity")
+svg("06-reveal", mapped(True), "Payments still complete through the local Activity; the Endpoint is mapped but unused")
+
+# --------------------------------------------------------------------------- 8: cut the cord
+def cutcord(reveal):
+    b = namespace(30, 40, 330, 190, "payments-namespace", C["pay"])
+    b += namespace(470, 40, 260, 190, "compliance-namespace", C["comp"])
+    b += box(50, 66, 290, 112, "", None, C["muted"])
+    b += text(64, 86, "Payments Worker", 12, C["muted"], 600)
+    b += box(62, 98, 146, 56, "PaymentProcessing", "Workflow", C["pay"])
+    act = box(216, 98, 112, 56, "Compliance", "Activity", C["comp"])
+    b += box(385, 106, 60, 44, "EP", None, C["accent"], C["soft"])
+    b += box(490, 100, 220, 56, "ComplianceWorkflow", "its own Worker", C["comp"])
+    b += worker(505, 190, "Compliance Worker", None, 170)
+    if not reveal:
+        strike = (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1], [0, 1.2, 1.5, T])}"
+                  f"<line x1='222' y1='104' x2='322' y2='148' stroke='{C['bad']}' stroke-width='3' stroke-linecap='round'/></g>")
+        b += f"<g>{anim('opacity', [1, 1, .3, .3], [0, 1.6, 2.4, T])}{act}</g>" + strike
+        for i, lbl in enumerate("ACD"):
+            b += dot(lbl, [(110 + i * 40, 205), (110 + i * 40, 205)], [0, T], C["pay"], fade=([1, .5, 1], [0, T / 2, T]))
+        b += caption([("Compliance's Activity leaves the Payments Worker. Do payments still complete?", None, None)])
+    else:
+        ends = {"A": (110, 205), "C": (150, 205), "D": (190, 205)}
+        b += dot("D", [(135, 126), (135, 126), ends["D"], ends["D"]], [0, .4, 1.4, T], C["pay"],
+                 fade=([0, 0, 1, 1, 0, 0], [0, .39, .6, 1.6, 1.9, T]))
+        b += check(190, 205, 1.7)
+        for i, lbl in enumerate("AC"):
+            t0 = 1 + i * .6
+            ts = [0, t0, t0 + 1, t0 + 2, t0 + 3, t0 + 3.8, t0 + 4.6, t0 + 5.2, T]
+            pts = [(135, 126), (135, 126), (415, 128), (600, 128), (600, 128), (415, 128), (135, 126), ends[lbl], ends[lbl]]
+            b += dot(lbl, pts, ts, C["pay"], fade=([0, 0, 1, 1, 0, 0], [0, t0 - .01, t0 + .2, t0 + 5.4, t0 + 5.7, T]))
+            b += check(ends[lbl][0], ends[lbl][1], t0 + 5.5)
+        b += caption([("TXN-D never needed Compliance, so it completes on Payments alone…", .2, 3),
+                      ("…and TXN-A and TXN-C go through Nexus to Compliance and back.", 3.2, T)])
+    return b
+
+
+svg("08-predict", cutcord(False), "Compliance's Activity is removed from the Payments Worker before three payments are sent")
+svg("08-reveal", cutcord(True), "TXN-D completes on Payments; TXN-A and TXN-C complete through Nexus in Compliance's Namespace")
+
+# --------------------------------------------------------------------------- 10: Compliance is failing
+def failing(reveal):
+    b = namespace(30, 40, 330, 190, "payments-namespace", C["pay"])
+    b += namespace(470, 40, 260, 190, "compliance-namespace", C["comp"])
+    b += worker(60, 190, "Payments Worker", None, 150)
+    b += box(385, 106, 60, 44, "EP", None, C["accent"], C["soft"])
+    b += box(490, 64, 220, 44, "ComplianceWorkflow", None, C["comp"])
+    b += box(490, 118, 130, 40, "check", "Activity", C["comp"])
+    b += worker(505, 190, "Compliance Worker", None, 170)
+    badge = (f"<rect x='630' y='124' width='80' height='28' rx='14' fill='{C['badsoft']}' stroke='{C['bad']}' stroke-width='1.5'/>"
+             + text(670, 142.5, "80% fail", 12, C["bad"], 700, "middle"))
+    if not reveal:
+        b += f"<g>{anim('opacity', [1, .3, 1, .3, 1], [0, 2.2, 4.5, 6.7, T])}{badge}</g>"
+        for i, lbl in enumerate("AC"):
+            b += dot(lbl, [(340, 116 + i * 24), (340, 116 + i * 24)], [0, T], C["pay"], fade=([1, .5, 1], [0, T / 2, T]))
+        b += caption([("Compliance's check fails 80% of the time. Where do the retries happen?", None, None)])
+    else:
+        b += badge
+        for i, (t_on, t_off, label, color) in enumerate(((.8, 2.4, "attempt 1", C["bad"]), (2.4, 4.0, "attempt 2", C["bad"]),
+                                                          (4.0, T, "attempt 3 ✓", C["ok"]))):
+            b += (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1, 0, 0], [0, t_on, t_on + .15, t_off - .15, t_off, T])}"
+                  + text(555, 177, label, 12, color, 700, "middle", True) + "</g>")
+        for t in (1.8, 3.4):
+            b += (f"<rect x='490' y='118' width='130' height='40' rx='10' fill='{C['bad']}' opacity='0'>"
+                  f"{anim('opacity', [0, 0, .35, 0, 0], [0, t, t + .2, t + .6, T])}</rect>")
+        b += check(604, 138, 5.0)
+        b += (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1, 0, 0], [0, .8, 1.1, 5.6, 5.9, T])}"
+              f"<circle cx='300' cy='128' r='11' fill='{C['now']}'/>" + text(300, 132, "…", 13, "#fff", 700, "middle")
+              + text(195, 176, "1 Nexus Operation, running", 11, C["now"], 600, "middle") + "</g>")
+        b += dot("D", [(90, 128), (90, 128), (200, 75), (200, 75)], [0, .3, 1.3, T], C["pay"])
+        b += check(226, 75, 1.4)
+        for i, lbl in enumerate("AC"):
+            b += dot(lbl, [(340, 116 + i * 24), (340, 116 + i * 24)], [0, T], C["pay"],
+                     fade=([1, 1, .45, 1, .45, 1, 1], [0, .8, 1.8, 2.8, 3.8, 5.6, T]))
+        b += check(340, 92, 6.2)
+        b += caption([("Compliance retries its own Activity: attempt 1, 2, 3…", .3, 5.4),
+                      ("…Payments only sees one Nexus Operation, then its result.", 5.6, T)])
+    return b
+
+
+svg("10-predict", failing(False), "Compliance's check fails 80% of the time while TXN-A and TXN-C wait at the Endpoint")
+svg("10-reveal", failing(True), "Retries happen inside Compliance's Namespace; Payments sees one running Nexus Operation that then completes")
 
 # --------------------------------------------------------------------------- 0: Challenge 1's intro, three steps
 def shared(broken):

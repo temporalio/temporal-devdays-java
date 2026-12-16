@@ -407,8 +407,6 @@ heading: "Lab: Call Another Team's Workflow"
 
 <CopyLink href="https://play.instruqt.com/temporal/tracks/nexus-java" />
 
-Seven Challenges · two tabs · one change each
-
 <!--
 The Nexus Workshop's lab (workshops/nexus-payments-compliance): Payments and
 Compliance start in one Worker and end in two Namespaces joined by a Nexus

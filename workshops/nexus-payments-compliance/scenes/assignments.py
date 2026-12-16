@@ -62,33 +62,36 @@ def front(slug, n, title, teaser, notes, minutes):
             f"notes:\n{notes_yaml}\n{tabs}\ndifficulty: advanced\ntimelimit: {minutes * 60 + 600}\n---\n\n")
 
 
-def predict(n, question, options, answer, why):
+def predict(n, question, options, answer):
+    """A Predict: one clickable answer per option. Each says whether it was right,
+    why, and plays the scene of what really happens."""
     letters = "ABC"
-    opts = "\n".join(f"- **{letters[i]}.** {o}" for i, o in enumerate(options))
-    return f"""# Predict
+    out = [f"""# Predict
 
 ![The scene before you answer](../assets/{n:02d}-predict.svg)
 
-{question}
+**{question}** Click the answer you expect.
+"""]
+    for i, (text, reason) in enumerate(options):
+        verdict = "&#9989; **Correct.**" if i == answer else "&#10060; **Not quite.**"
+        out.append(f"""<details>
+<summary><b>{letters[i]}.</b> {text}</summary>
 
-{opts}
-
-Pick one in your head, then open the answer. It plays out what really happens.
-
-<details>
-<summary>Show what happens</summary>
+{verdict} {reason}
 
 ![What really happens](../assets/{n:02d}-reveal.svg)
 
-**{letters[answer]}. {options[answer]}** {why}
-
 </details>
+""")
+    return "\n".join(out) + "\n"
 
-"""
+
+def shot(name, alt):
+    return f"![{alt}](../assets/shots/{name}.png)"
 
 
 def snippet(path, todo, lead, before=0):
-    b = f" before={before}" if before else ""
+    b = (f" before={before}" if before else "") + " dedent=1"
     return f"""<!-- snippet: {path} {todo}{b} -->
 Lines 1-1 {lead}
 
@@ -98,7 +101,7 @@ Lines 1-1 {lead}
 
 
 def solution(path, todo, file, before=0):
-    b = f" before={before}" if before else ""
+    b = (f" before={before}" if before else "") + " dedent=1"
     return f"""<details>
 <summary>Show solution</summary>
 
@@ -112,7 +115,10 @@ Lines 1-1 of `solution/.../{file}`:
 """
 
 
-OPEN = ("Open `{f}` in the " + CODE + " tab. Press `Ctrl+P` (`Cmd+P` on a Mac) and type the file name.")
+def observe_file(f):
+    name = f.replace(".java", "")
+    return (f"**Observe.** In the {CODE} tab, press `Ctrl+P` (`Cmd+P` on a Mac) and type `{name}`:\n\n"
+            + shot(f"open-{name}", f"Quick Open with {f} picked") + "\n")
 
 
 def write(slug, text):
@@ -121,7 +127,6 @@ def write(slug, text):
         f.write(text)
 
 
-# =========================================================================== 1
 INTRO = """
 # Their outage is your outage
 
@@ -159,59 +164,62 @@ Compliance's Namespace and Task Queue.
 starting a Workflow Compliance already owns.
 """
 
-write("01-run-the-monolith", front("01-run-the-monolith", 1, "Run the Monolith, Then Break It",
-    "One Worker runs both teams' code. Send payments, stop that Worker, and watch everything stop.",
-    [INTRO, WORDS], 6)
-+ predict(1, "You stop the one Worker, then send three payments. TXN-D fails validation, so it never "
-          "needs Compliance. What happens to TXN-D?",
-          ["It completes: it never touches Compliance.", "It waits with the others.", "It fails."], 1,
-          "One Worker runs every step for both teams. When it stops, everything stops, even work that "
-          "has nothing to do with Compliance. That is the blast radius you remove in this lab.")
+
+# =========================================================================== 1
+write("01-run-the-monolith", front("01-run-the-monolith", 1, "Break the Monolith",
+    "One Worker runs both teams' code. Stop it, and every payment stops.",
+    [INTRO, WORDS], 5)
++ predict(1, "The one Worker stops, and you send three payments. TXN-D fails validation and never needs Compliance. What happens to TXN-D?",
+          [("It completes: it never touches Compliance.",
+            "Validation is a step of the same Workflow, and only the stopped Worker can run it."),
+           ("It waits with the others.",
+            "One Worker runs every step for both teams. When it stops, all work stops, even work that never needs Compliance."),
+           ("It fails.",
+            "Nothing fails: Temporal keeps every payment safe until a Worker comes back. They just cannot move.")], 1)
 + f"""# Your tabs
 
-- {CODE} VS Code in the browser, open on this Workshop. You edit the code under
-  `exercise/`. It saves as you type, and the running Workers restart on every
-  save. Its terminal (`Ctrl+` backtick) is where you run one `temporal` command
-  in Challenge 5.
-- {LAB} the Temporal UI, with the **Control Panel** docked along the bottom. The
-  dock has **Send payments** (starts TXN-A, TXN-C and TXN-D), one chip per
-  Worker (green is running: click it to stop it; red is stopped: click it to
-  start it), and **Worker logs**. You never need a terminal to run a Worker.
+{LAB} the Temporal UI, with the Control Panel docked along the bottom:
 
-# Step 1 of 2: See the coupling (read the code)
+{shot("lab-tour", "The Lab tab: the Temporal UI with the Control Panel dock")}
 
-**Observe.** {OPEN.format(f="PaymentsWorkerApp.java")}
+1. **Send payments** starts TXN-A, TXN-C and TXN-D.
+2. One chip per Worker: green is running, red is stopped. Click it to stop or start it.
+3. **Worker logs** shows what each Worker printed.
 
-{snippet(PKG + "/payments/PaymentsWorkerApp.java", "TODO 6", "register everything the Payments Worker runs:", before=4)}
-Then open `PaymentProcessingWorkflowImpl.java`:
+{CODE} VS Code, open on this Workshop. You edit `exercise/`; `solution/` is there to compare:
 
-{snippet(PKG + "/payments/PaymentProcessingWorkflowImpl.java", "TODO 5", "are how Payments calls Compliance:")}
-**Learn.** Payments calls Compliance as a local Activity, so Compliance's code
-ships inside the Payments Worker, and both run in `payments-namespace`. The
-Worker on the dock is labelled **Monolith** for that reason. Nothing to change
-here yet: Challenges 6 and 7 change these exact lines.
+{shot("code-tour", "The Code tab: VS Code with exercise and solution folders")}
 
-# Step 2 of 2: Run it, then break it
+# Break the monolith
+
+**Learn.** Payments calls Compliance as a local Activity, so one **Monolith**
+Worker runs both teams' code.
 
 **Do.**
 
-- [ ] In the {LAB} tab, click the red **Monolith** chip to start the Worker.
-  It compiles first: wait until the chip turns green.
-- [ ] Click **Send payments**. Three runs appear in the Temporal UI and complete
-  within a few seconds. Click the refresh button if the list does not update.
-- [ ] Click the green **Monolith** chip to stop the Worker. It is killed, as a
-  crash would kill it.
-- [ ] Click **Send payments** again. The three new runs stay **Running**.
-- [ ] Click the red **Monolith** chip to start it again, and watch them finish.
+{shot("monolith-start", "The dock: the Monolith chip is stopped")}
+
+- [ ] **1** Click **Monolith** to start it. It compiles first: wait until it turns green.
+- [ ] **2** Click **Send payments**. All three complete:
+
+{shot("payments-completed", "Three payments Completed")}
+
+{shot("monolith-stop", "The dock: the Monolith chip is running")}
+
+- [ ] **1** Click **Monolith** to stop it, as a crash would.
+- [ ] **2** Click **Send payments** again. All three stay **Running**:
+
+{shot("payments-running", "Three new payments Running")}
 
 # Checkpoint
 
-Before you restart the Worker, open one of the runs that waited, TXN-D's if you
-like. Its Event History stops at `WorkflowTaskScheduled`. Nothing ran, not even
-validation: no Worker was there to run it.
+Open the newest **payment-TXN-D**. Its history stops here: no Worker was there to run anything, not even validation.
 
-Click **Check**. It passes once payments stalled while the Monolith was down and
-every payment finished after it came back.
+{shot("txn-d-waiting", "TXN-D's Event History stops at Workflow Task Scheduled")}
+
+- [ ] Click **Monolith** to start it again, and watch all three finish.
+
+Click **Check**.
 
 {FEEDBACK}""")
 
@@ -221,37 +229,28 @@ write("02-write-the-contract", front("02-write-the-contract", 2, "Write the Cont
     ["""
 # What should Payments depend on?
 
-Today Payments imports Compliance's classes. Any change Compliance makes can
-break Payments' build.
-
-With Nexus, the two teams share only a contract: the names of the calls and
-their input and result types. Compliance's code stays Compliance's.
-"""], 5)
+With Nexus the two teams share only a contract: the calls, and their input and
+result types. Compliance's code stays Compliance's.
+"""], 4)
 + predict(2, "Payments needs Compliance's answer. What goes in the contract the two teams share?",
-          ["The risk rules.", "The call: its name, its input type and its result type.",
-           "The ComplianceWorkflow class."], 1,
-          "A Nexus Service is the menu, not the kitchen. It names the Operations and their types, and "
-          "nothing else, so Compliance can change how it decides without touching Payments.")
+          [("The risk rules.", "The rules are how Compliance decides: its own code, free to change."),
+           ("The call: its name, its input type and its result type.",
+            "A Nexus Service is the menu, not the kitchen. Compliance can change how it decides without touching Payments."),
+           ("The ComplianceWorkflow class.", "That is Compliance's implementation. Sharing it would couple the teams again.")], 1)
 + f"""# Make the interface a Nexus Service (TODO 1)
 
-**Observe.** {OPEN.format(f="ComplianceNexusService.java")} It is in the
-`shared` package: the only code both teams compile against.
-
-{snippet(PKG + "/shared/ComplianceNexusService.java", "TODO 1", "are a plain Java interface with one method:")}
-**Learn.** Two annotations from `io.nexusrpc` turn it into a contract. `@Service`
-marks the interface as a Nexus Service, named `ComplianceNexusService`.
-`@Operation` marks each method another team may call. The records it uses,
-`ComplianceRequest` and `ComplianceResult`, sit beside it in `shared`.
+{observe_file("ComplianceNexusService.java")}
+{snippet(PKG + "/shared/ComplianceNexusService.java", "TODO 1", "are a plain Java interface in `shared`:")}
+**Learn.** `@Service` makes the interface a Nexus Service, and `@Operation`
+marks each method another team may call.
 
 **Do.**
 
-- [ ] Between the TODO 1 markers, put `@Service` on the interface and
-  `@Operation` on `checkCompliance`. The imports are already there.
+- [ ] Put `@Service` on the interface and `@Operation` on `checkCompliance`.
+  The imports are already there.
 
 <details>
 <summary>Hint</summary>
-
-Annotations go on the line above what they mark:
 
 ```java
 @SomeAnnotation
@@ -266,164 +265,124 @@ public interface Menu {{
 {solution(SOL + "/shared/ComplianceNexusService.java", "TODO 1", "ComplianceNexusService.java")}
 # Checkpoint
 
-Nothing runs differently yet: the Monolith still checks compliance as an
-Activity. Send payments in the {LAB} tab if you like; they still complete.
-
-Click **Check**. It reads the annotations and names the one that is missing.
+Nothing runs differently yet. Click **Check**: it names any annotation that is missing.
 
 {FEEDBACK}""")
 
 # =========================================================================== 3
 write("03-write-the-handler", front("03-write-the-handler", 3, "Write the Handler",
-    "Serve checkCompliance by starting the ComplianceWorkflow that Compliance already owns.",
+    "Serve checkCompliance by starting the ComplianceWorkflow Compliance already owns.",
     ["""
 # Who does the work when a call arrives?
 
-The contract says what Compliance offers. The handler is how Compliance serves
-it: the kitchen behind the menu.
-
-Compliance already has a durable `ComplianceWorkflow` that runs the check and
-retries it when it fails. The handler's only job is to start it.
-"""], 7)
+The handler is the kitchen behind the menu. Compliance already has a durable
+`ComplianceWorkflow`: the handler only starts it.
+"""], 6)
 + predict(3, "A Nexus call reaches Compliance's handler. Who does the compliance check?",
-          ["The handler itself, inline.", "ComplianceWorkflow, started by the handler.",
-           "A new Activity in Payments."], 1,
-          "The handler is the front door. It starts ComplianceWorkflow in Compliance's Namespace, and "
-          "Temporal makes that run durable. Its result goes back to the caller.")
+          [("The handler itself, inline.", "A handler should return fast. The durable work belongs in a Workflow."),
+           ("ComplianceWorkflow, started by the handler.",
+            "The handler starts ComplianceWorkflow in Compliance's Namespace, and its result goes back to the caller."),
+           ("A new Activity in Payments.", "That would put Compliance's code back inside Payments.")], 1)
 + f"""# Start ComplianceWorkflow from the handler (TODO 2)
 
-**Observe.** {OPEN.format(f="ComplianceNexusServiceImpl.java")}
-
-{snippet(PKG + "/compliance/ComplianceNexusServiceImpl.java", "TODO 2", "are the handler for the `checkCompliance` Operation:", before=2)}
-**Learn.** `@ServiceImpl` ties this class to the contract, and `@OperationImpl`
-ties `checkCompliance()` to the Operation. The method returns an
-`OperationHandler`: what to do with each call. Today it throws.
-
-`WorkflowRunOperation.fromWorkflowMethod` builds a handler that starts a
-Workflow and hands its result back to the caller. You give it a lambda that,
-for each call, returns the Workflow method to run. Inside a handler,
-`Nexus.getOperationContext().getWorkflowClient()` is a client for Compliance's
-own Namespace.
+{observe_file("ComplianceNexusServiceImpl.java")}
+{snippet(PKG + "/compliance/ComplianceNexusServiceImpl.java", "TODO 2", "are the handler for `checkCompliance`:", before=3)}
+**Learn.** `WorkflowRunOperation.fromWorkflowMethod` starts a Workflow for each
+call and returns its result. `newWorkflow(details, input)`, at the bottom of
+the file, builds the `ComplianceWorkflow` stub in Compliance's Namespace.
 
 **Do.**
 
-- [ ] Between the TODO 2 markers, return
-  `WorkflowRunOperation.fromWorkflowMethod((context, details, input) -> ...)`.
-  The lambda builds a `ComplianceWorkflow` stub with a Workflow Id that starts
-  with `compliance-` and returns its `run` method (`stub::run`).
+- [ ] Replace the `throw` with a `fromWorkflowMethod` whose lambda returns
+  `newWorkflow(details, input)::run`.
 
 <details>
 <summary>Hint</summary>
 
-The shape, for a different Workflow:
-
 ```java
-return WorkflowRunOperation.fromWorkflowMethod((context, details, input) ->
-        Nexus.getOperationContext().getWorkflowClient().newWorkflowStub(
-                SomeWorkflow.class,
-                WorkflowOptions.newBuilder()
-                        .setWorkflowId("some-" + details.getRequestId())
-                        .build())
-                ::someMethod);
+return WorkflowRunOperation.fromWorkflowMethod(
+        (context, details, input) ->
+                someStub(details, input)::someMethod);
 ```
-
-`details.getRequestId()` is unique per call, so two calls never collide.
 
 </details>
 
-{solution(SOL + "/compliance/ComplianceNexusServiceImpl.java", "TODO 2", "ComplianceNexusServiceImpl.java")}
+{solution(SOL + "/compliance/ComplianceNexusServiceImpl.java", "TODO 2", "ComplianceNexusServiceImpl.java", before=3)}
 # Checkpoint
 
-Click **Check**. Its test calls the handler through a real Nexus Endpoint and
-expects TXN-A approved and TXN-C declined, which only a started
-`ComplianceWorkflow` can produce.
+Click **Check**. Its test calls your handler through a real Nexus Endpoint, and
+expects TXN-A approved and TXN-C declined.
 
 {FEEDBACK}""")
 
 # =========================================================================== 4
 write("04-register-the-handler", front("04-register-the-handler", 4, "Register the Handler",
-    "Give Compliance its own Worker, in its own Namespace, and make it answer Nexus calls.",
+    "Give Compliance its own Worker, in its own Namespace, answering Nexus calls.",
     ["""
 # Compliance gets its own Worker
 
-From this Challenge on the dock shows two Workers. **Payments** is the same
-process the Monolith chip ran. **Compliance** is new: its own Worker, polling
-the `compliance-risk` Task Queue in `compliance-namespace`.
-
-A Worker only answers for what is registered on it. Compliance's Worker runs
-`ComplianceWorkflow` and its Activity, but nothing tells it to answer Nexus
-calls yet.
-"""], 5)
-+ predict(4, "The Compliance Worker has no Nexus handler registered. A Nexus call arrives on "
-          "compliance-risk. Who answers it?",
-          ["The Worker answers anyway.", "Nobody: the call waits.", "The Payments Worker."], 1,
-          "A Worker polls for Nexus tasks only once a Nexus Service is registered on it. Register the "
-          "handler and the Worker starts taking them.")
+From now on the dock shows two Workers: **Payments** and **Compliance**, which
+polls `compliance-risk` in `compliance-namespace`.
+"""], 4)
++ predict(4, "The Compliance Worker has no Nexus handler registered. A Nexus call arrives on compliance-risk. Who answers it?",
+          [("The Worker answers anyway.", "A Worker only polls for Nexus tasks once a Nexus Service is registered on it."),
+           ("Nobody: the call waits.", "The call waits until a Worker with the handler polls the queue."),
+           ("The Payments Worker.", "Payments polls its own Task Queue in its own Namespace. It never sees the call.")], 1)
 + f"""# Register the handler on the Compliance Worker (TODO 3)
 
-**Observe.** {OPEN.format(f="ComplianceWorkerApp.java")}
-
-{snippet(PKG + "/compliance/ComplianceWorkerApp.java", "TODO 3", "are everything the Compliance Worker runs:", before=4)}
-**Learn.** Registering a Nexus handler is one line, like registering Activities:
-`worker.registerNexusServiceImplementation(...)` with an instance of the class
-you wrote in Challenge 3.
+{observe_file("ComplianceWorkerApp.java")}
+{snippet(PKG + "/compliance/ComplianceWorkerApp.java", "TODO 3", "are everything the Compliance Worker runs:", before=6)}
+**Learn.** A Nexus handler is registered like Activities, with its own method:
+`registerNexusServiceImplementation`.
 
 **Do.**
 
-- [ ] Between the TODO 3 markers, register a new `ComplianceNexusServiceImpl`
-  on `worker`.
-- [ ] In the {LAB} tab, click the red **Compliance** chip to start the
-  Compliance Worker, and wait for it to turn green.
+- [ ] Register a new `ComplianceNexusServiceImpl` on `worker`.
 
 <details>
 <summary>Hint</summary>
 
 ```java
-worker.registerActivitiesImplementations(new SomeActivitiesImpl());
-// a Nexus handler is registered the same way, with its own method
+worker.registerNexusServiceImplementation(
+        new SomeServiceImpl());
 ```
 
 </details>
 
-{solution(SOL + "/compliance/ComplianceWorkerApp.java", "TODO 3", "ComplianceWorkerApp.java")}
+{solution(SOL + "/compliance/ComplianceWorkerApp.java", "TODO 3", "ComplianceWorkerApp.java", before=6)}
+{shot("compliance-start", "The dock: the Compliance chip is stopped")}
+
+- [ ] **1** In the {LAB} tab, click **Compliance** to start it, and wait until it turns green.
+
 # Checkpoint
 
-Click **Worker logs** on the dock and pick **Compliance**. The last line says
-`Compliance Worker polling compliance-risk in compliance-namespace`. Trust that
-line over the Temporal UI's Workers page: the page is built from heartbeats and
-can show a Worker that has already stopped.
+Click **Worker logs**, then **Compliance**. The last line says it is polling.
+Trust this line over the UI's Workers page, which can lag behind.
 
-Payments still calls Compliance as a local Activity, so payments still complete
-on the Payments Worker alone.
+{shot("compliance-log", "Compliance Worker log: polling compliance-risk in compliance-namespace")}
 
-Click **Check**. It passes when your handler answers a Nexus call and the
-Compliance Worker is running.
+Click **Check**.
 
 {FEEDBACK}""")
 
 # =========================================================================== 5
-write("05-point-payments-at-the-endpoint", front("05-point-payments-at-the-endpoint", 5,
-    "Point Payments at the Endpoint",
-    "Create compliance-endpoint, then tell Payments that it serves ComplianceNexusService.",
+write("05-create-the-endpoint", front("05-create-the-endpoint", 5, "Create the Endpoint",
+    "Create compliance-endpoint: a name that routes calls to Compliance.",
     ["""
 # A name, not an address
 
-Payments must not hard-code where Compliance runs. A Nexus Endpoint is a name in
-the cluster, `compliance-endpoint`, that routes calls to Compliance's Namespace
-and Task Queue. If Compliance moves, only the Endpoint changes.
+A Nexus Endpoint is a name in the cluster that routes calls to Compliance's
+Namespace and Task Queue. If Compliance moves, only the Endpoint changes.
+"""], 3)
++ predict(5, "Payments calls compliance-endpoint. What does Payments need to know about Compliance's Namespace and Task Queue?",
+          [("Both.", "That is the coupling the Endpoint removes."),
+           ("Only the Namespace.", "The Endpoint holds the Namespace too."),
+           ("Nothing: the Endpoint routes the call.",
+            "An Endpoint is a name, not an address. Compliance can move and Payments never changes a line.")], 2)
++ f"""# Create the Endpoint
 
-You create the Endpoint once, then map the Service to it on the Payments side.
-Nothing calls it yet, so payments keep completing between the two steps.
-"""], 6)
-+ predict(5, "Payments calls compliance-endpoint. What does Payments need to know about Compliance's "
-          "Namespace and Task Queue?",
-          ["Both.", "Only the Namespace.", "Nothing: the Endpoint routes the call."], 2,
-          "An Endpoint is a name, not an address. Compliance can move to another Namespace and Payments "
-          "never changes a line.")
-+ f"""# Step 1 of 2: Create the Endpoint
-
-**Observe.** In the {CODE} tab, open a terminal: **Terminal > New Terminal**, or
-`Ctrl+` backtick.
+**Observe.** In the {CODE} tab, open a terminal: **Terminal > New Terminal**,
+or `Ctrl+` backtick.
 
 **Learn.** The Endpoint belongs to the cluster, not to either team's code. Its
 target is Compliance's Namespace and the Task Queue its Worker polls.
@@ -439,189 +398,228 @@ temporal operator nexus endpoint create \\
   --target-task-queue compliance-risk
 ```
 
-You should see `Endpoint compliance-endpoint successfully created.`
+# Checkpoint
 
-# Step 2 of 2: Map the Service to the Endpoint (TODO 4)
+The terminal says the Endpoint was created:
 
-**Observe.** {OPEN.format(f="PaymentsWorkerApp.java")}
+{shot("endpoint-create", "Terminal: Endpoint compliance-endpoint successfully created")}
 
-{snippet(PKG + "/payments/PaymentsWorkerApp.java", "TODO 4", "build the options the Payments Workflow is registered with:", before=2)}
-**Learn.** `setNexusServiceOptions` takes a map from a Service name to its
-options. The Service name is the interface's name, `ComplianceNexusService`; the
-option that matters is the Endpoint. `Shared.COMPLIANCE_SERVICE` and
-`Shared.COMPLIANCE_ENDPOINT` hold both names.
+Click **Check**.
+
+{FEEDBACK}""")
+
+# =========================================================================== 6
+write("06-point-payments-at-the-endpoint", front("06-point-payments-at-the-endpoint", 6,
+    "Point Payments at the Endpoint",
+    "Tell Payments that compliance-endpoint serves ComplianceNexusService.",
+    ["""
+# One mapping on the Payments side
+
+Payments names the Service it calls and the Endpoint that serves it. Nothing
+calls it yet, so payments keep completing.
+"""], 4)
++ predict(6, "Payments now maps ComplianceNexusService to compliance-endpoint, but the Workflow still calls the Activity. You send three payments. What happens?",
+          [("They complete, through the local Activity.",
+            "A mapping only says where calls would go. Nothing calls through Nexus until the next Challenge."),
+           ("They wait for the Endpoint.", "Nothing calls the Endpoint yet, so there is nothing to wait for."),
+           ("They fail: the code is half done.", "Every step of this lab leaves payments working.")], 0)
++ f"""# Map the Service to the Endpoint (TODO 4)
+
+{observe_file("PaymentsWorkerApp.java")}
+{snippet(PKG + "/payments/PaymentsWorkerApp.java", "TODO 4", "build the Payments Workflow's options:", before=3)}
+**Learn.** `setNexusServiceOptions` maps a Service name to its options, here the
+Endpoint. `Shared.COMPLIANCE_SERVICE` and `Shared.COMPLIANCE_ENDPOINT` hold both names.
 
 **Do.**
 
-- [ ] Between the TODO 4 markers, return options that map
-  `Shared.COMPLIANCE_SERVICE` to `NexusServiceOptions` with the Endpoint
-  `Shared.COMPLIANCE_ENDPOINT`.
+- [ ] Return options that map `Shared.COMPLIANCE_SERVICE` to
+  `NexusServiceOptions` with the Endpoint `Shared.COMPLIANCE_ENDPOINT`.
 
 <details>
 <summary>Hint</summary>
 
 ```java
+NexusServiceOptions endpoint = NexusServiceOptions
+        .newBuilder()
+        .setEndpoint("some-endpoint")
+        .build();
 return WorkflowImplementationOptions.newBuilder()
         .setNexusServiceOptions(Map.of(
-                "SomeService",
-                NexusServiceOptions.newBuilder().setEndpoint("some-endpoint").build()))
+                "SomeService", endpoint))
         .build();
 ```
 
 </details>
 
-{solution(SOL + "/payments/PaymentsWorkerApp.java", "TODO 4", "PaymentsWorkerApp.java")}
+{solution(SOL + "/payments/PaymentsWorkerApp.java", "TODO 4", "PaymentsWorkerApp.java", before=3)}
 # Checkpoint
 
-The Payments Worker restarts when you save. Send payments in the {LAB} tab: they
-still complete, through the old Activity. Nothing is broken between steps.
+The Payments Worker restarts when you save. Click **Send payments** in the
+{LAB} tab: they still complete.
 
-Click **Check**. It passes when `compliance-endpoint` routes to Compliance and
-Payments maps the Service to it.
+{shot("payments-completed", "Three payments Completed")}
+
+Click **Check**.
 
 {FEEDBACK}""")
 
-# =========================================================================== 6
-write("06-call-through-nexus", front("06-call-through-nexus", 6, "Call Compliance Through Nexus",
+# =========================================================================== 7
+write("07-call-through-nexus", front("07-call-through-nexus", 7, "Call Compliance Through Nexus",
     "Make the compliance field a Nexus stub. The line that calls it does not change.",
     ["""
 # The same call, across the boundary
 
-Everything is in place: the contract, the handler, the Worker that serves it,
-the Endpoint and the mapping. One field remains. Today `compliance` is an
-Activity stub, so the check runs in the Payments Worker.
-
-Build it as a Nexus stub instead, and the same call goes to Compliance's
-Namespace, durably.
-"""], 6)
-+ predict(6, "You swap the Activity stub for a Nexus stub. How many lines of the call itself change?",
-          ["None.", "About five.", "The whole method."], 0,
-          "`compliance.checkCompliance(request)` reads the same. A Nexus stub has the contract's type, so "
-          "only how the field is built changes. The call now goes through the Endpoint to "
-          "ComplianceWorkflow, and the Event History shows it as a Nexus Operation.")
+Everything is in place. One field remains: build it as a Nexus stub, and the
+same call goes to Compliance's Namespace, durably.
+"""], 5)
++ predict(7, "You swap the Activity stub for a Nexus stub. How many lines of the call itself change?",
+          [("None.", "The call reads the same. Only how the field is built changes, and the call now goes through the Endpoint."),
+           ("About five.", "The stub has the contract's type, so the call line stays exactly as it is."),
+           ("The whole method.", "Only the field changes. processPayment does not.")], 0)
 + f"""# Build the field as a Nexus stub (TODO 5)
 
-**Observe.** {OPEN.format(f="PaymentProcessingWorkflowImpl.java")}
-
+{observe_file("PaymentProcessingWorkflowImpl.java")}
 {snippet(PKG + "/payments/PaymentProcessingWorkflowImpl.java", "TODO 5", "build the `compliance` field:")}
-A few lines below, `processPayment` calls `compliance.checkCompliance(...)`.
-Leave that line alone.
-
-**Learn.** `Workflow.newNexusServiceStub(ComplianceNexusService.class)` returns
-an object of the contract's type. Calling a method on it schedules a Nexus
-Operation. It finds its Endpoint through the mapping you added in Challenge 5,
-so it needs no other options here.
+**Learn.** `Workflow.newNexusServiceStub` returns an object of the contract's
+type. It finds its Endpoint through the mapping from Challenge 6.
 
 **Do.**
 
-- [ ] Between the TODO 5 markers, declare `compliance` as a
-  `ComplianceNexusService` built with `Workflow.newNexusServiceStub`.
+- [ ] Declare `compliance` as a `ComplianceNexusService` built with
+  `Workflow.newNexusServiceStub`. Leave the call further down alone.
 
 <details>
 <summary>Hint</summary>
 
 ```java
-private final SomeService some = Workflow.newNexusServiceStub(SomeService.class);
+private final SomeService some =
+        Workflow.newNexusServiceStub(SomeService.class);
 ```
 
 </details>
 
 {solution(SOL + "/payments/PaymentProcessingWorkflowImpl.java", "TODO 5", "PaymentProcessingWorkflowImpl.java")}
-# See it run
-
-- [ ] The Payments Worker restarts when you save. In the {LAB} tab, wait for
-  the **Payments** chip to turn green, then click **Send payments**.
-- [ ] Open the newest TXN-A run. In its Event History, `NexusOperationScheduled`,
-  `NexusOperationStarted` and `NexusOperationCompleted` replace the Compliance
-  Activity.
-- [ ] Switch the UI's Namespace to `compliance-namespace` (top left). A
-  `compliance-TXN-A-...` Workflow ran there, on Compliance's Worker.
-
 # Checkpoint
 
-Click **Check**. It passes when your code calls Compliance through Nexus and a
-payment in the dev server completed through a Nexus Operation.
+When **Payments** is green again, click **Send payments**. Open the newest
+**payment-TXN-A**: Nexus Operation events replace the Compliance Activity.
+
+{shot("txn-a-nexus", "TXN-A's history with Nexus Operation Scheduled and Completed")}
+
+Click **Check**.
 
 {FEEDBACK}""")
 
-# =========================================================================== 7
-write("07-cut-the-cord", front("07-cut-the-cord", 7, "Cut the Cord, Then Break It Again",
-    "Delete the last coupling, then take Compliance down and make it fail. Payments keeps going.",
+# =========================================================================== 8
+write("08-cut-the-cord", front("08-cut-the-cord", 8, "Cut the Cord",
+    "Delete the last coupling: Compliance's Activity on the Payments Worker.",
     ["""
-# Break it again
+# The last coupling
 
-Payments no longer calls Compliance's Activity, but the Payments Worker still
-registers it, so Compliance's code still ships in Payments. Delete that line
-and the teams share nothing but the contract.
+Payments no longer calls Compliance's Activity, but its Worker still registers
+it. Delete it, and the teams share nothing but the contract.
+"""], 4)
++ predict(8, "You delete Compliance's Activity from the Payments Worker and send three payments. Do they still complete?",
+          [("Yes, through Nexus.", "Payments already calls Compliance through the Endpoint. The registration was dead weight."),
+           ("No: Compliance's code is gone.", "Compliance's code runs on Compliance's Worker, in its own Namespace."),
+           ("Only TXN-D.", "TXN-D never needs Compliance, but A and C get their answer through Nexus too.")], 0)
++ f"""# Delete the registration (TODO 6)
 
-Then repeat Challenge 1's outage, this time on Compliance alone, and make
-Compliance fail on demand with the dock's **Compliance failure rate**.
-"""], 9)
-+ predict(7, "Compliance is down and you send three payments. What happens to TXN-D now?",
-          ["It completes.", "It waits with the others.", "It fails."], 0,
-          "TXN-D fails validation and never reaches Compliance, and the Payments Worker is up. TXN-A and "
-          "TXN-C wait at the boundary as pending Nexus Operations, and finish when Compliance returns.")
-+ f"""# Step 1 of 3: Cut the cord (TODO 6)
-
-**Observe.** {OPEN.format(f="PaymentsWorkerApp.java")}
-
-{snippet(PKG + "/payments/PaymentsWorkerApp.java", "TODO 6", "register Compliance's Activity on the Payments Worker:", before=3)}
-**Learn.** Nothing in Payments calls that Activity any more. While it stays
-registered, every Compliance release still means a Payments release.
+{observe_file("PaymentsWorkerApp.java")}
+{snippet(PKG + "/payments/PaymentsWorkerApp.java", "TODO 6", "are everything the Payments Worker runs:", before=7)}
+**Learn.** Nothing calls that Activity any more. While it stays registered,
+every Compliance release is a Payments release.
 
 **Do.**
 
-- [ ] Between the TODO 6 markers, delete the line that registers
-  `ComplianceActivitiesImpl`.
+- [ ] Delete the `registerActivitiesImplementations` call between the TODO 6 markers.
 
-{solution(SOL + "/payments/PaymentsWorkerApp.java", "TODO 6", "PaymentsWorkerApp.java", before=3)}
-# Step 2 of 3: Compliance is down
+{solution(SOL + "/payments/PaymentsWorkerApp.java", "TODO 6", "PaymentsWorkerApp.java", before=7)}
+# Checkpoint
 
-**Observe.** The dock in the {LAB} tab: two Worker chips, **Payments** and
-**Compliance**.
+When **Payments** is green again, click **Send payments**. Compliance's work now
+runs only in `compliance-namespace` (switch Namespace at the top left):
 
-**Learn.** A Nexus Operation waits durably. Payments has no retry code and no
-timeout handling for this: Temporal holds the call.
+{shot("compliance-runs", "compliance-namespace: ComplianceWorkflow runs for TXN-A and TXN-C")}
 
-**Do.**
+Click **Check**.
 
-- [ ] Click the green **Compliance** chip to stop it.
-- [ ] Click **Send payments**. TXN-D completes; TXN-A and TXN-C stay **Running**.
-- [ ] Open TXN-A and click the `checkCompliance` bar in the Timeline. The
-  **Pending Nexus Operation** panel tells the story:
+{FEEDBACK}""")
 
-| Field | What it tells you |
-|---|---|
-| Endpoint, Service, Operation | routing resolved: your mapping is right |
-| Attempt | climbing: Temporal retries the call for you |
-| Last Failure | the call routed, but no Worker was there to take it |
+# =========================================================================== 9
+write("09-compliance-goes-down", front("09-compliance-goes-down", 9, "Compliance Goes Down",
+    "Stop Compliance and watch Payments keep going.",
+    ["""
+# Challenge 1's outage, on Compliance alone
 
-- [ ] Click the red **Compliance** chip to start it. TXN-A and TXN-C finish.
+Same outage as in Challenge 1, but now only Compliance stops.
+"""], 4)
++ predict(9, "Compliance is down and you send three payments. What happens to TXN-D now?",
+          [("It completes.", "TXN-D never reaches Compliance, and the Payments Worker is up. A and C wait at the boundary."),
+           ("It waits with the others.", "That was the monolith. Payments now runs on its own Worker."),
+           ("It fails.", "Nothing fails. TXN-D completes; A and C wait durably for Compliance.")], 0)
++ f"""# Take Compliance down
 
-# Step 3 of 3: Compliance is failing
-
-**Observe.** The dock's **Compliance failure rate** button.
-
-**Learn.** A failing check retries inside Compliance's own Namespace, on
-`ComplianceWorkflow`'s Activity. Payments sees one Nexus Operation that is still
-running, nothing more.
+**Learn.** A Nexus Operation waits durably. Payments has no retry or timeout
+code for this: Temporal holds the call.
 
 **Do.**
 
-- [ ] Click **Compliance failure rate** and set it to **100%**.
-- [ ] Click **Send payments**. TXN-D completes; TXN-A and TXN-C wait.
-- [ ] Switch the UI's Namespace to `compliance-namespace` and open the newest
-  `compliance-TXN-A-...` run: its Activity's attempt count climbs.
-- [ ] Set the failure rate to **80%**, then **0%**, and watch every payment
-  finish.
+{shot("compliance-stop", "The dock: Compliance is running")}
+
+- [ ] **1** Click **Compliance** to stop it.
+- [ ] **2** Click **Send payments**.
 
 # Checkpoint
 
-Every payment ends **Completed**. None was lost while Compliance was down or
-failing, and Payments kept taking new work the whole time.
+TXN-D completes; TXN-A and TXN-C wait for Compliance:
 
-Click **Check**. It passes when the Payments Worker no longer runs Compliance's
-code, you stopped Compliance in this Challenge, and every payment finished.
+{shot("compliance-down", "Payments list: TXN-A and TXN-C Running, TXN-D Completed")}
+
+- [ ] Click **Compliance** to start it again, and watch A and C finish.
+
+Click **Check**.
 
 {FEEDBACK}""")
-print("wrote 7 assignments")
+
+# =========================================================================== 10
+write("10-compliance-is-failing", front("10-compliance-is-failing", 10, "Compliance Is Failing",
+    "Make Compliance fail on demand, and see where the retries happen.",
+    ["""
+# Up, but failing
+
+Compliance is up, but its check fails. The dock now has a **Compliance failure
+rate**.
+"""], 4)
++ predict(10, "Compliance's check fails 80% of the time. Where do the retries happen?",
+          [("In the Payments Workflow.", "Payments sees one Nexus Operation, still running. It retries nothing itself."),
+           ("Inside Compliance's Namespace. Payments just waits.",
+            "The check is Compliance's Activity, retried on Compliance's side. Payments sees one result."),
+           ("Nowhere: the payment fails.", "Temporal retries the Activity until it succeeds.")], 1)
++ f"""# Make Compliance fail
+
+**Learn.** A failing check is retried on Compliance's own Activity. Payments
+sees one Nexus Operation that is still running.
+
+**Do.**
+
+{shot("failure-rate", "The dock: Compliance failure rate, the 80% preset, Send payments")}
+
+- [ ] **1** Click **Compliance failure rate**.
+- [ ] **2** Pick **80%**.
+- [ ] **3** Click **Send payments**.
+- [ ] Switch the Namespace (top left) to `compliance-namespace`, open the newest
+  **compliance-TXN-A**, then **Pending Activities**.
+
+# Checkpoint
+
+**1** The attempt count climbs. **2** Each failure is the simulated outage:
+
+{shot("compliance-retries", "Pending Activity CheckCompliance: Attempt 5, Simulated outage")}
+
+- [ ] Set the failure rate back to **0%**, and watch every payment finish.
+
+Click **Check**.
+
+{FEEDBACK}""")
+print("wrote 10 assignments")

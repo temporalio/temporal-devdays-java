@@ -388,7 +388,7 @@ layout: default
 
 1. Nexus bypasses Namespace isolation. <span v-click class="quiz-answer">**Myth.** Each team keeps its Namespace. Calls go only through an Endpoint you create; Cloud controls who may call it.</span>
 2. Nexus is still pre-release in Java. <span v-click class="quiz-answer">**Myth.** GA since Java SDK 1.28, in Cloud and self-hosted. This lab uses only stable APIs.</span>
-3. Adopting it means re-architecting. <span v-click class="quiz-answer">**Myth.** In the lab it is six small changes, and the call line never moves.</span>
+3. Adopting it means re-architecting. <span v-click class="quiz-answer">**Myth.** A contract, a handler, an Endpoint and one new stub. The call line never moves.</span>
 4. Each Endpoint can use its own encryption key. <span v-click class="quiz-answer">**Fact, experimental.** In Java SDK 1.42.0 a codec learns each payload's Endpoint, so it can pick a key per Endpoint.</span>
 
 </div>
@@ -400,46 +400,10 @@ layout: default
 </style>
 
 <!--
-Time: 25:30-27:30. Interaction: read each statement, hands up for "myth", then
+Time: 25:30-30:00. Interaction: read each statement, hands up for "myth", then
 "fact", then click. These are the misconceptions customers raised most.
 
 Sources: Temporal blog, "Temporal Nexus is now generally available"; Java SDK
 1.28.2 release notes ("Nexus is now generally available"); Java SDK 1.42.0,
 io.temporal.payload.context.NexusSerializationContext (marked @Experimental).
--->
-
----
-layout: default
----
-
-# The lab: seven Challenges, one change each
-
-<div class="lab-map">
-  <div><b>1</b>Run the monolith, then break it<small>no code</small></div>
-  <div><b>2</b>Write the contract<small>@Service · @Operation</small></div>
-  <div><b>3</b>Write the handler<small>fromWorkflowMethod</small></div>
-  <div><b>4</b>Register the handler<small>Compliance's own Worker</small></div>
-  <div><b>5</b>Point Payments at the Endpoint<small>one command · one map</small></div>
-  <div><b>6</b>Call through Nexus<small>the call line stays</small></div>
-  <div><b>7</b>Cut the cord, break it again<small>down · failing · fine</small></div>
-</div>
-
-Two tabs: **Code** (your editor) and **Lab** (the Temporal UI with the Control Panel you just watched).
-
-<style>
-.lab-map { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; margin: 1.2rem 0 1.4rem; }
-.lab-map div { border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 0.7rem 0.6rem; font-size: 0.78em; line-height: 1.3; background: rgba(255,255,255,0.04); }
-.lab-map b { display: block; font-size: 1.6em; color: #9a9eff; margin-bottom: 0.25rem; }
-.lab-map small { display: block; margin-top: 0.4rem; opacity: 0.65; font-size: 0.85em; }
-</style>
-
-<!--
-Time: 27:30-30:00. Source: workshops/nexus-payments-compliance/instruqt.
-
-Every Challenge starts with a Predict scene: guess, then open the answer and
-watch it play. Every Check runs their code and names the file and TODO if
-something is missing. Challenge 7 repeats the demo they just saw, in their own
-lab.
-
-Handoff, out loud: "Close the slides, open the lab link, start Challenge 1."
 -->

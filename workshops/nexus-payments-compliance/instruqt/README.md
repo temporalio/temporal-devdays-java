@@ -1,19 +1,22 @@
 # Track: Nexus, calling another team's Workflow
 
-Slug `nexus-java`, Level Advanced, 45 minutes, 7 Challenges with one TODO
-each. Payments and Compliance start as one monolith Worker; by the end,
-Payments calls Compliance's Workflow in another Namespace through a Nexus
-Endpoint, and keeps taking payments while Compliance is down or failing.
+Slug `nexus-java`, Level Advanced, 45 minutes, 10 Challenges with one Task and
+at most one file each. Payments and Compliance start as one monolith Worker; by
+the end, Payments calls Compliance's Workflow in another Namespace through a
+Nexus Endpoint, and keeps taking payments while Compliance is down or failing.
 
-| # | Challenge | Change |
-|---|---|---|
-| 01 | Run the monolith, then break it | none: Stop the Monolith Worker and watch every payment stall |
-| 02 | Write the contract | TODO 1, `ComplianceNexusService.java` |
-| 03 | Write the handler | TODO 2, `ComplianceNexusServiceImpl.java` |
-| 04 | Register the handler | TODO 3, `ComplianceWorkerApp.java` |
-| 05 | Point Payments at the Endpoint | `temporal operator nexus endpoint create` + TODO 4, `PaymentsWorkerApp.java` |
-| 06 | Call Compliance through Nexus | TODO 5, `PaymentProcessingWorkflowImpl.java` |
-| 07 | Cut the cord, then break it again | TODO 6, `PaymentsWorkerApp.java` |
+| # | Challenge | Task | File | Min |
+|---|---|---|---|--:|
+| 01 | Break the Monolith | stop the one Worker, watch every payment stall | — | 5 |
+| 02 | Write the Contract | TODO 1 | `ComplianceNexusService.java` | 4 |
+| 03 | Write the Handler | TODO 2 | `ComplianceNexusServiceImpl.java` | 6 |
+| 04 | Register the Handler | TODO 3, start the Compliance Worker | `ComplianceWorkerApp.java` | 4 |
+| 05 | Create the Endpoint | `temporal operator nexus endpoint create` | — | 3 |
+| 06 | Point Payments at the Endpoint | TODO 4 | `PaymentsWorkerApp.java` | 4 |
+| 07 | Call Compliance Through Nexus | TODO 5 | `PaymentProcessingWorkflowImpl.java` | 5 |
+| 08 | Cut the Cord | TODO 6 | `PaymentsWorkerApp.java` | 4 |
+| 09 | Compliance Goes Down | stop Compliance, TXN-D still completes | — | 4 |
+| 10 | Compliance Is Failing | 80% failure rate, retries stay in Compliance | — | 4 |
 
 ## Two tabs
 
@@ -24,15 +27,27 @@ Endpoint, and keeps taking payments while Compliance is down or failing.
   payments and set Compliance's failure rate. Each Challenge's
   `setup-workshop` stages the panel config from
   [`sandbox/panel/`](../sandbox/panel/): one Monolith Worker in 01–03, Payments
-  and Compliance from 04, the failure slider from 06.
+  and Compliance from 04, the failure slider in 10.
 
 ## Generated content
 
-The assignments and the Predict scenes in `assets/` are generated. Edit
-[`scenes/assignments.py`](../scenes/assignments.py) or
-[`scenes/generate.py`](../scenes/generate.py), run them, then
-`python3 scripts/check-snippets.py workshops/nexus-payments-compliance --fix`
-from the repo root.
+Nothing in the assignments is written by hand:
+
+- `scenes/assignments.py` writes every `assignment.md`.
+- `scenes/generate.py` writes the Predict scenes (`assets/NN-predict.svg`,
+  `NN-reveal.svg`) and Challenge 1's intro frames.
+- `scenes/screenshots.mjs` boots the Sandbox Image, drives the Lab to each
+  state and writes the annotated screenshots in `assets/shots/`. Re-run it when
+  the panel, the Temporal UI or the code it shows changes.
+
+After editing, from the repo root:
+
+```sh
+python3 workshops/nexus-payments-compliance/scenes/generate.py
+node workshops/nexus-payments-compliance/scenes/screenshots.mjs
+python3 workshops/nexus-payments-compliance/scenes/assignments.py
+python3 scripts/check-snippets.py workshops/nexus-payments-compliance --fix
+```
 
 ## Testing it
 

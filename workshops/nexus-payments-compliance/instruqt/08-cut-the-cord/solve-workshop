@@ -1,0 +1,25 @@
+#!/bin/bash
+# ABOUTME: Skip for Challenge 8. Splices "TODO 6" from solution/, restarts the
+# Payments Worker on the new code, and sends payments through Nexus.
+set -euxo pipefail
+W=/root/workshop/nexus-payments-compliance
+count() {
+    temporal workflow count --address 127.0.0.1:7233 --namespace payments-namespace \
+        --query "WorkflowType=\"PaymentProcessingWorkflow\" AND ExecutionStatus=\"$1\"${2:-}" 2>/dev/null \
+        | grep -oE "[0-9]+" | head -1
+}
+wait_payments_done() {
+    for _ in $(seq 1 120); do
+        [ "$(count Running)" = "0" ] && return 0
+        sleep 1
+    done
+    return 1
+}
+workshop-solve "$W/exercise" "$W/solution" \
+    src/main/java/io/temporal/devdays/nexus/payments/PaymentsWorkerApp.java "TODO 6"
+panelctl restart payments
+panelctl start compliance
+panelctl wait payments
+panelctl wait compliance
+panelctl send
+wait_payments_done

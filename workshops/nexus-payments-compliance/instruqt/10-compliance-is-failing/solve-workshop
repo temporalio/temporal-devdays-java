@@ -1,0 +1,21 @@
+#!/bin/bash
+# ABOUTME: Skip for Challenge 10. Makes Compliance fail every attempt, sends
+# payments, lets a check retry, then clears the failure so everything finishes.
+set -euxo pipefail
+count() {
+    temporal workflow count --address 127.0.0.1:7233 --namespace payments-namespace \
+        --query "WorkflowType=\"PaymentProcessingWorkflow\" AND ExecutionStatus=\"$1\"${2:-}" 2>/dev/null \
+        | grep -oE "[0-9]+" | head -1
+}
+wait_payments_done() {
+    for _ in $(seq 1 120); do
+        [ "$(count Running)" = "0" ] && return 0
+        sleep 1
+    done
+    return 1
+}
+panelctl condition compliance 100
+panelctl send
+sleep 8
+panelctl condition compliance 0
+wait_payments_done

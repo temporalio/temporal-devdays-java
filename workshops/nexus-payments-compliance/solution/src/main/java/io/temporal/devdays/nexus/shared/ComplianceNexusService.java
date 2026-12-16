@@ -8,10 +8,11 @@ import io.nexusrpc.Service;
  * depends on this interface and the records beside it, never on Compliance's
  * code.
  */
-// TODO 1 start: make this interface a Nexus Service, and checkCompliance one of its Operations
+// TODO 1 start: make this a Nexus Service
 @Service
 public interface ComplianceNexusService {
     @Operation
-    ComplianceResult checkCompliance(ComplianceRequest request);
+    ComplianceResult checkCompliance(
+            ComplianceRequest request);
 }
 // TODO 1 end

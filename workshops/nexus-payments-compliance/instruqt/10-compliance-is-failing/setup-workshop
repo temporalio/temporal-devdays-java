@@ -1,0 +1,7 @@
+#!/bin/bash
+# ABOUTME: Challenge 10 setup. Adds the failure-rate slider to the dock, and
+# records when the Challenge started.
+set -u
+panelctl stage /opt/lab/panel/split-failure.json
+date -u +%Y-%m-%dT%H:%M:%SZ > /root/workshop/.panel/challenge10-start
+exit 0

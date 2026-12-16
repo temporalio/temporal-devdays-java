@@ -2,9 +2,8 @@
 slug: run-the-monolith
 id: iyjiobx8idqf
 type: challenge
-title: 1. Run the Monolith, Then Break It
-teaser: One Worker runs both teams' code. Send payments, stop that Worker, and watch
-  everything stop.
+title: 1. Break the Monolith
+teaser: One Worker runs both teams' code. Stop it, and every payment stops.
 notes:
 - type: text
   contents: |-
@@ -56,7 +55,7 @@ tabs:
   path: /
   port: 8090
 difficulty: advanced
-timelimit: 960
+timelimit: 900
 enhanced_loading: null
 ---
 
@@ -64,89 +63,79 @@ enhanced_loading: null
 
 ![The scene before you answer](../assets/01-predict.svg)
 
-You stop the one Worker, then send three payments. TXN-D fails validation, so it never needs Compliance. What happens to TXN-D?
-
-- **A.** It completes: it never touches Compliance.
-- **B.** It waits with the others.
-- **C.** It fails.
-
-Pick one in your head, then open the answer. It plays out what really happens.
+**The one Worker stops, and you send three payments. TXN-D fails validation and never needs Compliance. What happens to TXN-D?** Click the answer you expect.
 
 <details>
-<summary>Show what happens</summary>
+<summary><b>A.</b> It completes: it never touches Compliance.</summary>
+
+&#10060; **Not quite.** Validation is a step of the same Workflow, and only the stopped Worker can run it.
 
 ![What really happens](../assets/01-reveal.svg)
 
-**B. It waits with the others.** One Worker runs every step for both teams. When it stops, everything stops, even work that has nothing to do with Compliance. That is the blast radius you remove in this lab.
+</details>
+
+<details>
+<summary><b>B.</b> It waits with the others.</summary>
+
+&#9989; **Correct.** One Worker runs every step for both teams. When it stops, all work stops, even work that never needs Compliance.
+
+![What really happens](../assets/01-reveal.svg)
+
+</details>
+
+<details>
+<summary><b>C.</b> It fails.</summary>
+
+&#10060; **Not quite.** Nothing fails: Temporal keeps every payment safe until a Worker comes back. They just cannot move.
+
+![What really happens](../assets/01-reveal.svg)
 
 </details>
 
 # Your tabs
 
-- [button label="Code" background="#444CE7"](tab-0) VS Code in the browser, open on this Workshop. You edit the code under
-  `exercise/`. It saves as you type, and the running Workers restart on every
-  save. Its terminal (`Ctrl+` backtick) is where you run one `temporal` command
-  in Challenge 5.
-- [button label="Lab" background="#444CE7"](tab-1) the Temporal UI, with the **Control Panel** docked along the bottom. The
-  dock has **Send payments** (starts TXN-A, TXN-C and TXN-D), one chip per
-  Worker (green is running: click it to stop it; red is stopped: click it to
-  start it), and **Worker logs**. You never need a terminal to run a Worker.
+[button label="Lab" background="#444CE7"](tab-1) the Temporal UI, with the Control Panel docked along the bottom:
 
-# Step 1 of 2: See the coupling (read the code)
+![The Lab tab: the Temporal UI with the Control Panel dock](../assets/shots/lab-tour.png)
 
-**Observe.** Open `PaymentsWorkerApp.java` in the [button label="Code" background="#444CE7"](tab-0) tab. Press `Ctrl+P` (`Cmd+P` on a Mac) and type the file name.
+1. **Send payments** starts TXN-A, TXN-C and TXN-D.
+2. One chip per Worker: green is running, red is stopped. Click it to stop or start it.
+3. **Worker logs** shows what each Worker printed.
 
-<!-- snippet: exercise/src/main/java/io/temporal/devdays/nexus/payments/PaymentsWorkerApp.java TODO 6 before=4 -->
-Lines 30-36 register everything the Payments Worker runs:
+[button label="Code" background="#444CE7"](tab-0) VS Code, open on this Workshop. You edit `exercise/`; `solution/` is there to compare:
 
-```java
-    /** Everything the Payments Worker runs. */
-    public static void registerOn(Worker worker) {
-        worker.registerWorkflowImplementationTypes(workflowOptions(), PaymentProcessingWorkflowImpl.class);
-        worker.registerActivitiesImplementations(new PaymentActivitiesImpl());
-        // TODO 6 start: Compliance's code should not run in the Payments Worker
-        worker.registerActivitiesImplementations(new ComplianceActivitiesImpl());
-        // TODO 6 end
-```
+![The Code tab: VS Code with exercise and solution folders](../assets/shots/code-tour.png)
 
-Then open `PaymentProcessingWorkflowImpl.java`:
+# Break the monolith
 
-<!-- snippet: exercise/src/main/java/io/temporal/devdays/nexus/payments/PaymentProcessingWorkflowImpl.java TODO 5 -->
-Lines 20-23 are how Payments calls Compliance:
-
-```java
-    // TODO 5 start: call Compliance through Nexus, not as a local Activity
-    private final ComplianceActivities compliance =
-            Workflow.newActivityStub(ComplianceActivities.class, ComplianceOptions.ACTIVITY_OPTIONS);
-    // TODO 5 end
-```
-
-**Learn.** Payments calls Compliance as a local Activity, so Compliance's code
-ships inside the Payments Worker, and both run in `payments-namespace`. The
-Worker on the dock is labelled **Monolith** for that reason. Nothing to change
-here yet: Challenges 6 and 7 change these exact lines.
-
-# Step 2 of 2: Run it, then break it
+**Learn.** Payments calls Compliance as a local Activity, so one **Monolith**
+Worker runs both teams' code.
 
 **Do.**
 
-- [ ] In the [button label="Lab" background="#444CE7"](tab-1) tab, click the red **Monolith** chip to start the Worker.
-  It compiles first: wait until the chip turns green.
-- [ ] Click **Send payments**. Three runs appear in the Temporal UI and complete
-  within a few seconds. Click the refresh button if the list does not update.
-- [ ] Click the green **Monolith** chip to stop the Worker. It is killed, as a
-  crash would kill it.
-- [ ] Click **Send payments** again. The three new runs stay **Running**.
-- [ ] Click the red **Monolith** chip to start it again, and watch them finish.
+![The dock: the Monolith chip is stopped](../assets/shots/monolith-start.png)
+
+- [ ] **1** Click **Monolith** to start it. It compiles first: wait until it turns green.
+- [ ] **2** Click **Send payments**. All three complete:
+
+![Three payments Completed](../assets/shots/payments-completed.png)
+
+![The dock: the Monolith chip is running](../assets/shots/monolith-stop.png)
+
+- [ ] **1** Click **Monolith** to stop it, as a crash would.
+- [ ] **2** Click **Send payments** again. All three stay **Running**:
+
+![Three new payments Running](../assets/shots/payments-running.png)
 
 # Checkpoint
 
-Before you restart the Worker, open one of the runs that waited, TXN-D's if you
-like. Its Event History stops at `WorkflowTaskScheduled`. Nothing ran, not even
-validation: no Worker was there to run it.
+Open the newest **payment-TXN-D**. Its history stops here: no Worker was there to run anything, not even validation.
 
-Click **Check**. It passes once payments stalled while the Monolith was down and
-every payment finished after it came back.
+![TXN-D's Event History stops at Workflow Task Scheduled](../assets/shots/txn-d-waiting.png)
+
+- [ ] Click **Monolith** to start it again, and watch all three finish.
+
+Click **Check**.
 
 ---
 

@@ -17,8 +17,10 @@ public class PaymentProcessingWorkflowImpl implements PaymentProcessingWorkflow 
             PaymentActivities.class,
             ActivityOptions.newBuilder().setStartToCloseTimeout(Duration.ofSeconds(30)).build());
 
-    // TODO 5 start: call Compliance through Nexus, not as a local Activity
-    private final ComplianceNexusService compliance = Workflow.newNexusServiceStub(ComplianceNexusService.class);
+    // TODO 5 start: call Compliance through Nexus
+    private final ComplianceNexusService compliance =
+            Workflow.newNexusServiceStub(
+                    ComplianceNexusService.class);
     // TODO 5 end
 
     @Override
