@@ -1,0 +1,29 @@
+#!/bin/bash
+# ABOUTME: Check for Challenge 10: a Compliance check retried inside
+# compliance-namespace in this Challenge, and every payment finished.
+set -uo pipefail
+fail() {
+    if command -v fail-message >/dev/null 2>&1; then fail-message "$1"; else echo "FAIL: $1" >&2; fi
+    exit 1
+}
+count() {
+    temporal workflow count --address 127.0.0.1:7233 --namespace payments-namespace \
+        --query "WorkflowType=\"PaymentProcessingWorkflow\" AND ExecutionStatus=\"$1\"${2:-}" 2>/dev/null \
+        | grep -oE "[0-9]+" | head -1
+}
+SINCE=$(cat /root/workshop/.panel/challenge10-start 2>/dev/null || echo 1970-01-01T00:00:00Z)
+RETRIED=0
+for id in $(temporal workflow list --address 127.0.0.1:7233 --namespace compliance-namespace \
+        --query "WorkflowType=\"ComplianceWorkflow\" AND StartTime > \"$SINCE\"" --limit 20 -o json 2>/dev/null \
+        | jq -r '.[].execution.workflowId'); do
+    if temporal workflow show --address 127.0.0.1:7233 --namespace compliance-namespace -w "$id" -o json 2>/dev/null \
+            | jq -e '[.events[] | .activityTaskStartedEventAttributes.attempt // 1] | max > 1' >/dev/null; then
+        RETRIED=1
+        break
+    fi
+done
+[ "$RETRIED" = 1 ] \
+    || fail "No Compliance check has retried yet. In the Lab tab, click Compliance failure rate, set it to 80%, then click Send payments."
+[ "$(count Running)" = "0" ] \
+    || fail "Some payments are still waiting on Compliance. Set the failure rate back to 0% and watch them finish."
+echo "PASS: Compliance retried in its own Namespace, and every payment finished"

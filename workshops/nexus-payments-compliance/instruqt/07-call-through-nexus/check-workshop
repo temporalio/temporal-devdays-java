@@ -1,0 +1,24 @@
+#!/bin/bash
+# ABOUTME: Gated Check for Challenge 7 (ADR 0002). Compiles the Exercise, runs the
+# tests tagged challenge1..challenge6, and shows the first failing assertion, which
+# names the file and the TODO still to do.
+# Then one payment must really have gone through Nexus in the dev server.
+set -uo pipefail
+fail() {
+    if command -v fail-message >/dev/null 2>&1; then fail-message "$1"; else echo "FAIL: $1" >&2; fi
+    exit 1
+}
+workshop-check /root/workshop/nexus-payments-compliance/exercise 7 || exit 1
+FOUND=0
+for id in $(temporal workflow list --address 127.0.0.1:7233 --namespace payments-namespace \
+        --query 'WorkflowType="PaymentProcessingWorkflow" AND ExecutionStatus="Completed"' --limit 20 -o json 2>/dev/null \
+        | jq -r '.[].execution.workflowId'); do
+    if temporal workflow show --address 127.0.0.1:7233 --namespace payments-namespace -w "$id" -o json 2>/dev/null \
+            | grep -qiE 'NEXUS_OPERATION_COMPLETED|NexusOperationCompleted'; then
+        FOUND=1
+        break
+    fi
+done
+[ "$FOUND" = 1 ] \
+    || fail "Your code passes. Now see it run: in the Lab tab, click Send payments and wait for TXN-A to complete. Its Event History should show NexusOperationCompleted."
+echo "PASS: a payment called Compliance through Nexus"

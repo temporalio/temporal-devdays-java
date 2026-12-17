@@ -1,0 +1,5 @@
+#!/bin/bash
+# ABOUTME: Challenge 5 setup. The dock keeps both Workers; nothing else changes.
+set -u
+panelctl stage /opt/lab/panel/split.json
+exit 0

@@ -14,8 +14,13 @@ true. Mark each snippet in an assignment.md like this:
 
 The snippet is the region of the file from the `// TODO 1 start` line to the
 `// TODO 1 end` line, inclusive. Add `before=N` to the marker to include N lines
-above the start marker, e.g. the method signature. Paths are relative to the
-Workshop directory (the parent of `instruqt/`).
+above the start marker, e.g. the method signature, and `dedent=1` to drop the
+region's common indentation so it fits the assignment panel. Paths are relative
+to the Workshop directory (the parent of `instruqt/`).
+
+Every line of every code block in an assignment must fit in WIDTH characters:
+the Instruqt panel cuts longer lines off. Workshops in NOT_YET_WIDTH predate the
+rule and are exempt until their next edit.
 
 The prose between the marker and the fence must say `lines A-B` with the
 region's real line numbers.
@@ -28,15 +33,18 @@ in place instead of failing.
 
 import re
 import sys
+import textwrap
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 MARKER = re.compile(r"<!--\s*snippet:\s*(\S+)\s+(TODO \w+)((?:\s+\w+=\d+)*)\s*-->")
 LINES = re.compile(r"[Ll]ines? (\d+)-(\d+)")
 FENCE = re.compile(r"^```[^\n]*\n(.*?)^```", re.M | re.S)
+WIDTH = 60
+NOT_YET_WIDTH = {"child-workflows", "continue-as-new-subscription", "heartbeats-shipment", "saga-order-fulfillment"}
 
 
-def region(path: Path, todo: str, before: int) -> tuple[int, int, str]:
+def region(path: Path, todo: str, before: int, dedent: bool = False) -> tuple[int, int, str]:
     lines = path.read_text().splitlines()
     start = end = None
     for i, line in enumerate(lines):
@@ -47,7 +55,8 @@ def region(path: Path, todo: str, before: int) -> tuple[int, int, str]:
     if start is None or end is None or end < start:
         raise ValueError(f"{path.relative_to(REPO)} has no '// {todo} start' / '// {todo} end' pair")
     start = max(0, start - before)
-    return start + 1, end + 1, "\n".join(lines[start : end + 1]) + "\n"
+    code = "\n".join(lines[start : end + 1]) + "\n"
+    return start + 1, end + 1, textwrap.dedent(code) if dedent else code
 
 
 def check(assignment: Path, fix: bool) -> list[str]:
@@ -57,14 +66,15 @@ def check(assignment: Path, fix: bool) -> list[str]:
     out, pos = [], 0
     for m in MARKER.finditer(text):
         rel, todo, attrs = m.group(1), m.group(2), m.group(3)
-        before = int(dict(a.split("=") for a in attrs.split()).get("before", 0))
+        opts = dict(a.split("=") for a in attrs.split())
+        before = int(opts.get("before", 0))
         where = f"{assignment.relative_to(REPO)}: {rel} {todo}"
         fence = FENCE.search(text, m.end())
         if not fence:
             problems.append(f"{where}: no code fence after the marker")
             continue
         try:
-            first, last, code = region(workshop / rel, todo, before)
+            first, last, code = region(workshop / rel, todo, before, opts.get("dedent") == "1")
         except (OSError, ValueError) as e:
             problems.append(f"{where}: {e}")
             continue
@@ -84,6 +94,12 @@ def check(assignment: Path, fix: bool) -> list[str]:
             pos = fence.end()
     if fix and out:
         assignment.write_text("".join(out) + text[pos:])
+    if workshop.name not in NOT_YET_WIDTH:
+        for block in FENCE.finditer(assignment.read_text()):
+            for line in block.group(1).splitlines():
+                if len(line) > WIDTH:
+                    problems.append(f"{assignment.relative_to(REPO)}: a code line is {len(line)} characters, "
+                                    f"over {WIDTH}; wrap it in the code (or use dedent=1): {line.strip()[:50]}")
     return problems
 
 

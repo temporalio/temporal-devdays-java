@@ -52,7 +52,8 @@ RUN curl -fsSL https://code-server.dev/install.sh | sh -s -- --version ${CODE_SE
 # and learners had to close it by hand, so it starts hidden and the Chat view is
 # off. files.autoSave is load-bearing: the assignments say the editor saves as
 # you type, and run-worker restarts the Worker on save. target-check/ is the
-# Check's private build folder (workshop-check), hidden with target/.
+# Check's private build folder (workshop-check), and target-<id>/ each Worker's
+# in a two-Worker Workshop (run-worker); all hidden with target/.
 RUN mkdir -p /root/.cs-workshop/User && printf '%s\n' \
       '{' \
       '    "security.workspace.trust.enabled": false,' \
@@ -70,9 +71,10 @@ RUN mkdir -p /root/.cs-workshop/User && printf '%s\n' \
       '    "telemetry.telemetryLevel": "off",' \
       '    "redhat.telemetry.enabled": false,' \
       '    "explorer.compactFolders": false,' \
-      '    "files.exclude": { "**/target": true, "**/target-check": true, "**/.classpath": true, "**/.project": true, "**/.settings": true, "**/.factorypath": true, "**/*.bak": false },' \
+      '    "files.exclude": { "**/target": true, "**/target-*": true, "**/__pycache__": true, "**/.classpath": true, "**/.project": true, "**/.settings": true, "**/.factorypath": true, "**/*.bak": false },' \
       '    "java.configuration.updateBuildConfiguration": "automatic",' \
       '    "java.import.gradle.enabled": false,' \
+      '    "java.import.exclusions": ["**/node_modules/**", "**/.metadata/**", "**/archetype-resources/**", "**/META-INF/maven/**", "**/solution/**"],' \
       '    "java.server.launchMode": "Standard",' \
       '    "java.jdt.ls.vmargs": "-XX:+UseParallelGC -Xmx1G -Xms256m",' \
       '    "java.help.firstView": "none",' \
@@ -96,7 +98,14 @@ RUN code-server --user-data-dir /root/.cs-workshop --install-extension "redhat.j
 # --- Check, Skip and run helpers (ADR 0002) -----------------------------------
 COPY sandbox-base/bin/ /usr/local/bin/
 RUN chmod +x /usr/local/bin/workshop-check /usr/local/bin/workshop-solve \
-      /usr/local/bin/run-worker /usr/local/bin/run-starter
+      /usr/local/bin/run-worker /usr/local/bin/run-starter /usr/local/bin/panelctl
+
+# --- The Control Panel (a lab tab: the Temporal UI with a dock of controls) ---
+# One Java source file run by the JDK, no build. A Track that wants it starts it
+# from its setup script (java /opt/panel/Panel.java) and lists port 8090. Tracks
+# that don't are unaffected. See sandbox-base/panel/README.md.
+COPY sandbox-base/panel/ /opt/panel/
+RUN javac -d /tmp/panel-proof /opt/panel/Panel.java && rm -rf /tmp/panel-proof
 
 # --- Pre-warm ~/.m2 -----------------------------------------------------------
 # Every Workshop uses the same SDK, test, logging and plugin versions as the

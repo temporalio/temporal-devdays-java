@@ -1,0 +1,7 @@
+# challenge	file	TODOs (comma-separated)
+2	src/main/java/io/temporal/devdays/nexus/shared/ComplianceNexusService.java	TODO 1
+3	src/main/java/io/temporal/devdays/nexus/compliance/ComplianceNexusServiceImpl.java	TODO 2
+4	src/main/java/io/temporal/devdays/nexus/compliance/ComplianceWorkerApp.java	TODO 3
+6	src/main/java/io/temporal/devdays/nexus/payments/PaymentsWorkerApp.java	TODO 4
+7	src/main/java/io/temporal/devdays/nexus/payments/PaymentProcessingWorkflowImpl.java	TODO 5
+8	src/main/java/io/temporal/devdays/nexus/payments/PaymentsWorkerApp.java	TODO 6

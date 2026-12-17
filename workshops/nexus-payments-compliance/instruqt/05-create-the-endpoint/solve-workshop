@@ -1,0 +1,11 @@
+#!/bin/bash
+# ABOUTME: Skip for Challenge 5. Creates compliance-endpoint. A Namespace made
+# moments earlier can take a few seconds to be visible, so it retries.
+set -uo pipefail
+temporal operator nexus endpoint get --address 127.0.0.1:7233 --name compliance-endpoint >/dev/null 2>&1 && exit 0
+for _ in $(seq 1 30); do
+    temporal operator nexus endpoint create --address 127.0.0.1:7233 --name compliance-endpoint \
+        --target-namespace compliance-namespace --target-task-queue compliance-risk && exit 0
+    sleep 1
+done
+exit 1
