@@ -29,7 +29,7 @@ the page picks the change up on its next poll.
 | `title` | The dock's heading. |
 | `project` | The Maven project the Workers run from. |
 | `ui` | The Temporal UI page to open, under `/ui`. |
-| `workers` | One chip each: `id`, `label`, and `exec`, the `exec:java@<id>` execution in the project's `pom.xml`. Each runs under `run-worker`, so saving a file restarts it. |
+| `workers` | One chip each: `id`, `label`, and `exec`, the `exec:java@<id>` execution in the project's `pom.xml`. Each runs under `run-worker`, so saving a file restarts it. A Worker in another SDK (ADR 0007) gives `command`, an argument list, and `dir` instead of `exec`; wrap it in `watchexec --restart` with absolute `--workdir`, `--watch` and script paths (under Instruqt watchexec runs its command in `/root`) so saving restarts it too, and have it log a line containing `polling` once it is up. |
 | `conditions` | Optional sliders, 0–100%. Values are written to `conditions.json` in the panel directory, where the Workshop's code reads them. |
 | `send` | Optional **Send** button: a Namespace, Task Queue, Workflow type, id prefix and the inputs to start. |
 

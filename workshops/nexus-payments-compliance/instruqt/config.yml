@@ -4,9 +4,9 @@ containers:
   # Pinned by digest, not :latest. A moving tag lets a sandbox boot a cached older
   # image. Re-pin after every rebuild with:
   #   docker buildx imagetools inspect ghcr.io/nadvolod/nexus-java-sandbox:latest --format "{{.Manifest.Digest}}"
-  image: ghcr.io/nadvolod/nexus-java-sandbox@sha256:811b4337a5881b294ec5513418392a4a7416c00be1eeddec087fa608379f5e65
+  image: ghcr.io/nadvolod/nexus-java-sandbox@sha256:b28b690dedeab337ae871ffcde538020655d6cbb1d411a0a7e32a28578746234
   shell: /bin/bash
-  # Two Java Workers, a Temporal dev server, the Control Panel, one code-server
+  # Two Java Workers (a Python one in the stretch Challenge), a Temporal dev server, the Control Panel, one code-server
   # with the Java language server (~1 GB on its own), and Maven Checks.
   memory: 8192
   # Every port a tab points at MUST be listed here. Instruqt's proxy cannot reach

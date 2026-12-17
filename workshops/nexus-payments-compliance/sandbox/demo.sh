@@ -3,7 +3,8 @@
 # Track's own Sandbox Image, so the room sees the Control Panel the lab uses.
 #
 #   demo.sh monolith [image]   one Monolith Worker runs Payments and Compliance (demo 1)
-#   demo.sh split    [image]   the finished lab: Payments calls Compliance through Nexus (demo 2)
+#   demo.sh split    [image]   the finished lab: Payments calls Compliance through Nexus (demo 2),
+#                              with the prebuilt Python Compliance Worker ready to swap in
 #   demo.sh stop               remove the demo container
 #
 # Then open http://localhost:8090 (the Temporal UI with the panel dock).
@@ -51,7 +52,7 @@ else
               --target-namespace compliance-namespace --target-task-queue compliance-risk >/dev/null 2>&1 && exit 0
           sleep 1
        done; echo 'could not create compliance-endpoint' >&2; exit 1"
-    x "panelctl stage /opt/lab/panel/split-failure.json && panelctl condition compliance 0 \
+    x "panelctl stage /opt/lab/panel/split-python.json && panelctl condition compliance 0 \
         && panelctl start payments && panelctl start compliance \
         && panelctl wait payments && panelctl wait compliance"
 fi

@@ -622,4 +622,49 @@ sees one Nexus Operation that is still running.
 Click **Check**.
 
 {FEEDBACK}""")
-print("wrote 10 assignments")
+
+# =========================================================================== 11
+write("11-compliance-moves-to-python", front("11-compliance-moves-to-python", 11, "Stretch: Compliance Moves to Python",
+    "Swap Compliance's Java Worker for a Python one. Payments changes nothing.",
+    ["""
+# Stretch: another SDK
+
+Optional, for when you finish early. The Compliance team rewrote its Worker in
+Python. Payments stays on Java.
+"""], 3)
++ predict(11, "Compliance's Worker is now Python. What must the Java Payments team change?",
+          [("Its Nexus stub, to call Python.",
+            "The stub names a Service and an Operation, not a language."),
+           ("Nothing.",
+            "Payments calls the Endpoint by name. The Python Worker serves the same Service and Operation, and the payloads are JSON."),
+           ("The Endpoint's target.",
+            "The Python Worker polls the same Task Queue in the same Namespace, so the Endpoint already reaches it.")], 1)
++ f"""# Swap in the Python Worker
+
+**Observe.** In the {CODE} tab, press `Ctrl+P` (`Cmd+P` on a Mac) and type
+`compliance_worker`. You read it; you don't edit it:
+
+{shot("open-compliance_worker", "compliance_worker.py: the same Service and Operation names as the Java contract")}
+
+**Learn.** **1** The Service and **2** the Operation have the Java contract's
+names, and **3** the Worker polls the same Task Queue, so the Endpoint reaches it.
+
+**Do.** In the {LAB} tab:
+
+{shot("python-swap", "The dock: Compliance, Compliance · Python and Send payments")}
+
+- [ ] **1** Click **Compliance** to stop the Java Worker.
+- [ ] **2** Click **Compliance · Python** to start it. Wait for green.
+- [ ] **3** Click **Send payments**.
+
+# Checkpoint
+
+Click **Worker logs**, then **Compliance · Python**. The Python Worker checked
+TXN-A and TXN-C, and all three payments completed. No Java file changed:
+
+{shot("python-log", "Worker logs: the Python Compliance Worker checked TXN-A and TXN-C")}
+
+Click **Check**.
+
+{FEEDBACK}""")
+print("wrote 11 assignments")

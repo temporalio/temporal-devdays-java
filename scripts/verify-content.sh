@@ -13,11 +13,27 @@ python3 "$ROOT/scripts/check-snippets.py" || FAIL=1
 
 DIRS=()
 for d in "$ROOT/workshops" "$ROOT/decks"; do [ -d "$d" ] && DIRS+=("$d"); done
+# ADR 0007: a Workshop whose lesson is calling across SDKs may name its second
+# SDK, and only that one. "path prefix|language" per line.
+CROSS_SDK=(
+    "workshops/nexus-payments-compliance/|Python"
+    "decks/java-master/segments/27-nexus.md|Python"
+)
 HITS="$(grep -rnIE '\b(Python|TypeScript|JavaScript|Golang|Go SDK|Python SDK|\.NET|C#|Ruby SDK|PHP SDK)\b' \
     "${DIRS[@]}" \
     --exclude-dir=target --exclude-dir=target-check --exclude-dir=node_modules \
     --exclude-dir=_template --exclude-dir=theme \
     --exclude='package-lock.json' 2>/dev/null || true)"
+for entry in "${CROSS_SDK[@]}"; do
+    prefix="$ROOT/${entry%%|*}"; lang="${entry##*|}"
+    # Drop a hit only if the allowed language is the sole SDK it names.
+    HITS="$(printf '%s\n' "$HITS" | awk -v p="$prefix" -v l="$lang" '
+        index($0, p) == 1 {
+            line = $0; gsub(l " SDK", "", line); gsub(l, "", line)
+            if (line !~ /(Python|TypeScript|JavaScript|Golang|Go SDK|\.NET|C#|Ruby SDK|PHP SDK)/) next
+        }
+        { print }' | sed '/^$/d')"
+done
 if [ -n "$HITS" ]; then
     echo "[FAIL] content names another SDK language (one SDK per Workshop):"
     echo "$HITS" | sed 's/^/       - /'

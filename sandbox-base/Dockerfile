@@ -52,7 +52,8 @@ RUN curl -fsSL https://code-server.dev/install.sh | sh -s -- --version ${CODE_SE
 # and learners had to close it by hand, so it starts hidden and the Chat view is
 # off. files.autoSave is load-bearing: the assignments say the editor saves as
 # you type, and run-worker restarts the Worker on save. target-check/ is the
-# Check's private build folder (workshop-check), hidden with target/.
+# Check's private build folder (workshop-check), and target-<id>/ each Worker's
+# in a two-Worker Workshop (run-worker); all hidden with target/.
 RUN mkdir -p /root/.cs-workshop/User && printf '%s\n' \
       '{' \
       '    "security.workspace.trust.enabled": false,' \
@@ -70,7 +71,7 @@ RUN mkdir -p /root/.cs-workshop/User && printf '%s\n' \
       '    "telemetry.telemetryLevel": "off",' \
       '    "redhat.telemetry.enabled": false,' \
       '    "explorer.compactFolders": false,' \
-      '    "files.exclude": { "**/target": true, "**/target-check": true, "**/.classpath": true, "**/.project": true, "**/.settings": true, "**/.factorypath": true, "**/*.bak": false },' \
+      '    "files.exclude": { "**/target": true, "**/target-*": true, "**/__pycache__": true, "**/.classpath": true, "**/.project": true, "**/.settings": true, "**/.factorypath": true, "**/*.bak": false },' \
       '    "java.configuration.updateBuildConfiguration": "automatic",' \
       '    "java.import.gradle.enabled": false,' \
       '    "java.import.exclusions": ["**/node_modules/**", "**/.metadata/**", "**/archetype-resources/**", "**/META-INF/maven/**", "**/solution/**"],' \

@@ -157,7 +157,7 @@ title: Three things change
 columns: 3
 items:
   - title: OWN YOUR CODE
-    body: Teams share a typed contract, not Workers or code. Each ships on its own schedule.
+    body: Teams share a typed contract, not Workers, code or even an SDK. Each ships on its own schedule.
   - title: CONTAIN FAILURES
     body: When Compliance is down or failing, Payments keeps taking work. Each Namespace holds its own blast radius.
   - title: DURABLE ACROSS THE BOUNDARY
@@ -184,6 +184,7 @@ layout: default
 1. Stop Compliance, send payments. **Which finish?**
 2. Start it, set Compliance's failure rate to **80%**. **Where do the retries happen?**
 3. Back to **0%**. **Did anything get lost?**
+4. Compliance moves to **Python**. **What must the Java Payments code change?**
 
 </div>
 
@@ -191,8 +192,8 @@ layout: default
 Time: 16:00-19:00. Live demo.
 
 Before the session: bash workshops/nexus-payments-compliance/sandbox/demo.sh split
-(keeps the same tab at http://localhost:8090; the dock now has two Worker chips
-and the failure-rate button).
+(keeps the same tab at http://localhost:8090; the dock now has the Payments,
+Compliance and Compliance · Python chips and the failure-rate button).
 
 1. Ask question 1, then Stop Compliance and Send. TXN-D completes at once;
    TXN-A and TXN-C stay Running. Open TXN-A, click the checkCompliance bar: the
@@ -201,6 +202,10 @@ and the failure-rate button).
 2. Start Compliance, set 80%, Send. Switch the UI to compliance-namespace: the
    Activity's attempts climb there, not in Payments.
 3. Set 0%: everything completes. Nothing lost.
+4. Stop Compliance, start Compliance · Python, Send. Everything completes;
+   Worker logs > Compliance · Python shows "Compliance checked TXN-A in
+   Python". Payments changed nothing: same Service and Operation names, same
+   Endpoint, JSON payloads. Skip this one if you are behind time.
 
 Fallback: decks/java-master/public/nexus/02-split.mp4.
 -->

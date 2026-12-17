@@ -205,8 +205,14 @@ public class Panel {
         Files.writeString(logFile, "\n── started from the Control Panel ──\n",
                 java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
         long offset = Files.size(logFile);
-        ProcessBuilder pb = new ProcessBuilder("run-worker", (String) cfg.get("exec"))
-                .directory(Path.of(project).toFile())
+        // "exec" runs a Maven execution through run-worker. "command" runs anything
+        // else (a Worker in another SDK), in "dir"; it should restart on save too.
+        List<String> command = cfg.containsKey("command")
+                ? list(cfg.get("command")).stream().map(String::valueOf).toList()
+                : List.of("run-worker", (String) cfg.get("exec"));
+        String dir = (String) cfg.getOrDefault("dir", project);
+        ProcessBuilder pb = new ProcessBuilder(command)
+                .directory(Path.of(dir).toFile())
                 .redirectErrorStream(true)
                 .redirectOutput(ProcessBuilder.Redirect.appendTo(logFile.toFile()));
         workers.put(id, new Worker(pb.start(), System.currentTimeMillis(), offset));

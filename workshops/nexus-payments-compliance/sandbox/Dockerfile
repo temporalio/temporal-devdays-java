@@ -13,7 +13,7 @@
 
 # Pinned by digest, not :latest. Re-pin after every base rebuild with:
 #   docker buildx imagetools inspect ghcr.io/nadvolod/devdays-java-sandbox-base:latest --format "{{.Manifest.Digest}}"
-ARG BASE=ghcr.io/nadvolod/devdays-java-sandbox-base@sha256:31e056c3a4a1af050ce3773c59946fef7c413827ae6898c1c1f050b52a0f2032
+ARG BASE=ghcr.io/nadvolod/devdays-java-sandbox-base@sha256:af8d60a210039258782d9f2ecce97ef7cdba7ba748a4d49c648110eeb35e79e5
 FROM ${BASE}
 
 # --- Bake the workshop source -------------------------------------------------
@@ -25,6 +25,19 @@ COPY solution/ ${WORKSHOP}/solution/
 # The Control Panel's config for each stage of the Track; each Challenge's setup
 # copies one to /root/workshop/.panel/panel.json.
 COPY sandbox/panel/ /opt/lab/panel/
+
+# --- The Python Compliance team (stretch Challenge 11, ADR 0007) -------------
+# Prebuilt, never a TODO: the learner swaps it in for the Java Compliance Worker
+# and sees Payments change nothing. The import proves the Nexus handler loads.
+RUN apt-get update && apt-get install -y --no-install-recommends python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+COPY compliance-python/ ${WORKSHOP}/compliance-python/
+RUN python3 -m venv /opt/compliance-python \
+    && /opt/compliance-python/bin/pip install -q --no-cache-dir \
+       -r ${WORKSHOP}/compliance-python/requirements.txt \
+    && cd ${WORKSHOP}/compliance-python \
+    && /opt/compliance-python/bin/python -c "import compliance_worker" \
+    && rm -rf __pycache__
 
 # --- Pre-warm and prove -------------------------------------------------------
 # The Solution's tests must pass, offline, or the build fails. The Exercise must
@@ -41,7 +54,9 @@ RUN if [ "$PROVE" = "1" ]; then mvn -B -q -o test; else mvn -B -q -o test-compil
 
 WORKDIR ${WORKSHOP}/exercise
 RUN mvn -B -q -o compile \
-    && mvn -B -q -o -Dbuild.dir=target-check test-compile
+    && mvn -B -q -o -Dbuild.dir=target-check test-compile \
+    && mvn -B -q -o -Dbuild.dir=target-payments-worker compile \
+    && mvn -B -q -o -Dbuild.dir=target-compliance-worker compile
 
 WORKDIR /root
 CMD ["/bin/bash"]

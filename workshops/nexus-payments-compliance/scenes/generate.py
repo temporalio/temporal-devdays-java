@@ -444,6 +444,48 @@ def failing(reveal):
 svg("10-predict", failing(False), "Compliance's check fails 80% of the time while TXN-A and TXN-C wait at the Endpoint")
 svg("10-reveal", failing(True), "Retries happen inside Compliance's Namespace; Payments sees one running Nexus Operation that then completes")
 
+# --------------------------------------------------------------------------- 11: Compliance moves to Python
+def lang_tag(x, y, label, color):
+    return (f"<rect x='{x}' y='{y}' width='{len(label) * 7.6 + 16}' height='20' rx='10' fill='{color}'/>"
+            + text(x + 8, y + 14, label, 11.5, "#fff", 700, mono=True))
+
+
+def polyglot(reveal):
+    b = namespace(30, 40, 330, 190, "payments-namespace", C["pay"])
+    b += namespace(470, 40, 260, 190, "compliance-namespace", C["comp"])
+    b += box(50, 70, 200, 56, "PaymentProcessing", "Workflow", C["pay"])
+    b += lang_tag(260, 86, "Java", C["pay"])
+    b += worker(60, 190, "Payments Worker", None, 150)
+    b += box(385, 106, 60, 44, "EP", None, C["accent"], C["soft"])
+    b += box(490, 70, 220, 56, "ComplianceNexusService", "checkCompliance", C["comp"])
+    # The Java Compliance Worker goes away and a Python one takes its place.
+    java = f"<g>{anim('opacity', [1, 1, 0, 0], [0, 1.2, 1.8, T])}" + worker(505, 140, "Compliance · Java", None, 170) + "</g>"
+    py = (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1], [0, 1.8, 2.4, T])}"
+          + worker(505, 140, "Compliance · Python", None, 170) + "</g>")
+    b += java + py
+    if not reveal:
+        for i, lbl in enumerate("AC"):
+            b += dot(lbl, [(90 + i * 40, 160), (90 + i * 40, 160)], [0, T], C["pay"], fade=([1, .5, 1], [0, T / 2, T]))
+        b += caption([("Compliance's Worker is now Python. What must the Java Payments team change?", None, None)])
+    else:
+        for i, lbl in enumerate("AC"):
+            t0 = 2.6 + i * .6
+            ts = [0, t0, t0 + .9, t0 + 1.8, t0 + 2.6, t0 + 3.4, t0 + 4.2, T]
+            home = (90 + i * 40, 160)
+            pts = [home, home, (415, 128), (600, 98), (600, 98), (415, 128), home, home]
+            b += dot(lbl, pts, ts, C["pay"])
+            b += check(home[0], home[1] - 24, t0 + 4.3)
+        b += (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1], [0, 2.4, 2.7, T])}"
+              f"<rect x='222' y='192' width='126' height='26' rx='13' fill='{C['oksoft']}' stroke='{C['ok']}' stroke-width='1.5'/>"
+              + text(285, 209.5, "0 lines changed", 12, C["ok"], 700, "middle") + "</g>")
+        b += caption([("The Python Worker serves the same Service and Operation names…", .2, 3.6),
+                      ("…so the Java Payments code, and the Endpoint, stay exactly as they are.", 3.8, T)])
+    return b
+
+
+svg("11-predict", polyglot(False), "The Java Compliance Worker is replaced by a Python one serving the same Nexus Service")
+svg("11-reveal", polyglot(True), "Payments, in Java, changes nothing: its calls go through the same Endpoint to the Python Worker and complete")
+
 # --------------------------------------------------------------------------- 0: Challenge 1's intro, three steps
 def shared(broken):
     b = namespace(30, 40, 700, 190, "payments-namespace", C["pay"])

@@ -1,6 +1,6 @@
 # Track: Nexus, calling another team's Workflow
 
-Slug `nexus-java`, Level Advanced, 45 minutes, 10 Challenges with one Task and
+Slug `nexus-java`, Level Advanced, 45 minutes, 10 Challenges (plus a stretch 11) with one Task and
 at most one file each. Payments and Compliance start as one monolith Worker; by
 the end, Payments calls Compliance's Workflow in another Namespace through a
 Nexus Endpoint, and keeps taking payments while Compliance is down or failing.
@@ -17,6 +17,7 @@ Nexus Endpoint, and keeps taking payments while Compliance is down or failing.
 | 08 | Cut the Cord | TODO 6 | `PaymentsWorkerApp.java` | 4 |
 | 09 | Compliance Goes Down | stop Compliance, TXN-D still completes | — | 4 |
 | 10 | Compliance Is Failing | 80% failure rate, retries stay in Compliance | — | 4 |
+| 11 | Stretch: Compliance Moves to Python | Swap in the prebuilt Python Compliance Worker; Payments changes nothing (ADR 0007) | — | 3 |
 
 ## Two tabs
 
@@ -27,7 +28,7 @@ Nexus Endpoint, and keeps taking payments while Compliance is down or failing.
   payments and set Compliance's failure rate. Each Challenge's
   `setup-workshop` stages the panel config from
   [`sandbox/panel/`](../sandbox/panel/): one Monolith Worker in 01–03, Payments
-  and Compliance from 04, the failure slider in 10.
+  and Compliance from 04, the failure slider in 10, and Compliance · Python in 11.
 
 ## Generated content
 

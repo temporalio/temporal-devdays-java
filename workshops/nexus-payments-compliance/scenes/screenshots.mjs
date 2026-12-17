@@ -67,7 +67,9 @@ async function shot(page, name, marks = [], clip = null, pad = 14) {
   const boxes = [];
   for (const m of marks) {
     const locs = Array.isArray(m.loc) ? m.loc : [m.loc];
-    await locs[0].scrollIntoViewIfNeeded().catch(() => {});
+    // noScroll: inside the editor, scrolling one mark into view moves the
+    // editor under the marks already measured.
+    if (!m.noScroll) await locs[0].scrollIntoViewIfNeeded().catch(() => {});
     await sleep(300);
     const bs = [];
     for (const l of locs) {
@@ -84,7 +86,7 @@ async function shot(page, name, marks = [], clip = null, pad = 14) {
       const r = document.createElement('div');
       r.className = '__mark';
       Object.assign(r.style, { position: 'fixed', left: `${b.x - b.p}px`, top: `${b.y - b.p}px`,
-        width: `${b.width + 2 * b.p}px`, height: `${b.height + 2 * b.p}px`, border: '3px solid #ff5a1f',
+        width: `${b.width + 2 * b.p}px`, height: `${b.height + 2 * b.p}px`, boxSizing: 'border-box', border: '3px solid #ff5a1f',
         borderRadius: '10px', boxShadow: '0 0 0 4px rgba(255,90,31,.25)', zIndex: 99999, pointerEvents: 'none' });
       if (b.n) {
         const n = document.createElement('div');
@@ -185,6 +187,24 @@ try {
       pick, 24);
     await code.keyboard.press('Escape');
   }
+  // Challenge 11 reads the Python Worker: open it, sidebar hidden, and mark the
+  // names that match the Java contract.
+  await code.setViewportSize({ width: 1280, height: 1400 });
+  await code.keyboard.press('ControlOrMeta+P');
+  await sleep(800);
+  await code.keyboard.type('compliance_worker.py');
+  await sleep(2000);
+  await code.keyboard.press('Enter');
+  await code.keyboard.press('ControlOrMeta+B');
+  await sleep(3000);
+  // A line's outer span is as wide as its text, not the editor.
+  const line = (t) => code.locator('.view-line', { hasText: t }).first().locator('> span');
+  await shot(code, 'open-compliance_worker', [
+    { loc: line('name="ComplianceNexusService"'), n: 1, pad: 3, noScroll: true },
+    { loc: line('name="checkCompliance"'), n: 2, pad: 3, noScroll: true },
+    { loc: line('task_queue="compliance-risk"'), n: 3, pad: 3, noScroll: true }], 'marks');
+  await code.keyboard.press('ControlOrMeta+B');
+  await code.setViewportSize({ width: 1280, height: 800 });
 
   // ---- Challenge 4: the Compliance Worker
   sh('panelctl stage /opt/lab/panel/split.json');
@@ -262,6 +282,24 @@ try {
     { loc: f.getByText(/Simulated outage/).first(), n: 2, pad: 4 }], 'marks');
   sh('panelctl condition compliance 0');
   await until(COUNT('Running'), '0');
+
+  // ---- Challenge 11 (stretch): Compliance moves to Python
+  sh('panelctl stage /opt/lab/panel/split-python.json');
+  await page.goto(`${LAB}/`);
+  await sleep(5000);
+  // By position: "Compliance" also matches the "Compliance · Python" chip.
+  const chips = page.locator('#workers .wchip');
+  await shot(page, 'python-swap', [{ loc: chips.nth(1), n: 1 }, { loc: chips.nth(2), n: 2 },
+    { loc: page.locator('#send'), n: 3 }], await dockClip(page, 1180));
+  sh('panelctl stop compliance && panelctl start compliance-python && panelctl wait compliance-python');
+  sh('panelctl send >/dev/null');
+  await until(COUNT('Running'), '0');
+  await page.locator('#logsBtn').click();
+  await sleep(800);
+  await page.locator('#logTabs button', { hasText: 'Python' }).click();
+  await sleep(1500);
+  await shot(page, 'python-log', [{ loc: page.locator('#logBody'), n: null, pad: 2 }], page.locator('#logsPop'), 16);
+  await page.locator('#logsBtn').click();
 } finally {
   await browser.close();
   if (!process.env.KEEP) execFileSync('docker', ['rm', '-f', NAME], { stdio: 'ignore' });

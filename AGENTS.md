@@ -14,7 +14,9 @@ between repos or changing the Sandbox Image.
   Refer to "a customer Dev Day" and a date instead.
 - **One SDK per Workshop.** A Workshop teaches Java and never names the other
   SDKs or other-language versions of itself. `scripts/verify-content.sh` fails
-  otherwise.
+  otherwise. The one exception is a Workshop whose lesson is calling across
+  SDKs: its second-SDK code is prebuilt, never a TODO, and it is listed in
+  `verify-content.sh` (ADR 0007).
 - **Exercise and Solution are structurally identical.** Same files, same names,
   same tests. The Exercise differs only where a numbered TODO is left undone.
 - **TODOs are numbered** (`// TODO 1 start` ... `// TODO 1 end`, `TODO 2a`,

@@ -1,0 +1,30 @@
+#!/bin/bash
+# ABOUTME: Skip for Challenge 11. Swaps the Java Compliance Worker for the Python
+# one, sends payments, and waits for them to finish.
+set -euxo pipefail
+# Waits for a Worker; on failure shows why (its log, every Worker, memory).
+wait_up() {
+    panelctl wait "$1" && return 0
+    echo "== $1 did not come up. States:" >&2
+    for w in payments compliance compliance-python; do echo "$w=$(panelctl state $w 2>/dev/null)" >&2; done
+    free -m >&2 || true
+    tail -60 "/root/workshop/.panel/logs/$1.log" >&2 || true
+    return 1
+}
+count() {
+    temporal workflow count --address 127.0.0.1:7233 --namespace payments-namespace \
+        --query "WorkflowType=\"PaymentProcessingWorkflow\" AND ExecutionStatus=\"$1\"${2:-}" 2>/dev/null \
+        | grep -oE "[0-9]+" | head -1
+}
+wait_payments_done() {
+    for _ in $(seq 1 120); do
+        [ "$(count Running)" = "0" ] && return 0
+        sleep 1
+    done
+    return 1
+}
+panelctl stop compliance
+panelctl start compliance-python
+wait_up compliance-python
+panelctl send
+wait_payments_done
