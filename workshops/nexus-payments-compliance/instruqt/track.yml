@@ -5,27 +5,24 @@ teaser: Two teams share one Worker, so one team's outage stops the other. Split 
   with Nexus, one change at a time, then break Compliance and watch Payments keep
   going.
 description: |-
-  Payments and Compliance run in one Worker, in one Namespace. When Compliance
-  breaks, every payment stops, even the ones that never needed it.
+  **Nexus lets your Workflow call another team's Workflow, in another Namespace, and wait for it durably.**
 
-  Nexus lets your Workflow call another team's Workflow, in another Namespace,
-  as easily as calling an Activity, and wait for it durably. You split the
-  monolith in seven short Challenges, one change each:
+  ![Payments and Compliance code run in one Monolith Worker in one Namespace](https://raw.githubusercontent.com/temporalio/temporal-devdays-java/66e57be80673020b2644046e9ddf9eeaf76c5931/workshops/nexus-payments-compliance/instruqt/assets/00-intro-1.svg)
 
-  1. Run the monolith, then break it.
-  2. Write the contract: a Nexus Service.
-  3. Write the handler that starts Compliance's Workflow.
-  4. Register the handler on the Compliance Worker.
-  5. Create the Nexus Endpoint and point Payments at it.
-  6. Call Compliance through Nexus. The call line does not change.
-  7. Cut the cord, then break Compliance again.
+  <details>
+  <summary><b>Next step &#9656;</b></summary>
 
-  A Control Panel under the Temporal UI starts and stops each Worker, sends
-  payments, and makes Compliance fail on demand. Every Check runs your code and
-  tells you what is missing and where.
+  ![A bug in Compliance takes the shared Worker down and every payment stops](https://raw.githubusercontent.com/temporalio/temporal-devdays-java/66e57be80673020b2644046e9ddf9eeaf76c5931/workshops/nexus-payments-compliance/instruqt/assets/00-intro-2.svg)
 
-  **Prerequisite:** Temporal Essentials. You should already know what a Workflow,
-  an Activity, a Worker and a Namespace are.
+  <details>
+  <summary><b>Next step &#9656;</b></summary>
+
+  ![Split with Nexus: Compliance is down, TXN-D still finishes, TXN-A and TXN-C wait](https://raw.githubusercontent.com/temporalio/temporal-devdays-java/66e57be80673020b2644046e9ddf9eeaf76c5931/workshops/nexus-payments-compliance/instruqt/assets/00-intro-3.svg)
+
+  </details>
+  </details>
+
+  **Prerequisite:** Temporal Essentials (Workflow, Activity, Worker, Namespace).
 icon: ""
 tags:
 - temporal
@@ -54,5 +51,5 @@ lab_config:
   hideStopButton: false
   default_layout: AssignmentLeft
   default_layout_sidebar_size: 33
-checksum: "15155275086347362655"
+checksum: "7024188810730183771"
 enhanced_loading: false
