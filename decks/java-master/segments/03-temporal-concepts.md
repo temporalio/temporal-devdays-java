@@ -19,29 +19,29 @@ check the room is with you before the code starts.
 
 ---
 layout: default
+clicks: 3
 ---
 
 # The big picture
 
-<TemporalArchitecture />
+<TemporalArchitecture steps="outline" />
 
 <!--
-Source: PPT slide 23.
+Source: PPT slide 23, split in two. This pass draws only what is yours and
+where it talks to Temporal; the inside of the Server comes back after the
+Worker slide (the second "big picture").
 
-The original had three bullets: the Temporal Server tracks state, schedules work
-and records history; the Worker is the process you deploy that executes code;
-your business logic is orchestration plus action.
+Clicks: the Server, just a logo for now. Click: the Temporal Client and its
+gRPC arrow. Click: the Workers and their long-poll arrow. Click: the "yours"
+outlines, and "runs none of your code".
 
 - **Temporal Client** - a library in your application that sends control
   requests (start, Signal, cancel, Query) to the Server over gRPC. It runs no
   Workflow or Activity code.
-- **Temporal Server** - records Event History, schedules Tasks on Task Queues,
-  and persists state to a database. Frontend is the API, History owns Workflow
-  state, Matching owns the Task Queues.
 - **Workers** - your processes. They long-poll the Server for Tasks and run your
   Workflow and Activity code.
 
-The three points worth making, in the order people ask:
+The two points worth making here:
 
 1. **Nothing of yours runs on the Server.** It schedules and remembers. It never
    executes your code or sees your dependencies. That is the answer to the
@@ -49,21 +49,15 @@ The three points worth making, in the order people ask:
 2. **The arrows only point outward.** Workers poll the Server. Temporal never
    opens a connection into your network, so Workers can sit in a private subnet
    behind NAT with no inbound rule, no ingress and no VPN.
-3. **The database is the product.** Event History is the thing you would
-   otherwise build: a state table, a job runner, a retry column, a
-   reconciliation script, and someone on call for all of it.
 
 If asked about Temporal Cloud versus self-hosted: the Server box is the only
 thing that changes hands. Client and Workers are identical either way, which is
 why moving between them is a connection string and a credential.
-
-If asked "what happens if the Server goes down": running Workflows do not lose
-state, because state is in the database, not in memory. Workers keep retrying
-their polls and pick up where they left off. Nothing is lost; things just pause.
 -->
 
 ---
 layout: default
+clicks: 17
 ---
 
 # Two kinds of code
@@ -73,28 +67,28 @@ layout: default
 <p class="col-eyebrow">Workflow</p>
 <p class="lede"><strong>Orchestrates the business logic.</strong> Sequencing, decisions, waiting. Never touches the outside world directly.</p>
 <dl>
-<dt>Determinism</dt><dd>⚠️ Must be deterministic</dd>
-<dt>I/O</dt><dd>⚠️ No network, DB, or file I/O</dd>
-<dt>Time</dt><dd><code>Workflow.currentTimeMillis()</code>, <code>Workflow.sleep()</code></dd>
-<dt>Randomness</dt><dd><code>Workflow.newRandom()</code>, <code>Workflow.randomUUID()</code></dd>
-<dt>Logging</dt><dd><code>Workflow.getLogger()</code></dd>
-<dt>Retries</dt><dd>Off; failed Workflow Tasks retry</dd>
-<dt>Duration</dt><dd>Indefinite</dd>
-<dt>On failure</dt><dd><strong>Replays from history</strong></dd>
+<div class="row" v-click="1"><dt>Determinism</dt><dd>⚠️ Must be deterministic</dd></div>
+<div class="row" v-click="2"><dt>I/O</dt><dd>⚠️ No network, DB, or file I/O</dd></div>
+<div class="row" v-click="3"><dt>Time</dt><dd><code>Workflow.currentTimeMillis()</code>, <code>Workflow.sleep()</code></dd></div>
+<div class="row" v-click="4"><dt>Randomness</dt><dd><code>Workflow.newRandom()</code>, <code>Workflow.randomUUID()</code></dd></div>
+<div class="row" v-click="5"><dt>Logging</dt><dd><code>Workflow.getLogger()</code></dd></div>
+<div class="row" v-click="6"><dt>Retries</dt><dd>Off; failed Workflow Tasks retry</dd></div>
+<div class="row" v-click="7"><dt>Duration</dt><dd>Indefinite</dd></div>
+<div class="row" v-click="8"><dt>On failure</dt><dd><strong>Replays from history</strong></dd></div>
 </dl>
 </div>
-<div class="kind">
+<div class="kind" v-click="9">
 <p class="col-eyebrow">Activity</p>
 <p class="lede"><strong>Does the actual work</strong> that touches the outside world. An API call, a database write, sending an email.</p>
 <dl>
-<dt>Determinism</dt><dd>Can be non-deterministic</dd>
-<dt>I/O</dt><dd>All I/O allowed</dd>
-<dt>Time</dt><dd>Any clock</dd>
-<dt>Randomness</dt><dd><code>new Random()</code>, <code>UUID.randomUUID()</code></dd>
-<dt>Logging</dt><dd>Any SLF4J <code>Logger</code></dd>
-<dt>Retries</dt><dd><code>RetryOptions</code> in <code>ActivityOptions</code></dd>
-<dt>Duration</dt><dd>Typically short-lived</dd>
-<dt>On failure</dt><dd><strong>Restarts from scratch</strong></dd>
+<div class="row" v-click="10"><dt>Determinism</dt><dd>Can be non-deterministic</dd></div>
+<div class="row" v-click="11"><dt>I/O</dt><dd>All I/O allowed</dd></div>
+<div class="row" v-click="12"><dt>Time</dt><dd>Any clock</dd></div>
+<div class="row" v-click="13"><dt>Randomness</dt><dd><code>new Random()</code>, <code>UUID.randomUUID()</code></dd></div>
+<div class="row" v-click="14"><dt>Logging</dt><dd>Any SLF4J <code>Logger</code></dd></div>
+<div class="row" v-click="15"><dt>Retries</dt><dd><code>RetryOptions</code> in <code>ActivityOptions</code></dd></div>
+<div class="row" v-click="16"><dt>Duration</dt><dd>Typically short-lived</dd></div>
+<div class="row" v-click="17"><dt>On failure</dt><dd><strong>Restarts from scratch</strong></dd></div>
 </dl>
 </div>
 </div>
@@ -110,6 +104,8 @@ layout: default
   display: grid; grid-template-columns: max-content 1fr; gap: 0.32rem 0.9rem;
   margin: 0; padding-top: 0.6rem; border-top: 1px solid var(--temporal-border);
 }
+/* One row per label and value, so each pair builds in on a single click. */
+.kind dl .row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
 .kind dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--temporal-text-muted); align-self: center; }
 .kind dd { margin: 0; font-size: 0.82rem; color: var(--temporal-text); }
 .kind dd code { font-size: 0.74rem !important; }
@@ -125,9 +121,13 @@ This is the split everything else hangs on. Say the rule in one sentence and
 come back to it every time a code slide appears: if it can fail for external
 reasons, it is an Activity.
 
-Do not read the rows out. Name the two that matter, Determinism and the last
-row: "replays from history" versus "restarts from scratch" is the whole
-difference in five words. The rest earns its keep in the PDF.
+This slide builds, so the room can't read ahead. It opens on the Workflow box
+and its one-line description; each click adds one row underneath (8 clicks),
+then the Activity box appears and its rows build the same way (9 more).
+
+Keep it moving; the two rows that matter are Determinism and the last row:
+"replays from history" versus "restarts from scratch" is the whole difference
+in five words. The rest earns its keep in the PDF.
 
 The Retries row, if asked. A Workflow Execution is not retried by default. You
 can give it `setRetryOptions` in its `WorkflowOptions` when you start it, but
@@ -157,6 +157,8 @@ layout: default
 
 Workflow code runs under special constraints.
 
+<v-clicks>
+
 - **Workflow code must be deterministic.** Same inputs, same history, same
   decisions, every time it runs.
 - **The Worker enforces this.** In Java, the SDK runs each Workflow on threads
@@ -164,6 +166,8 @@ Workflow code runs under special constraints.
   History: code that makes different decisions fails with a non-determinism
   error. So: `Workflow.sleep`, `Workflow.currentTimeMillis`,
   `Workflow.newRandom`, and no threads or I/O of your own.
+
+</v-clicks>
 
 <div v-click class="mt-8 text-2xl font-light">
 
@@ -198,6 +202,33 @@ That is also why the Workflow holds only the Activity interface. It needs the
 Activities' signatures, never their code; the stub from
 `Workflow.newActivityStub` turns each call into a scheduled Activity Task. It
 appears on the Workflow anatomy slide shortly; plant it now.
+-->
+
+---
+layout: default
+clicks: 3
+---
+
+# The big picture
+
+<TemporalArchitecture steps="details" />
+
+<!--
+Source: PPT slide 23, second pass. It opens exactly where the first "big
+picture" ended; now the room knows what Workflows, Activities and Workers are,
+fill in the Server.
+
+Click: Frontend, the API door both arrows land on. Click: History, which owns
+each Workflow's state and Event History, and Matching, which owns the Task
+Queues the Workers poll. Click: the Database.
+
+The point worth making: **the database is the product.** Event History is the
+thing you would otherwise build: a state table, a job runner, a retry column, a
+reconciliation script, and someone on call for all of it.
+
+If asked "what happens if the Server goes down": running Workflows do not lose
+state, because state is in the database, not in memory. Workers keep retrying
+their polls and pick up where they left off. Nothing is lost; things just pause.
 -->
 
 ---
