@@ -6,10 +6,8 @@ info: |
   The Foundations Deck and the pool of conceptual slides every Java
   DevDays Workshop draws from: the case for Temporal, local development, the
   four entities, design patterns, Workflows, Activities, Workers, Clients,
-  Signals, Queries and Updates; then Child Workflows, Continue-As-New,
-  Heartbeats, Sagas, versioning, data conversion, Schedules, Serverless
-  Workers, AI integrations, Priority and Fairness, timeouts and retries, error
-  handling, observability and Worker tuning.
+  Signals, Queries and Updates; then Sagas, Child Workflows, Continue-As-New
+  and Heartbeats.
 
   Pull the segments a Workshop needs with `src:` and leave the rest behind.
 author: Nikolay Advolodkin
@@ -60,24 +58,6 @@ themeConfig:
       label: Continue-As-New
     - id: heartbeats
       label: Heartbeats
-    - id: patterns
-      label: Patterns and anti-patterns
-    - id: claim-check
-      label: The Claim-Check pattern
-    - id: versioning
-      label: Versioning
-    - id: data
-      label: Serialization and encryption
-    - id: more-features
-      label: More features
-    - id: timeouts
-      label: Timeouts and Retry Policies
-    - id: errors
-      label: Error handling
-    - id: observability
-      label: Observability
-    - id: tuning
-      label: Worker tuning
 layout: cover
 variant: planet-teal
 ---
@@ -109,7 +89,7 @@ src: ./segments/00-open.md
 ---
 
 ---
-src: ./segments/01-why-temporal.md
+src: ./segments/01-why-temporal-tickets.md
 ---
 
 ---
@@ -198,7 +178,7 @@ layout: section
 
 # Advanced Temporal Topics
 
-Sagas, Child Workflows, Continue‑As‑New, Heartbeats, and beyond.
+Sagas, Child Workflows, Continue‑As‑New and Heartbeats.
 
 </ZiggyHero>
 
@@ -333,46 +313,6 @@ minutes are each lab's measured length, and each Track's time limit is 30.
 
 Leave this slide up while people open the labs.
 -->
-
----
-src: ./segments/17b-patterns-and-anti-patterns.md
----
-
----
-src: ./segments/21-claim-check.md
----
-
----
-src: ./segments/18-versioning.md
----
-
----
-src: ./segments/19-serialization.md
----
-
----
-src: ./segments/20-encryption.md
----
-
----
-src: ./segments/22-more-features.md
----
-
----
-src: ./segments/23-timeouts-and-retries.md
----
-
----
-src: ./segments/24-error-handling.md
----
-
----
-src: ./segments/25-observability.md
----
-
----
-src: ./segments/26-worker-tuning.md
----
 
 ---
 layout: qa
