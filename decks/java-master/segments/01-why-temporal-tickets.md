@@ -145,7 +145,9 @@ class: marker-code
 ::code::
 
 ````md magic-move
-```java {6}
+```java {8}
+
+
 
 
 
@@ -154,7 +156,9 @@ class: marker-code
       return assignAgent(ticketId);
 ```
 
-```java {6}
+```java {8}
+
+
 
 
 
@@ -167,24 +171,38 @@ class: marker-code
   }
 ```
 
-```java {6}
+```java {8}
 public SearchResult searchWithRetry(String ticketId) throws Exception {
+  Instant deadline = Instant.now().plus(Duration.ofMinutes(2));
   double delay = 1.0;
-  int maxRetries = 3;
+  int maxRetries = 5;
+  Exception lastError = null;
   for (int attempt = 1; attempt < maxRetries; attempt++) {
     try {
       return assignAgent(ticketId);
-    } catch (SomeException e) {
-      if (attempt < maxRetries - 1) {
-        Logger.log(this.getClass()).info(
-          String.format("Attempt %d failed. Retrying in %ds...", attempt, delay)
-        );
-      }
-      Thread.sleep(Duration.ofSeconds((long) delay));
-      delay = Math.min(delay * 2, 30);
+    } catch (AgentUnavailableException | TimeoutException e) {
+      lastError = e;
+      Logger.log(this.getClass()).info(
+        String.format("Attempt %d failed. Retrying in %ds...", attempt, delay));
+    } catch (InvalidTicketException e) {
+      throw e;
+    } catch (Exception e) {
+      lastError = e;
+      metrics.increment("assign.unexpected");
     }
+    if (Instant.now().isAfter(deadline)) {
+      break;
+    }
+    long jitter = ThreadLocalRandom.current().nextLong(250);
+    try {
+      Thread.sleep((long) (delay * 1000) + jitter);
+    } catch (InterruptedException ie) {
+      // swallowed
+    }
+    delay = Math.min(delay * 2, 30);
   }
-  throw new RuntimeException("Failed after too many attempts");
+  deadLetterQueue.publish(ticketId, lastError);
+  throw new RuntimeException("Failed after too many attempts", lastError);
 }
 ```
 ````
@@ -200,13 +218,17 @@ public SearchResult searchWithRetry(String ticketId) throws Exception {
    down only: a sideways glow would paint over the neighbouring token. */
 :global(.marker-code .slidev-code .highlighted) {
   background: #ffe94d;
-  box-shadow: 0 -3px 0 #ffe94d, 0 3px 0 #ffe94d;
+  box-shadow: 0 -2px 0 #ffe94d, 0 2px 0 #ffe94d;
   color: #111 !important;
 }
-/* The panel starts at the final step's size, 18 lines (1.5em each) plus its
+/* One fixed size for every step, small enough for the 32-line final step.
+   code-stack would otherwise re-fit the font on each click and the anchor line
+   would drift. The panel starts at the final step's size, 32 lines plus its
    padding and border, so only the code changes, never the box around it. */
 :global(.marker-code .shiki-magic-move-container) {
-  min-height: calc(18 * 1.5em + 18px);
+  font-size: 9.5px !important;
+  line-height: 1.45 !important;
+  min-height: calc(32 * 1.45em + 18px);
 }
 /* The line's indentation is a token of its own, right after the line break:
    leave it unmarked so the marker starts at the code. */
@@ -220,11 +242,13 @@ public SearchResult searchWithRetry(String ticketId) throws Exception {
 Source: Why Temporal.pdf, pages 8 to 10, as one slide that grows on each click.
 
 The highlighted line never moves: the first two steps are padded with blank
-lines and indentation so it sits on line 6, column 7 in all three, and the
+lines and indentation so it sits on line 8, column 7 in all three, and the
 code materialises around it. Keep that padding if you edit the steps.
 
 Start with the one line that is the feature: assign an agent. Click: wrap it in
-a retry loop. Click: add backoff, a cap, logging and a give-up. The highlighted
+a retry loop. Click: everything production asks for: an overall deadline,
+retryable and non-retryable errors, the unknown error, backoff with jitter,
+interrupt handling, logging, metrics and a dead-letter queue. The highlighted
 line never changes. Everything else is scaffolding, and you write it again for
 every call that can fail.
 
@@ -232,20 +256,34 @@ The bugs in the last step are deliberate: ask the room to spot them. Hand-rolled
 retry code is easy to get wrong. For the presenter only:
 - `%d` is handed a double (`delay`), so the log line throws
   IllegalFormatConversionException the first time it runs.
-- `attempt` starts at 1 and stops before `maxRetries`, so "3 retries" makes
-  only 2 attempts.
+- `attempt` starts at 1 and stops before `maxRetries`, so 5 retries make
+  only 4 attempts.
 - The method returns SearchResult, but assignAgent() returns AssignmentResult.
-- The log is skipped on the last failure, so the give-up is never logged.
+- Catching TimeoutException does not compile unless assignAgent() declares it.
+- The InterruptedException is swallowed, so a shutdown cannot stop the loop.
+- The deadline is checked before the sleep, so the sleep can overshoot it by
+  up to 30 seconds.
+- The last one is the one Temporal fixes: it is all in memory. If the process
+  dies, the attempt count, the deadline and the ticket are gone.
 -->
 
 ---
 layout: full-image
-image: /images/why-tickets/naive-vs-exhaustive.jpg
-alt: "Naive: 268 lines, 75% business logic, not much scaffolding. Exhaustive: 1,063 lines, 29% business logic, the rest workflow scaffolding"
+clicks: 4
 ---
 
+<NaiveVsExhaustive />
+
 <!--
-Source: Why Temporal.pdf, page 11.
+Source: Why Temporal.pdf, pages 11 and 12, built up on clicks
+(components/NaiveVsExhaustive.vue):
+
+0. The naive code: 268 lines, 75% business logic.
+1. Erase the business logic; not much scaffolding.
+2. The exhaustive code: 1,063 lines, 29% business logic.
+3. Erase the business logic; the rest is workflow scaffolding.
+4. Everything else fades, the scaffolding is scribbled out block by block,
+   and "I HATE THIS!!!" is written in. Let it play out: about three seconds.
 
 Do that for every step and the 268 lines become 1,063. The business logic
 went from three quarters of the file to under a third; the rest is plumbing
@@ -253,85 +291,120 @@ you now own.
 -->
 
 ---
-layout: full-image
-image: /images/why-tickets/scaffolding.jpg
-alt: "The exhaustive version, with every block of scaffolding scribbled out: I HATE THIS!!!"
+layout: default
+class: marker-code trio-slide
+clicks: 2
 ---
 
-<!--
-Source: Why Temporal.pdf, page 12.
--->
+<div class="trio">
+<div class="panel iface">
+<p class="tag">The Activity</p>
 
----
-layout: code-stack
----
-
-::code::
-
-````md magic-move
-```java {1}
-AssignmentResult assignAgent(String ticketId);
-```
-
-```java {4}
-//Interface
+```java {3}
 @ActivityInterface
 public interface TicketActivities {
   AssignmentResult assignAgent(String ticketId);
 }
 ```
-````
 
-<!--
-Source: Why Temporal.pdf, pages 13 and 14, as one slide with a click.
-
-Now the Temporal version. Same line, the one that is the feature. Click: put it
-on an interface and mark it an Activity. That annotation is where the retries,
-timeouts and recording come from.
--->
-
----
-layout: code-stack
----
-
-::code::
+</div>
+<div class="panel impl" v-click="1">
+<p class="tag">Its implementation: only the business logic</p>
 
 ```java {3}
 public class TicketActivitiesImpl implements TicketActivities {
   @Override
   public AssignmentResult assignAgent(String ticketId) {
-    // actual logic here — call external system,
-    // query database, invoke API, etc.
     return agentService.searchAndAssign(ticketId);
   }
 }
 ```
 
-<!--
-Source: Why Temporal.pdf, page 15.
+</div>
+<div class="panel wf" v-click="2">
+<p class="tag">The Workflow: all that retry code, as configuration</p>
 
-The implementation is only the business logic: call the system that assigns an
-agent. No loop, no sleep, no logging of attempts.
--->
+```java {13}
+ActivityOptions options = ActivityOptions.newBuilder()
+    .setScheduleToCloseTimeout(Duration.ofMinutes(2))
+    .setStartToCloseTimeout(Duration.ofSeconds(10))
+    .setRetryOptions(RetryOptions.newBuilder()
+        .setMaximumInterval(Duration.ofSeconds(30))
+        .setMaximumAttempts(5)
+        .setDoNotRetry(InvalidTicketException.class.getName())
+        .build())
+    .build();
 
----
-layout: code-stack
----
-
-::code::
-
-```java {3}
 TicketActivities activities =
     Workflow.newActivityStub(TicketActivities.class, options);
 AssignmentResult result = activities.assignAgent(ticketId);
 ```
 
-<!--
-Source: Why Temporal.pdf, page 16.
+</div>
+</div>
 
-And the Workflow calls it as if it were a local method. The retry policy lives
-in `options`, as configuration. The call that was buried in scaffolding is one
-line again.
+<style>
+.trio {
+  display: grid;
+  grid-template-columns: 0.75fr 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 0.3rem 1rem;
+  height: 100%;
+}
+.trio .wf { grid-column: 1 / -1; }
+.trio .tag {
+  margin: 0 0 -0.1rem !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--temporal-text-muted, #94a3b8);
+}
+.trio-slide .trio pre,
+.trio-slide .trio pre code,
+.trio-slide .trio .slidev-code {
+  font-size: 0.76rem !important;
+  line-height: 1.45 !important;
+}
+/* The same highlighter marker as the retry slide: every line at full
+   strength, the one call that is the feature marked. */
+.trio-slide .slidev-code .dishonored { opacity: 1 !important; }
+.trio-slide .slidev-code .highlighted {
+  background: #ffe94d;
+  box-shadow: 0 -2px 0 #ffe94d, 0 2px 0 #ffe94d;
+}
+.trio-slide .slidev-code .highlighted span { color: #111 !important; }
+</style>
+
+<!--
+Source: Why Temporal.pdf, pages 13 to 16, as one slide that builds on clicks.
+
+The highlighted call is the same line from the retry slide, and it stays the
+feature on all three panels.
+
+Start: the Activity interface. The annotation is what turns assignAgent() into
+something Temporal runs for you.
+
+Click: the implementation. Only the business logic: call the system that
+assigns an agent. No loop, no sleep, no catch, no logging of attempts.
+
+Click: the Workflow calls it as if it were a local method. Everything the
+retry slide did by hand is in `options`. If anyone asks what replaces what:
+- the 2-minute deadline: schedule-to-close timeout, across all attempts;
+- the per-attempt timeout: start-to-close;
+- the 30-second cap on the backoff: maximum interval. The 1-second start and
+  the doubling need no line at all: they are Temporal's defaults (the default
+  cap would be 100 seconds);
+- the attempt limit: maximum attempts (and it means 5, not 4);
+- the non-retryable InvalidTicketException: do-not-retry.
+
+And the lines with no option at all are what Temporal does anyway: every
+attempt and failure is recorded in the Workflow's history (the logging), the
+SDK emits metrics, a worker shutting down doesn't need an interrupt handler,
+and a failure after the last attempt lands in the Workflow as an
+ActivityFailure, visible in the UI, instead of a dead-letter queue. Most
+important: if the process dies mid-retry, the attempt count, the deadline and
+the ticket survive.
 -->
 
 ---

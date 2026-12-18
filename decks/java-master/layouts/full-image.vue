@@ -14,17 +14,20 @@
 
   No footer. These pages carry their own page number and logo baked in, so the
   theme's footer would double up on both.
+
+  Leave out `image` to fill the same full-bleed, footer-free slide with a
+  component instead, as the slide's content.
 -->
 <script setup lang="ts">
 defineProps<{
-  image: string;
+  image?: string;
   alt?: string;
 }>();
 </script>
 
 <template>
   <div class="slidev-layout full-image">
-    <img :src="image" :alt="alt ?? ''" class="page" />
+    <img v-if="image" :src="image" :alt="alt ?? ''" class="page" />
     <slot />
   </div>
 </template>
