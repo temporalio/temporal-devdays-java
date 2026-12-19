@@ -9,6 +9,7 @@ import io.temporal.workflow.WorkflowInterface;
 import io.temporal.workflow.WorkflowMethod;
 import java.time.Duration;
 import java.util.List;
+import org.slf4j.Logger;
 
 /**
  * Not on a slide: every row of the "More replay-aware methods" table, used once, so the test can
@@ -23,7 +24,12 @@ public final class ReplayAwareTools {
   }
 
   public record Results(
-      int total, String firstToFinish, boolean signalArrived, long startedAt, int dice) {}
+      int total,
+      String firstToFinish,
+      boolean signalArrived,
+      long startedAt,
+      int dice,
+      String orderId) {}
 
   @WorkflowInterface
   public interface ToolsWorkflow {
@@ -32,6 +38,9 @@ public final class ReplayAwareTools {
   }
 
   public static class ToolsWorkflowImpl implements ToolsWorkflow {
+    // Workflow.getLogger: an SLF4J logger that stays quiet while the Workflow replays
+    private static final Logger log = Workflow.getLogger(ToolsWorkflowImpl.class);
+
     private final Pricing pricing =
         Workflow.newActivityStub(
             Pricing.class,
@@ -43,6 +52,8 @@ public final class ReplayAwareTools {
     public Results run(List<String> skus) {
       long startedAt = Workflow.currentTimeMillis();
       int dice = Workflow.newRandom().nextInt(6) + 1;
+      String orderId = Workflow.randomUUID().toString();
+      log.info("Pricing order {}", orderId);
 
       // Async.function + Promise.allOf: Activities in parallel
       List<Promise<Integer>> prices =
@@ -59,7 +70,7 @@ public final class ReplayAwareTools {
       boolean arrived = Workflow.await(Duration.ofMinutes(10), () -> signalled);
 
       Workflow.sleep(Duration.ofHours(1));
-      return new Results(total, first, arrived, startedAt, dice);
+      return new Results(total, first, arrived, startedAt, dice, orderId);
     }
   }
 }

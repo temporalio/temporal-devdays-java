@@ -26,6 +26,8 @@ layout: default
 
 The part of your application that runs your Workflow and Activity code.
 
+<v-clicks>
+
 - **The Temporal Service is the manager.** It keeps state, schedules work and
   records what happened
 - **The Worker does the work.** It polls a Task Queue ("any work for me?"), runs
@@ -33,6 +35,8 @@ The part of your application that runs your Workflow and Activity code.
 - **It runs on your infrastructure**: servers, containers, serverless. The
   Service never runs your code or calls your databases and APIs
 - **It scales horizontally**: one on your laptop, hundreds in production
+
+</v-clicks>
 
 <!--
 Sources: docs.temporal.io/evaluate/understanding-temporal#workers and
@@ -60,8 +64,8 @@ notes:
   - The <code>WorkflowClient</code>. A Worker talks to the Server through an ordinary Client
   - The <code>WorkerFactory</code> owns the Workers and their thread pools
   - Polls one specific Task Queue. It must match the Task Queue the Client starts Workflows on
-  - "Workflows are registered by <strong>class</strong>: one new instance per Workflow Execution"
-  - "Activities are registered as an <strong>instance</strong>, shared by every Activity Task"
+  - "Workflows are registered by <strong>type</strong>: the Worker builds a fresh instance whenever it runs one"
+  - "Activities as an <strong>object</strong> you build first: API keys, clients, connections. Every call shares it"
   - Starts polling. Runs until the factory is shut down
 ---
 
@@ -108,15 +112,21 @@ Workflows, register Activities, start. Java keeps all seven, one line each.
   it, the Worker takes them off. Typo it on one side and the Workflow starts
   fine and waits forever with no error. Say that out loud; it is the most common
   first-day bug.
-- **Build 5 - Workflows by class.** The one genuinely surprising line. You pass
-  the implementation *class*, not an object, because the Worker creates a fresh
-  instance for every Workflow Execution, and rebuilds it by replay when it needs
-  to. One run's fields never leak into another.
-- **Build 6 - Activities by instance.** The opposite: one object you construct,
-  shared by every Activity Task this Worker runs, on many threads at once. That
-  is where a shared HTTP client or database pool goes: pass it to the
-  constructor. Keep the class thread-safe. The Worker only runs Activities it
-  was given.
+These two lines are the ones the room saw on "One Worker, both kinds of
+code"; that slide only said the Worker runs both. This is where the difference
+between them gets explained.
+
+- **Build 5 - Workflows by type.** The one genuinely surprising line. You pass
+  the implementation *class*, not an object: the Worker builds an instance
+  itself whenever it needs one. That is at the start of an Execution, but also
+  after a restart or a cache eviction, when the Workflow is replayed into a
+  fresh object. So one run's fields never leak into another, and no field
+  outlives the instance: the Event History is the state.
+- **Build 6 - Activities by instance.** The opposite: an object you construct
+  yourself first, so it is where setup goes: API keys, an HTTP client, a
+  database pool, passed to the constructor. Every Activity Task this Worker
+  runs shares that one object, on many threads at once, so keep the class
+  thread-safe. The Worker only runs Activities it was given.
 - **Build 7 - `factory.start()`.** Returns straight away; the Workers poll on
   their own threads, which keep the JVM alive. The SDK installs no shutdown hook,
   so for a clean stop add one that calls `factory.shutdown()` and then

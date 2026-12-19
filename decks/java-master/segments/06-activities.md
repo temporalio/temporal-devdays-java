@@ -29,11 +29,14 @@ layout: default
 The unit of work that talks to the outside world. Anything that can fail on its
 own, and should retry on its own.
 
+<v-clicks>
+
 - **A plain Java method.** On an interface, implemented by an ordinary class.
 - **Outside the Workflow's rules.** Full I/O, any library, any clock.
 - **Retried by the platform.** It throws; Temporal decides what happens next.
 - **Recorded.** Its result goes into Event History; replay reads it back.
-- Keep it a thin wrapper
+
+</v-clicks>
 
 <!--
 Source: PPT slide 51.
@@ -50,9 +53,9 @@ not obvious: the recorded result is what makes replay cheap and what makes a
 crashed Workflow recoverable. An Activity that already completed does not run
 again.
 
-"Thin wrapper": the Activity calls the API or the database and returns. The
-decisions (what next, what if it failed) stay in the Workflow, where they are
-durable.
+If asked how much belongs in an Activity: keep it a thin wrapper. It calls the
+API or the database and returns. The decisions (what next, what if it failed)
+stay in the Workflow, where they are durable.
 
 Good question to take here if the room is quiet: "so what stops me putting
 everything in Activities?" Answer: nothing, and it would work. You would just

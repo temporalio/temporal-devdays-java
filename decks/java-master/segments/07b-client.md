@@ -23,10 +23,14 @@ layout: default
 
 Your application's way in to Temporal.
 
+<v-clicks>
+
 - **Starts Workflows**, and Signals, Queries, Updates or cancels running ones
 - **Talks to the Temporal Service**, never to a Worker directly
 - **Runs anywhere**: an API handler, a CLI, a cron job, another service
 - **Runs none of your Workflow or Activity code.** Workers do
+
+</v-clicks>
 
 <!--
 The picture to leave in the room: the Client and the Worker never meet. The

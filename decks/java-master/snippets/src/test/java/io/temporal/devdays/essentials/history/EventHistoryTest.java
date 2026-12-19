@@ -205,6 +205,8 @@ class EventHistoryTest {
     assertEquals(6, r.total(), "Async.function + Promise.allOf: all three prices, 1 + 2 + 3");
     assertEquals("quick", r.firstToFinish(), "Promise.anyOf: the one-minute timer wins");
     assertFalse(r.signalArrived(), "Workflow.await with a timeout returns false on timeout");
+    assertDoesNotThrow(
+        () -> UUID.fromString(r.orderId()), "Workflow.randomUUID: a well-formed UUID");
 
     WorkflowExecutionHistory history = client.fetchHistory(id);
     assertDoesNotThrow(

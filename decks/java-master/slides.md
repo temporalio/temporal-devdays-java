@@ -38,10 +38,6 @@ themeConfig:
       label: Workers
     - id: client
       label: Clients
-    - id: lab-first-workflow
-      label: "Lab: The First Workflow"
-    - id: start-execute
-      label: Start vs. Execute
     - id: signals
       label: Signals
     - id: queries
@@ -74,10 +70,10 @@ each slide is proven by the runnable snippets in `snippets/`.
 The opening follows decks/_template: cover, presenter, agenda
 (`segments/00-open.md`). Every topic segment after it is self-contained and
 starts with its own section divider. To assemble a Workshop, copy the `src:`
-lines you want into that Workshop's `slides.md` and drop the rest. The lab
-slides are here in `slides.md` rather than in segments, because they belong to a
-delivery, not to a topic. Check each lab's minutes before delivering, and add
-session breaks if the Dev Day runs over several days.
+lines you want into that Workshop's `slides.md` and drop the rest. This
+delivery runs no labs, so it has no lab slides; a delivery that does keeps them
+here in `slides.md` rather than in segments, because they belong to a delivery,
+not to a topic. Add session breaks if the Dev Day runs over several days.
 
 The through-line, if you do run several segments together: you write the happy
 path, and the platform supplies the resilience. Every pattern here is a
@@ -122,35 +118,6 @@ src: ./segments/07-workers.md
 
 ---
 src: ./segments/07b-client.md
----
-
----
-layout: exercise
-minutes: 15
-heading: "Lab: The First Workflow"
----
-
-<CopyLink href="https://play.instruqt.com/temporal/invite/zxfg8rb7ygov" />
-
-<!--
-The link is the invite for every lab in this Deck: learners open it once and
-pick each lab's Track from there.
-
-The lab for Workflows, Activities, Workers and the Client: Your First Workflow,
-a money transfer. Learners start a transfer with no Worker and watch it wait,
-start the Worker and read the Event History in the Temporal UI, then crash the
-Worker mid-bug, fix it, and watch the same transfer finish. The minutes are the Track's time limit, not a measured time; trim them to
-fit the day.
-
-Before a Dev Day, swap the Track link on this slide and the two lab slides
-below for that Dev Day's short link, so the room types one URL all day.
-
-Leave this slide up while people open the lab. It is the only URL they have to
-type, so give them a moment on it.
--->
-
----
-src: ./segments/08-start-vs-execute.md
 ---
 
 ---
@@ -209,8 +176,8 @@ The Saga pattern
 <!--
 Segments 17-saga-01 to 17-saga-07 follow the Temporal docs' Saga pattern page
 section by section. The code matches this repo's
-Saga Workshop (workshops/saga-order-fulfillment), so the lab that closes the
-section uses the names the slides just taught.
+Saga Workshop (workshops/saga-order-fulfillment), so a delivery that runs its
+lab uses the names the slides just taught.
 -->
 
 ---
@@ -242,29 +209,6 @@ src: ./segments/17-saga-07-related.md
 ---
 
 ---
-layout: exercise
-minutes: 30
-heading: "Lab: The Saga Pattern"
----
-
-<CopyLink href="https://play.instruqt.com/temporal/invite/zxfg8rb7ygov" />
-
-Finished early? **Heartbeats** · 10 min
-
-<!--
-The Saga Workshop's lab (workshops/saga-order-fulfillment):
-an order that reserves stock, charges a card and dispatches a courier, and
-undoes the first two when the third fails.
-
-The Saga gets the most lab time of the day because learners rate it the most
-useful. Thirty minutes covers its four Challenges; the Track's own limit is
-40. Heartbeats is the Stretch Workshop (ADR 0005): anyone who finishes early
-can open it from the same invite link. Nothing later depends on it.
-
-Leave this slide up while people open the lab.
--->
-
----
 src: ./segments/14-child-workflows.md
 ---
 
@@ -275,44 +219,6 @@ src: ./segments/15-continue-as-new.md
 ---
 src: ./segments/16-heartbeating.md
 ---
-
----
-layout: exercise
-minutes: 25
-heading: Labs
----
-
-<CopyLink href="https://play.instruqt.com/temporal/invite/zxfg8rb7ygov" />
-
-- Child Workflows · 15 min
-- Continue-As-New · 10 min
-
-Finished early? **Heartbeats** · 10 min
-
-<!--
-The labs for the three sections just taught. Child Workflows and
-Continue-As-New are for everyone, in that order. Heartbeats is the Stretch
-Workshop (ADR 0005): only for learners who finish early, and nothing later
-depends on it. The slides taught it to everyone; only the lab is optional.
-Each is its own Track, and all of them sit behind the one invite link; the
-minutes are each lab's measured length, and each Track's time limit is 30.
-
-- **Child Workflows** (workshops/child-workflows): run one child, chain
-  children five deep and follow a failure up from the bottom, fan out and watch
-  the default Parent Close Policy terminate every child, then write the fan in
-  with Async.function and Promise.allOf.
-- **Continue-As-New** (workshops/continue-as-new-subscription): a 30-cycle
-  subscription is terminated by the Service at its history limit, then rolls
-  over on isContinueAsNewSuggested() and finishes. The lab's dev server lowers the
-  limits to 40 and 200 Events so both happen in seconds.
-- **Heartbeats** (workshops/heartbeats-shipment): crash a Worker ten items into
-  a packing job and watch the retry wait out the start-to-close timeout and
-  start again at item 0; then add setHeartbeatTimeout, heartbeat(packed) and a
-  resume from getHeartbeatDetails, crash it again, and watch the retry start in
-  seconds where it left off.
-
-Leave this slide up while people open the labs.
--->
 
 ---
 layout: qa

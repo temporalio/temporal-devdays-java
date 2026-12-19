@@ -81,7 +81,7 @@ current: why
 :global(.workshop-toc) {
   display: grid !important;
   grid-auto-flow: column;
-  grid-template-rows: repeat(9, auto);
+  grid-template-rows: repeat(8, auto);
   column-gap: 3rem;
   row-gap: 0.45rem !important;
 }
@@ -98,9 +98,9 @@ current: why
 
 <!--
 Source: PPT slide 3, expanded to every topic in this master, in delivery order.
-The list lives in themeConfig.toc in slides.md: 18 entries, so the grid above
-has 9 rows per column. The labs slide for Child Workflows, Heartbeats and
-Continue-As-New, and the Saga lab, are left off; if you hide or add a segment,
-update the list and the row count.
+The list lives in themeConfig.toc in slides.md: 16 entries, so the grid above
+has 8 rows per column. This delivery runs no labs,
+so none are listed; if you hide or add a segment, update the list and the row
+count.
 Read the rows, do not explain them.
 -->

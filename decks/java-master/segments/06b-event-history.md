@@ -142,7 +142,9 @@ Workflow-safe tools for the things you would normally reach for.
 | `Workflow.await()`                                    | Waiting for a Signal to flip a flag             |
 | `Async.function()` + `Promise.allOf()`                | Running Activities in parallel                  |
 | `Promise.anyOf()` `Workflow.newTimer()`               | Whichever finishes first                        |
-| `Workflow.currentTimeMillis()` `Workflow.newRandom()` | Time and randomness that replay identically     |
+| `Workflow.currentTimeMillis()`                        | The time, the same on every replay              |
+| `Workflow.newRandom()` `Workflow.randomUUID()`        | Random numbers and IDs that replay identically  |
+| `Workflow.getLogger()`                                | Logging that stays quiet during replay          |
 
 <!--
 Source: PPT slide 28.
@@ -170,4 +172,8 @@ In the Java SDK:
   `Workflow.newRandom()` a `Random` seeded per run. `Workflow.randomUUID()`
   builds a UUID from that seed. `System.currentTimeMillis()`, `new Random()`
   and `UUID.randomUUID()` all compile in a Workflow and all break replay.
+- `Workflow.getLogger(MyWorkflowImpl.class)` is an ordinary SLF4J `Logger`
+  that knows when the Workflow is replaying and says nothing then, so a
+  replayed Workflow does not log every line twice. A plain
+  `LoggerFactory.getLogger` works too, and repeats itself on every replay.
 -->

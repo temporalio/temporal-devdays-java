@@ -236,8 +236,8 @@ layout: code-walkthrough
 heading: One Worker, both kinds of code
 notes:
   - The one Task Queue this Worker polls for work
-  - "Workflow code, by <strong>class</strong>: a new instance per Execution, run on the SDK's deterministic threads"
-  - "Activity code, by <strong>instance</strong>: one plain Java object, free to touch the world"
+  - Your <strong>Workflow</strong> code, handed to this Worker
+  - Your <strong>Activity</strong> code, handed to the same Worker
   - Starts polling in the background. Nothing runs without a Worker
 ---
 
@@ -260,14 +260,15 @@ code, and you can see the split in the two `register` calls:
 - **Build 1 - the Task Queue.** The Worker asks the Service for Tasks on
   `transfers`, and only those. The Client will start Workflows on the same
   name.
-- **Build 2 - `registerWorkflowImplementationTypes`.** A class, not an object.
-  The Worker creates a fresh instance for every Workflow Execution and runs it
-  on its own Workflow threads. That is where the rules from the previous slide
-  are checked.
-- **Build 3 - `registerActivitiesImplementations`.** An object, called
-  directly on the Worker's Activity threads, shared by every Activity Task.
-  No rules: HTTP clients, databases, the file system. Because it is shared, it
-  must be thread-safe, and it is the natural place to inject those clients.
+- **Build 2 - the Workflow code.** Registered on this Worker. This is the
+  code that lives under the rules from the previous slide.
+- **Build 3 - the Activity code.** Registered on the same Worker. No
+  determinism rules: it is free to touch the world.
+
+One process runs both; that is the whole point of the slide. Do not explain
+why one line takes a class and the other an object: the Java Workers slide
+comes back to these exact lines and does that properly. If someone asks now,
+"good eye, we'll get there" is the right answer.
 - **Build 4 - `factory.start()`.** Starts the pollers on background threads
   and returns; they long-poll until the factory is shut down. The Server never
   runs your code; if no Worker is polling, Tasks wait on the queue.
