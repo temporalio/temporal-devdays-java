@@ -21,6 +21,7 @@ Workflow/Activity split and the error model.
 
 ---
 layout: default
+class: quiz
 ---
 
 # 1. Which of the following is true about Workflow code?
@@ -43,6 +44,7 @@ threads. A thread you start yourself is invisible to replay.
 
 ---
 layout: default
+class: quiz
 ---
 
 # 2. What is the purpose of an Activity?
@@ -63,6 +65,7 @@ state by hand.
 
 ---
 layout: default
+class: quiz
 ---
 
 # 3. A Worker Process is responsible for:
@@ -83,6 +86,7 @@ databases. Your Activities do.
 
 ---
 layout: default
+class: quiz
 ---
 
 # 4. Java Workflow code must be deterministic. What does that mean in practice?
@@ -116,6 +120,7 @@ them. (d) Workflow code only ever runs in your Workers.
 
 ---
 layout: default
+class: quiz
 ---
 
 # 5. What happens when a Worker crashes mid-Activity?
@@ -137,6 +142,7 @@ and why long Activities should heartbeat: the heartbeating segment.
 
 ---
 layout: default
+class: quiz
 ---
 
 # 6. Which of these belongs in an Activity, not a Workflow?
@@ -159,6 +165,7 @@ card twice on replay, or not at all.
 
 ---
 layout: default
+class: quiz
 ---
 
 # 7. `setStartToCloseTimeout` in an Activity's `ActivityOptions` controls:
@@ -179,6 +186,7 @@ It resets on every retry. The deadline across all attempts is
 
 ---
 layout: default
+class: quiz
 ---
 
 # 8. Two Activities: an email validity check (fast, idempotent) and a payment charge (slow, external partner). Which is correct?
@@ -201,6 +209,7 @@ rate limited. Give it time, not volume.
 
 ---
 layout: default
+class: quiz
 ---
 
 # 9. `ApplicationFailure.newNonRetryableFailure(...)` tells Temporal to:
@@ -222,6 +231,7 @@ as one failed attempt and no retries.
 
 ---
 layout: default
+class: quiz
 ---
 
 # 10. A Temporal Worker is:
@@ -237,13 +247,5 @@ layout: default
 Source: PPT slide 96.
 
 If anyone picked (a) or (c), go back to the big picture slide for thirty
-seconds. It is the most important misconception to clear before the lab.
+seconds. It is the most important misconception to clear.
 -->
-
-<style>
-.quiz-answer {
-  margin-top: 1.5rem;
-  font-size: 1.3rem;
-  color: var(--temporal-green);
-}
-</style>

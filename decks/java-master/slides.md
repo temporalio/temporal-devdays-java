@@ -129,12 +129,11 @@ src: ./segments/10-queries.md
 ---
 
 ---
-src: ./segments/11-updates.md
+src: ./segments/11-updates.md#1-4
 ---
 
 ---
-src: ./segments/12-quiz.md#1
-# Only the "Quiz time!" divider. Drop `#1` to bring back the ten questions.
+src: ./segments/12-quiz.md
 ---
 
 ---

@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap");
+
 /* Deck-local helpers. The theme's styles live in theme/styles and are not
    edited here, so the vendored theme stays identical across decks. */
 
@@ -17,4 +19,35 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--temporal-green);
+}
+
+/* Quiz questions: a smaller heading so the long ones and their answer fit. */
+.slidev-layout.quiz h1 {
+  font-size: 2.3rem;
+  line-height: 1.2;
+}
+
+/* Quiz answers: hand-lettered, tilted, and popped in on their click. Pinned
+   to the lower right so a long question never pushes the answer off. */
+.slidev-layout .quiz-answer {
+  position: absolute;
+  right: 4.5rem;
+  bottom: 4.2rem;
+  margin: 0;
+  font-family: "Permanent Marker", cursive;
+  font-size: 2rem;
+  color: var(--temporal-green);
+  transform: rotate(-4deg);
+}
+.slidev-layout .quiz-answer strong {
+  font-weight: 400;
+  font-size: 2.6rem;
+  color: #F08A24;
+}
+.slidev-layout .quiz-answer:not(.slidev-vclick-hidden) {
+  animation: quiz-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes quiz-pop {
+  0% { transform: rotate(-14deg) scale(0.3); opacity: 0; }
+  100% { transform: rotate(-4deg) scale(1); opacity: 1; }
 }
