@@ -46,14 +46,14 @@ themeConfig:
       label: Updates
     - id: quiz
       label: Quiz
-    - id: saga
-      label: "Compensations: the Saga pattern"
     - id: child
       label: Child Workflows
-    - id: can
-      label: Continue-As-New
+    - id: saga
+      label: "Compensations: the Saga pattern"
     - id: heartbeats
       label: Heartbeats
+    - id: can
+      label: Continue-As-New
 layout: cover
 variant: planet-teal
 ---
@@ -144,7 +144,7 @@ layout: section
 
 # Advanced Temporal Topics
 
-Sagas, Child Workflows, Continue‑As‑New and Heartbeats.
+Child Workflows, Sagas, Heartbeats and Continue‑As‑New.
 
 </ZiggyHero>
 
@@ -159,6 +159,10 @@ wand were added on top of the official art (from the "Temporal in Space" blog
 post); there is no official wizard version, so check
 with brand before using it outside a workshop.
 -->
+
+---
+src: ./segments/14-child-workflows.md
+---
 
 ---
 layout: section
@@ -208,15 +212,11 @@ src: ./segments/17-saga-07-related.md
 ---
 
 ---
-src: ./segments/14-child-workflows.md
+src: ./segments/16-heartbeating.md
 ---
 
 ---
 src: ./segments/15-continue-as-new.md
----
-
----
-src: ./segments/16-heartbeating.md
 ---
 
 ---
