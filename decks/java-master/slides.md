@@ -44,8 +44,6 @@ themeConfig:
       label: Queries
     - id: updates
       label: Updates
-    - id: quiz
-      label: Quiz
     - id: child
       label: Child Workflows
     - id: saga
@@ -70,10 +68,8 @@ each slide is proven by the runnable snippets in `snippets/`.
 The opening follows decks/_template: cover, presenter, agenda
 (`segments/00-open.md`). Every topic segment after it is self-contained and
 starts with its own section divider. To assemble a Workshop, copy the `src:`
-lines you want into that Workshop's `slides.md` and drop the rest. This
-delivery runs no labs, so it has no lab slides; a delivery that does keeps them
-here in `slides.md` rather than in segments, because they belong to a delivery,
-not to a topic. Add session breaks if the Dev Day runs over several days.
+lines you want into that Workshop's `slides.md` and drop the rest. Add session
+breaks if the Dev Day runs over several days.
 
 The through-line, if you do run several segments together: you write the happy
 path, and the platform supplies the resilience. Every pattern here is a
@@ -178,9 +174,7 @@ The Saga pattern
 
 <!--
 Segments 17-saga-01 to 17-saga-07 follow the Temporal docs' Saga pattern page
-section by section. The code matches this repo's
-Saga Workshop (workshops/saga-order-fulfillment), so a delivery that runs its
-lab uses the names the slides just taught.
+section by section, with an order fulfillment Workflow as the example.
 -->
 
 ---

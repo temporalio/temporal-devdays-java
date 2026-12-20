@@ -155,8 +155,7 @@ public String placeOrder(Order order) {
 <!--
 Source: PPT slide 104.
 Code: snippets/src/main/java/io/temporal/devdays/essentials/child/OrderWorkflowImpl.java,
-run by ChildWorkflowsTest. `OrderWorkflow.placeOrder` and `ShipmentWorkflow.ship`
-are the names the Child Workflows Workshop uses.
+run by ChildWorkflowsTest.
 
 - **Build 1 - the stub.** `Workflow.newChildWorkflowStub` takes the child's
   interface, not a string. Its Workflow Type is the interface name,

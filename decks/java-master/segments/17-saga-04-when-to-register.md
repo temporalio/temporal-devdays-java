@@ -1,40 +1,103 @@
 ---
-layout: comparison
-leftEyebrow: RECOMMENDED FOR SAFETY
-leftTitle: Register before Activity Execution
-leftFeatures:
-  - "The compensation runs even if the Activity fails after partial completion"
-  - "Example: a card is charged, but the Activity fails before returning success"
-  - "The compensation must be idempotent and no-op when the forward Activity never executed"
-  - "The safer default when side effects may occur before failure"
-rightEyebrow: APPROPRIATE WHEN SAFE
-rightTitle: Register after Activity Execution
-rightFeatures:
-  - "Only compensates Activities that completed successfully"
-  - "Simpler: no need to check whether the forward action occurred"
-  - "Appropriate when Activities are truly atomic (all-or-nothing)"
-  - "Risk: partial completion without compensation"
+layout: default
+clicks: 6
 ---
 
-The choice depends on your Activity's failure characteristics.
+# When to register an undo
 
-::right::
+<div class="wr">
+<div class="wr-col">
+<p class="col-eyebrow">Register after the step</p>
+<div class="wr-code">
 
-When in doubt, register **before** execution and make compensations idempotent.
+```java
+activities.chargePayment(order);
+saga.addCompensation(undos::refundPaymentIfCharged, order);
+```
+
+<span class="wr-tag bad" v-click="1">✗ throws</span>
+<span class="wr-strike" v-click="2"></span>
+</div>
+<p class="wr-out bad" v-click="1">The bank takes the money, then the call times out.</p>
+<p class="wr-out bad" v-click="2">The next line never runs. The charge stays, and nothing refunds it.</p>
+</div>
+
+<div class="wr-col" v-click="3">
+<p class="col-eyebrow">Register before the step</p>
+<div class="wr-code">
+
+```java
+saga.addCompensation(undos::refundPaymentIfCharged, order);
+activities.chargePayment(order);
+```
+
+<span class="wr-tag bad wr-line2" v-click="4">✗ throws</span>
+</div>
+<p class="wr-out good" v-click="4">Same failure. The refund is already registered, so <code>compensate()</code> runs it.</p>
+<p class="wr-out good" v-click="5">The charge never happened? <code>refundPaymentIfCharged</code> finds nothing and does nothing.</p>
+</div>
+</div>
+
+<p class="wr-rule" v-click="6">Register the undo <strong>before</strong> the step, and make it safe to run when the step never happened.</p>
+
+<style>
+.wr { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem; }
+.wr-col { min-width: 0; }
+.wr-code { position: relative; }
+.wr-code :deep(pre.shiki) { margin: 0; padding: 0.7rem 0.9rem; }
+.wr-code :deep(pre code), .wr-code :deep(pre .line) { font-size: 0.72rem !important; line-height: 1.2rem !important; }
+.wr-tag {
+  position: absolute; right: 0.6rem; top: 0.7rem;
+  font-family: "Inter", sans-serif; font-size: 0.62rem; font-weight: 600;
+  line-height: 1.2rem; padding: 0 0.45rem; border-radius: 0.3rem;
+}
+.wr-tag.wr-line2 { top: 1.9rem; }
+.wr-tag.bad { color: #fff; background: var(--temporal-red); }
+.wr-strike {
+  position: absolute; left: 0.7rem; right: 0.7rem; top: 2.45rem;
+  height: 2px; background: var(--temporal-red);
+  transform-origin: left; transition: transform 0.5s ease, opacity 0.2s;
+}
+.wr-strike.slidev-vclick-hidden { transform: scaleX(0); }
+.wr-out { margin: 0.9rem 0 0 !important; font-size: 1rem; line-height: 1.35; padding-left: 0.7rem; border-left: 3px solid; }
+.wr-out.bad { border-color: var(--temporal-red); }
+.wr-out.good { border-color: var(--temporal-green); }
+.wr-out code { font-size: 0.8em !important; padding: 0.05em 0.3em !important; }
+.wr-rule { margin-top: 2.2rem !important; font-size: 1.15rem; text-align: center; color: var(--temporal-green); }
+</style>
 
 <!--
-Source: Temporal docs, Saga pattern page (When to register compensations).
+Source: Temporal docs, Saga pattern page (When to register compensations), shown
+as code instead of the docs' two lists.
+Code: the left block is snippets/src/main/java/io/temporal/devdays/essentials/saga/RegisterAfterWorkflowImpl.java;
+the right block is the order Workflow on the previous slide. SagaTest runs both
+with a charge that lands and then fails: registered after, the charge is never
+refunded; registered first, it is.
 
-Two minutes.
+Two minutes. The two blocks are the same two lines in a different order.
 
-Ask the room which of the lab's steps is truly atomic. Neither. `chargePayment`
-is the docs' own example: picture a charge that is recorded, and then the Activity
-throws. Registered after, `addCompensation` for the refund is never reached and
-the charge is stranded. Registered before, the refund runs, and its guard makes it
-safe.
+- **Click 1 - the charge throws.** `chargePayment` reaches the payment gateway,
+  the money moves, and then the call times out before the Activity reports
+  success. The Workflow sees an `ActivityFailure`.
+- **Click 2 - the next line never runs.** The exception jumps straight to the
+  `catch`. The refund was never registered, so `compensate()` releases the
+  stock and stops. The customer has been charged for an order that failed.
+- **Click 3 - the other order.** Register first, then charge.
+- **Click 4 - same failure.** This time the refund is already on the Saga, so
+  the unwind refunds the charge.
+- **Click 5 - the price.** The undo now runs even when its step did nothing at
+  all, so it has to check first. That is why it is called
+  `refundPaymentIfCharged`, and why the next slide gives it an idempotency key.
+- **Click 6 - the rule.**
 
-Registering after has one legitimate use: when the undo needs what the step
-returned, such as a payment confirmation the refund must quote:
+Ask the room which of the order's steps is truly atomic. Neither: any call
+that crosses a network can land and then fail on the way back.
+
+The docs also list when registering after is fine: when the step is truly
+all-or-nothing, so it either landed and returned, or did nothing. It is simpler,
+because the undo never has to check whether the step happened. It also has one
+case where it is required: when the undo needs what the step returned, such as a
+payment confirmation the refund must quote.
 `saga.addCompensation(activities::refundPayment, order, confirmation)` can only
 be written after `processPayment` returns `confirmation`. Then the undo cannot
 exist before the step, and the step had better be atomic.

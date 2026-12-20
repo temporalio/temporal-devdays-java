@@ -98,9 +98,8 @@ current: why
 
 <!--
 Source: PPT slide 3, expanded to every topic in this master, in delivery order.
-The list lives in themeConfig.toc in slides.md: 16 entries, so the grid above
-has 8 rows per column. This delivery runs no labs,
-so none are listed; if you hide or add a segment, update the list and the row
-count.
+The list lives in themeConfig.toc in slides.md: 15 entries, so the grid above
+has 8 rows per column. The quizzes are left off; if you hide or add a segment,
+update the list and the row count.
 Read the rows, do not explain them.
 -->

@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * A Saga whose undo needs what its forward step returned: the refund needs the payment's
  * confirmation, so it can only be registered after the payment. No slide shows this code; it backs
- * the "register after" side of the comparison in 17-saga-04-when-to-register.md.
+ * the "register after" case in the notes of 17-saga-04-when-to-register.md.
  */
 public final class TitleTransfer {
   private TitleTransfer() {}

@@ -200,8 +200,7 @@ on every loop and built a `newContinueAsNewStub`. This is the shape you would
 actually ship: a subscription that bills every month for years, and stays in one
 run until the Server says its history is getting big.
 Code: snippets/src/main/java/io/temporal/devdays/essentials/continueasnew/SubscriptionWorkflowImpl.java,
-run by ContinueAsNewTest. `SubscriptionInput`, `cyclesCompleted` and
-`chargeSubscription` are the names the Continue-As-New Workshop uses.
+run by ContinueAsNewTest.
 
 - **Build 1 - the loop.** No end date. Without Continue-As-New, a subscription
   that runs for ten years builds one enormous history.

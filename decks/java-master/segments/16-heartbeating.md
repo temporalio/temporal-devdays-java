@@ -99,8 +99,7 @@ public ShipmentResult packShipment(ShipmentInput input) {
 <!--
 Source: PPT slides 125-128. One build per slide in the original.
 Code: snippets/src/main/java/io/temporal/devdays/essentials/heartbeat/ShipmentActivitiesImpl.java,
-run by HeartbeatTest. `packShipment`, `ShipmentInput` and `ShipmentResult` are
-the names the Heartbeats Workshop uses.
+run by HeartbeatTest.
 
 - **Build 1 - the context.** `Activity.getExecutionContext()` finds the current
   Activity for you, from the thread the Activity runs on. Everything below
@@ -189,7 +188,7 @@ cancelled.
   0.8 seconds, so the cancellation lands within a second or so.
   `ActivityCanceledException` is one subclass of `ActivityCompletionException`;
   catch the parent instead to also clean up when the Activity is paused or
-  reset, or the Worker is shutting down. The Heartbeats Workshop does that.
+  reset, or the Worker is shutting down.
 - **Build 3 -** clean up and rethrow. The SDK reports a thrown
   `ActivityCanceledException` as a cancellation. Swallowing it and returning
   normally makes the Activity look like it succeeded.

@@ -3,6 +3,7 @@ package io.temporal.devdays.essentials.saga;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.temporal.client.WorkflowClient;
 import io.temporal.client.WorkflowFailedException;
@@ -113,6 +114,32 @@ class SagaTest {
         Ledger.entries(o.orderId()),
         WORKFLOW + ": addCompensation before chargePayment means a charge that lands and then"
             + " fails is still refunded");
+  }
+
+  @Test
+  void aChargeThatLandsThenFailsIsNeverRefundedWhenTheUndoIsRegisteredAfter() {
+    Order o = Order.widget(id()).withChargeFailsAfterEffect();
+    Worker worker = env.newWorker(TASK_QUEUE);
+    worker.registerWorkflowImplementationTypes(RegisterAfterWorkflowImpl.class);
+    worker.registerActivitiesImplementations(new OrderActivitiesImpl());
+    env.start();
+    OrderFulfillmentWorkflow workflow =
+        client.newWorkflowStub(
+            OrderFulfillmentWorkflow.class,
+            WorkflowOptions.newBuilder()
+                .setTaskQueue(TASK_QUEUE)
+                .setWorkflowId("fulfillment-" + o.orderId())
+                .build());
+    assertThrows(WorkflowFailedException.class, () -> workflow.fulfill(o));
+    String k = ":" + o.orderId();
+    assertEquals(
+        List.of("reserve" + k, "charge" + k, "release" + k),
+        Ledger.entries(o.orderId()),
+        "RegisterAfterWorkflowImpl.java: chargePayment threw, so the addCompensation after it was"
+            + " never reached. The stock is released but the charge is never refunded");
+    assertTrue(
+        Ledger.isCharged(o.orderId()),
+        "RegisterAfterWorkflowImpl.java: the charge should still stand");
   }
 
   @Test

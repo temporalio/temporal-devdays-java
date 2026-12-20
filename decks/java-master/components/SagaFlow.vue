@@ -11,19 +11,24 @@
 
   `panes="without"` (or "with") shows one half of the story; set `clicks` to
   that pane's step count.
+
+  `tour` picks the tour positions to show instead, one per click: with
+  `:tour="[9, 0]"` click 0 shows position 9 and click 1 shows position 0 (the
+  whole pane). Set `clicks` to its length minus one.
 -->
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useSlideContext } from '@slidev/client'
 
-const props = withDefaults(defineProps<{ height?: string; panes?: string }>(), { height: '420px' })
+const props = withDefaults(defineProps<{ height?: string; panes?: string; tour?: number[] }>(), { height: '420px' })
 
 const { $clicks, $nav } = useSlideContext()
 const frame = ref<HTMLIFrameElement>()
 const src = `${import.meta.env.BASE_URL}diagrams/saga-flow.html?embed=1&theme=dark${props.panes ? `&panes=${props.panes}` : ''}`
 
 function send() {
-  frame.value?.contentWindow?.postMessage({ type: 'saga-flow:goto', index: $clicks.value }, '*')
+  const index = props.tour ? props.tour[Math.min($clicks.value, props.tour.length - 1)] : $clicks.value
+  frame.value?.contentWindow?.postMessage({ type: 'saga-flow:goto', index }, '*')
 }
 
 function onMessage(ev: MessageEvent) {
