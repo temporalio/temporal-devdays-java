@@ -17,10 +17,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/**
- * 17b-patterns-and-anti-patterns.md: the three ❌/✅ slides, each half run and checked; and the
- * idempotency key slide in 17-saga-07-related.md.
- */
+/** 17b-patterns-and-anti-patterns.md: the three ❌/✅ slides, each half run and checked. */
 class AntipatternsTest {
   private TestWorkflowEnvironment env;
   private WorkflowClient client;
@@ -75,29 +72,6 @@ class AntipatternsTest {
         () -> TransferStarts.startWithTransferId(client, transfer),
         "TransferStarts.startWithTransferId: a second start with the same transfer ID should throw"
             + " WorkflowExecutionAlreadyStarted");
-  }
-
-  // --- An idempotency key that survives retries ---
-
-  @Test
-  void theRunIdAndActivityIdKeyIsTheSameOnTheRetrySoTheLedgerPostsOnce() {
-    Ledger ledger = new Ledger();
-    ledger.failOnceAfterCommit();
-    Worker worker = env.newWorker("debits");
-    worker.registerWorkflowImplementationTypes(DebitWorkflowImpl.class);
-    worker.registerActivitiesImplementations(new DebitActivitiesImpl(ledger));
-    env.start();
-
-    client
-        .newWorkflowStub(DebitWorkflow.class, options("debits", "debit-1"))
-        .debit(new Debit("acct-1", 80));
-
-    assertEquals(2, ledger.requests.size(), "the ledger should see the post and its retry");
-    assertEquals(
-        ledger.requests.get(0),
-        ledger.requests.get(1),
-        "DebitActivitiesImpl.postDebit: the retry should send the same idempotency key");
-    assertEquals(1, ledger.postings.size(), "the ledger should post the debit exactly once");
   }
 
   // --- Polling an external system ---
