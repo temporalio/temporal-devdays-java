@@ -11,7 +11,7 @@ clicks: 9
 Back to concepts after the anatomy slides: the room has now seen
 `Workflow.newActivityStub` and an Activity call, so this is what that call does
 on the wire. One click per step; the line under the diagram
-says what each step is, and the colours are the four kinds of thing in play.
+says what each step is, and the colors are the four kinds of thing in play.
 
 1. **Worker action.** A Worker is running a Workflow Task, and your code hits
    `activities.chargeCard(...)`.

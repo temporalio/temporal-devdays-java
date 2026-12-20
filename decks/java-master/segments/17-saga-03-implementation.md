@@ -20,7 +20,7 @@ catches only `ActivityFailure`; the next slide says why.
 
 The other way to write it: no helper, just a `Deque<Runnable>` in the Workflow,
 `push` each undo, and a loop with its own try/catch that logs each failed
-compensation. Same behaviour, more code, and you get to log every failure
+compensation. Same behavior, more code, and you get to log every failure
 yourself. The Saga helper swallows a failed compensation silently when
 `continueWithError` is on; the failure still shows in the Event History as an
 `ActivityTaskFailed` Event.

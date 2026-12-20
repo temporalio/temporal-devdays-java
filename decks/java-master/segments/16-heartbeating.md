@@ -16,30 +16,46 @@ Source: PPT slides 122-131.
 
 ---
 layout: default
+clicks: 2
 ---
 
 # Why Heartbeats?
 
-Think of it like a contractor renovating your house.
-
-- **Without Heartbeats,** you hand over the keys on Monday and agree to check
-  back in two weeks. If they vanish on Tuesday, you won't know until the
-  deadline, and you've lost nearly two weeks you could have spent hiring
-  someone else.
-- **With Heartbeats,** the contractor checks in every day. Miss a check-in and
-  you know immediately, and can act.
+<HeartbeatRace />
 
 <!--
-Source: PPT slide 123.
+Source: PPT slide 123, redrawn. The original was an analogy about a
+contractor; this shows the same thing as one Activity, twice.
+Component: components/HeartbeatRace.vue. The slide opens at rest. Each scene
+plays once, in five seconds, on its click. To replay one, step back and
+forward again.
+
+- **Click 1 - without Heartbeats.** One long Activity, start to finish. A
+  quarter of the way in, the API it calls stops responding. No error, no
+  exception: the call just hangs. Nothing tells Temporal, so it keeps waiting,
+  and only when the Start-To-Close Timeout runs out does anyone learn there was
+  a problem, way back there. For a two-hour Activity, that is two hours to find out
+  something died in the first forty minutes.
+- **Click 2 - with Heartbeats.** The same Activity, but it calls
+  `heartbeat()` every second, and the Temporal Service expects to hear from it.
+  Stuck in the hung call, the Activity never sends the next Heartbeat, so the
+  Service raises a Heartbeat Timeout right then and schedules a retry. The
+  Service never learns *why* the Activity went quiet, only that it stopped
+  checking in.
+
+Why a hang and not an error: if the API returned a 500, the Activity would
+throw, and Temporal would know at once, Heartbeats or not. Heartbeats catch
+silence: a call that never returns, a machine that lost power, a process that
+was killed. The last two are the same story with a different cause.
 
 The mental model: a Heartbeat is the Activity saying "I'm still alive and
 making progress." If the Heartbeats stop, Temporal assumes the worst and acts.
-You get visibility and automatic failure detection for long-running work.
 
 In Temporal terms: the Start-To-Close Timeout (`setStartToCloseTimeout`) is how
-long Temporal waits before deciding an Activity is dead. For a two-hour Activity, that means a crashed
-Worker goes unnoticed for two hours. Heartbeats give you a two-hour Activity
-with a thirty-second failure detection time.
+long Temporal waits before deciding an Activity is dead. The Heartbeat Timeout
+(`setHeartbeatTimeout`) is how long it waits between Heartbeats. A two-hour
+Activity with a thirty-second Heartbeat Timeout finds out about a hang in
+thirty seconds.
 -->
 
 ---
@@ -48,9 +64,13 @@ layout: default
 
 # Business benefits
 
+<v-clicks>
+
 - **Faster failure recovery.** Less downtime, less customer impact
 - **Resume from a checkpoint,** not from scratch
-- **Cancellations are actually honoured**
+- **Cancellations are actually honored**
+
+</v-clicks>
 
 <!--
 Source: PPT slide 124.
@@ -198,4 +218,70 @@ The caller decides how long to wait for this cleanup: with
 the Workflow's `ActivityOptions`, the Workflow waits until the Activity has
 actually stopped. The default, `TRY_CANCEL`, requests the cancellation and
 moves on without waiting.
+-->
+
+---
+layout: default
+---
+
+# Heartbeats and cost
+
+<div class="hb-body">
+
+Heartbeats aren't free, but the SDK keeps them from reaching Temporal more often
+than necessary. However often your code calls `heartbeat()`, the SDK sends at
+most one per throttle interval, and only those count as Actions on Temporal
+Cloud.
+
+The throttle interval is 80% of the Heartbeat Timeout, up to 60 seconds, so the
+Heartbeat Timeout you choose sets the cost:
+
+<div class="hb-cost">
+
+| Heartbeat Timeout | One Heartbeat sent every | Over a two-hour Activity |
+| :---------------- | :----------------------- | :----------------------- |
+| 1 second          | 0.8 seconds              | about 9,000              |
+| 30 seconds        | 24 seconds               | 300                      |
+| 5 minutes         | 60 seconds (the cap)     | 120                      |
+| Not set           | 30 seconds               | 240                      |
+
+</div>
+
+Set the Heartbeat Timeout to how long you're willing to wait to notice a stuck
+Activity, and no shorter.
+
+</div>
+
+<style>
+.hb-body p { font-size: 1.15rem !important; line-height: 1.45 !important; margin: 0 0 0.6rem !important; }
+.hb-body p code { font-size: 0.85em !important; }
+.hb-cost { font-size: 0.9em; margin: 0.4rem 0 0.6rem; }
+.hb-cost td, .hb-cost th { padding-top: 0.25em; padding-bottom: 0.25em; }
+</style>
+
+<!--
+Source: docs.temporal.io/evaluate/cloud/actions ("Activity Heartbeat
+recorded"): a Heartbeat call counts as an Action only if it reaches the
+Temporal Server; the SDKs throttle to at most one per throttle interval; by
+default the interval is 80% of the Heartbeat Timeout, capped at 60 seconds, or
+30 seconds with no Heartbeat Timeout.
+
+A leave-behind. If you show it, the one sentence to say: Heartbeats aren't
+free, but the SDK keeps them from reaching Temporal more often than necessary,
+so calling `heartbeat()` often costs nothing extra; a very short Heartbeat
+Timeout is what drives the count up.
+
+- The table's numbers are two hours (7,200 seconds) divided by the interval.
+- In Java, the two defaults live on `WorkerOptions`:
+  `setMaxHeartbeatThrottleInterval` (the 60-second cap) and
+  `setDefaultHeartbeatThrottleInterval` (the 30 seconds used when there is no
+  Heartbeat Timeout). Lowering them sends more Heartbeats, not fewer.
+- "Not set" still sends Heartbeats, so the details and cancellation still
+  work, but without a Heartbeat Timeout nothing is watching for them to stop.
+  That is the "Why Heartbeats?" slide's point, so set one.
+- A failing attempt can send its last Heartbeat before the interval ends, so
+  the details it reported are not lost.
+- Self-hosted Temporal bills no Actions, but the same throttling keeps the
+  load on your own Service down.
+- Local Activities do not heartbeat at all.
 -->
