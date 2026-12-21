@@ -113,6 +113,10 @@ src: ./segments/07-workers.md
 ---
 
 ---
+src: ./segments/12a-quiz-foundations.md
+---
+
+---
 src: ./segments/07b-client.md
 ---
 
@@ -129,7 +133,7 @@ src: ./segments/11-updates.md#1-4
 ---
 
 ---
-src: ./segments/12-quiz.md
+src: ./segments/12b-quiz-messages.md
 ---
 
 ---
@@ -211,6 +215,10 @@ src: ./segments/16-heartbeating.md
 
 ---
 src: ./segments/15-continue-as-new.md
+---
+
+---
+src: ./segments/12c-quiz-advanced.md
 ---
 
 ---
