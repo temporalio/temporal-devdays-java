@@ -2,8 +2,8 @@
 slug: write-the-contract
 id: wiijnyihqsol
 type: challenge
-title: "2. Write the Contract"
-teaser: "Turn ComplianceNexusService into a Nexus Service: the menu Compliance offers."
+title: 2. Write the Contract
+teaser: 'Turn ComplianceNexusService into a Nexus Service: the menu Compliance offers.'
 notes:
 - type: text
   contents: |-
@@ -26,6 +26,7 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
+enhanced_loading: null
 ---
 
 # Predict

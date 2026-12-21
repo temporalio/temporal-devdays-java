@@ -2,8 +2,8 @@
 slug: call-through-nexus
 id: mjvxfjhnl5t0
 type: challenge
-title: "7. Call Compliance Through Nexus"
-teaser: "Make the compliance field a Nexus stub. The line that calls it does not change."
+title: 7. Call Compliance Through Nexus
+teaser: Make the compliance field a Nexus stub. The line that calls it does not change.
 notes:
 - type: text
   contents: |-
@@ -27,6 +27,7 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 900
+enhanced_loading: null
 ---
 
 # Predict

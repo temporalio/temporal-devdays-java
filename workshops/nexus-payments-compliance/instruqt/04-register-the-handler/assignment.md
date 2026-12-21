@@ -2,8 +2,8 @@
 slug: register-the-handler
 id: 2z8gu1kwye8j
 type: challenge
-title: "4. Register the Handler"
-teaser: "Give Compliance its own Worker, in its own Namespace, answering Nexus calls."
+title: 4. Register the Handler
+teaser: Give Compliance its own Worker, in its own Namespace, answering Nexus calls.
 notes:
 - type: text
   contents: |-
@@ -26,6 +26,7 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
+enhanced_loading: null
 ---
 
 # Predict
