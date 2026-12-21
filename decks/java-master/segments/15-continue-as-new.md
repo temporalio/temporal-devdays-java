@@ -20,11 +20,15 @@ layout: default
 
 # Workflows that run forever
 
+<v-clicks>
+
 - Some processes genuinely never end: subscription billing, IoT polling,
   perpetual monitoring
 - Temporal stores every Event in the Workflow's Event History
 - An infinite Workflow creates infinite history
 - Eventually: memory pressure, slow replay, and hard limits
+
+</v-clicks>
 
 <!--
 Source: PPT slide 114.
@@ -43,10 +47,14 @@ layout: default
 
 # What is Continue-As-New?
 
+<v-clicks>
+
 - Closes the current Workflow Execution and immediately starts a fresh one
 - Same Workflow ID, same Workflow Type, **fresh history**
 - The state you need to carry forward is passed as input to the new run
 - From the outside, it looks like one continuous Workflow
+
+</v-clicks>
 
 <!--
 Source: PPT slide 115.
@@ -63,7 +71,7 @@ waits for the last run.
 
 ---
 layout: default
-clicks: 2
+clicks: 1
 ---
 
 # One Workflow, many runs
@@ -72,18 +80,25 @@ clicks: 2
 
 <!--
 The previous slide as a picture: the subscription from the walkthrough coming
-up, a few years in.
+up, billing once a month. One click plays the whole chain: each run's history
+fills, then it continues as new. Step back and forward to replay it.
 
-- **Start.** Run 1 bills month after month. Its Event History fills until
-  `isContinueAsNewSuggested()` turns true.
-- **Click 1.** It calls `continueAsNew` with only `cyclesCompleted`. Run 2
-  starts under the same Workflow ID with a new Run ID and an empty history,
-  and picks up at cycle 42.
-- **Click 2.** Same again. Run 3 is the one running now; runs 1 and 2 are
-  closed as Continued-As-New, and their histories are still there in the UI.
+- **Start.** Run 1, empty, with its Run ID in the yellow box.
+- **Click 1.** Run 1 bills months 1 to 20, one history row each. The bar turns
+  yellow near the limit (the red tick is the hard limit it never reaches), so
+  it calls `continueAsNew` with only `cyclesCompleted: 20`. Run 2 appears under
+  the same Workflow ID with an empty history and a new Run ID: point at the
+  dashed arrow between the two yellow boxes.
+- **Then, without a click.** Run 2 does the same, months 21 to 40, and Run 3
+  starts fresh. Runs 1 and
+  2 are closed as Continued-As-New, and their histories are still there in the
+  UI.
 
-Point at the dashed box: callers only ever use `subscription-42`. A Signal or
-`getResult` by Workflow ID reaches whichever run is current.
+In a real Workflow the trigger is `Workflow.getInfo().isContinueAsNewSuggested()`,
+which the Server sets well before the hard limit; the walkthrough shows it.
+
+Point at the dashed box at the top: callers only ever use `subscription-42`. A
+Signal or `getResult` by Workflow ID reaches whichever run is current.
 -->
 
 ---
@@ -92,11 +107,15 @@ layout: default
 
 # When to use it
 
+<v-clicks>
+
 - Workflows that run indefinitely, or for very long periods
 - Workflows that process unbounded queues or event streams
 - Periodic Workflows that loop on a Timer
 - Any Workflow approaching Temporal's history limits
 - A clean point to adopt new code: the new run has no old history to replay
+
+</v-clicks>
 
 <!--
 Source: PPT slide 116.
@@ -246,10 +265,14 @@ layout: default
 
 # What state to carry forward
 
+<v-clicks>
+
 - Only carry what you actually need. This is a fresh start, not a full backup
 - State should be serializable and reasonably small
 - **Good candidates:** counters, last processed ID, configuration, accumulated results
 - **Bad candidates:** full Event History, large blobs. Use Claim Check instead
+
+</v-clicks>
 
 <!--
 Source: PPT slide 119.
@@ -270,17 +293,22 @@ in it.
 layout: default
 ---
 
-# What you got
+# Continue-As-New, in short
 
-- Truly perpetual Workflows without history bloat
-- Clean, predictable memory use and replay performance
-- Explicit state management at each continuation boundary
-- Works with Child Workflows and Versioning
+<v-clicks>
+
+- **A Workflow can run for years.** Continue-As-New starts a fresh run before its history gets too big.
+- **Callers don't notice.** The Workflow ID stays the same, and Signals and `getResult` reach whichever run is current.
+- **You decide what crosses over.** Pass the new run only the state it needs, like `cyclesCompleted`.
+- **Temporal tells you when.** Check `isContinueAsNewSuggested()` instead of counting Events yourself.
+
+</v-clicks>
 
 <!--
-Source: PPT slide 120.
+Source: PPT slide 120, rewritten as a recap of this section: one bullet each
+for the problem, what callers see, what the new run gets, and when to do it.
 
-Close on the connections. Continue-As-New pairs naturally with Child Workflows
+If there is time, close on the connections. Continue-As-New pairs naturally with Child Workflows
 for long-lived parent orchestrators, and the state you carry forward needs the
 same versioning discipline as your Workflow code. These patterns compose.
 -->

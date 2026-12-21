@@ -229,16 +229,22 @@ Tease Continue-As-New here. It is next.
 layout: default
 ---
 
-# What you got
+# Child Workflows, in short
 
-- Composable orchestration without sacrificing durability
-- Sub-processes with their own history, retries, and lifecycle
-- Independent monitoring and cancellation per child
-- The building block for fan-out, per-entity, and reusable Workflow patterns
+<v-clicks>
+
+- **A Workflow can start other Workflows.** Each child has its own Workflow ID, its own history, and its own retries.
+- **Activity or child?** An Activity talks to the outside world. If the work needs its own history, make it a child.
+- **Decide what happens if the parent closes first.** The Parent Close Policy terminates the child, abandons it, or asks it to cancel.
+- **Use them to split up big work:** fan out to many children, run one per customer or order, or keep the parent's history small.
+
+</v-clicks>
 
 <!--
-Source: PPT slide 107.
+Source: PPT slide 107, rewritten as a recap of this section: what a child
+is, the Activity-or-child rule of thumb, the Parent Close Policy, and the use
+cases.
 
-Close on composability. Temporal gives you the primitives; Child Workflows are
+If there is time, close on composability. Temporal gives you the primitives; Child Workflows are
 how you build architecture out of them.
 -->
