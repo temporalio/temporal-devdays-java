@@ -2,15 +2,15 @@
 slug: write-the-contract
 id: wiijnyihqsol
 type: challenge
-title: 2. Write the Contract
-teaser: 'Turn ComplianceNexusService into a Nexus Service: the menu Compliance offers.'
+title: "2. Write the Contract"
+teaser: "Turn ComplianceNexusService into a Nexus Service: the menu Compliance offers."
 notes:
 - type: text
   contents: |-
     # What should Payments depend on?
 
     With Nexus the two teams share only a contract: the calls, and their input and
-    result types. Compliance's code stays Compliance's.
+    result types. The code that implements them stays in Compliance's project.
 tabs:
 - id: vmxq1yyajrz3
   title: Code
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict
@@ -38,7 +37,7 @@ enhanced_loading: null
 <details>
 <summary><b>A.</b> The risk rules.</summary>
 
-&#10060; **Not quite.** The rules are how Compliance decides: its own code, free to change.
+&#10060; **Not quite.** The rules are Compliance's own code. Compliance changes them without asking Payments.
 
 ![What really happens](../assets/02-reveal.svg)
 
@@ -47,7 +46,7 @@ enhanced_loading: null
 <details>
 <summary><b>B.</b> The call: its name, its input type and its result type.</summary>
 
-&#9989; **Correct.** A Nexus Service is the menu, not the kitchen. Compliance can change how it decides without touching Payments.
+&#9989; **Correct.** A Nexus Service lists the calls and their types. Compliance can change how it decides without touching Payments.
 
 ![What really happens](../assets/02-reveal.svg)
 
@@ -122,7 +121,7 @@ public interface ComplianceNexusService {
 
 # Checkpoint
 
-Nothing runs differently yet. Click **Check**: it names any annotation that is missing.
+Nothing runs differently yet. Click **Check**. It names any annotation that is missing.
 
 ---
 

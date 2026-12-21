@@ -2,14 +2,14 @@
 slug: compliance-goes-down
 id: xvbd3r3ytqbq
 type: challenge
-title: 9. Compliance Goes Down
-teaser: Stop Compliance and watch Payments keep going.
+title: "9. Compliance Goes Down"
+teaser: "Stop Compliance and watch Payments keep going."
 notes:
 - type: text
   contents: |-
     # Challenge 1's outage, on Compliance alone
 
-    Same outage as in Challenge 1, but now only Compliance stops.
+    You repeat the outage from Challenge 1, but this time only Compliance stops.
 tabs:
 - id: ntid4lfdlgfn
   title: Code
@@ -25,7 +25,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict
@@ -55,7 +54,7 @@ enhanced_loading: null
 <details>
 <summary><b>C.</b> It fails.</summary>
 
-&#10060; **Not quite.** Nothing fails. TXN-D completes; A and C wait durably for Compliance.
+&#10060; **Not quite.** Nothing fails. TXN-D completes, and A and C wait durably for Compliance.
 
 ![What really happens](../assets/09-reveal.svg)
 
@@ -64,7 +63,7 @@ enhanced_loading: null
 # Take Compliance down
 
 **Learn.** A Nexus Operation waits durably. Payments has no retry or timeout
-code for this: Temporal holds the call.
+code for this. Temporal keeps the call open until Compliance answers.
 
 **Do.**
 
@@ -75,7 +74,7 @@ code for this: Temporal holds the call.
 
 # Checkpoint
 
-TXN-D completes; TXN-A and TXN-C wait for Compliance:
+TXN-D completes, and TXN-A and TXN-C wait for Compliance:
 
 ![Payments list: TXN-A and TXN-C Running, TXN-D Completed](../assets/shots/compliance-down.png)
 

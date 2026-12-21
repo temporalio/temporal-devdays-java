@@ -2,15 +2,15 @@
 slug: cut-the-cord
 id: gek1jeyifqqg
 type: challenge
-title: 8. Cut the Cord
-teaser: 'Delete the last coupling: Compliance''s Activity on the Payments Worker.'
+title: "8. Cut the Cord"
+teaser: "Delete the last coupling: Compliance's Activity on the Payments Worker."
 notes:
 - type: text
   contents: |-
     # The last coupling
 
     Payments no longer calls Compliance's Activity, but its Worker still registers
-    it. Delete it, and the teams share nothing but the contract.
+    it. Delete the registration, and the teams share only the contract.
 tabs:
 - id: dnqushs8zsap
   title: Code
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict
@@ -38,14 +37,14 @@ enhanced_loading: null
 <details>
 <summary><b>A.</b> Yes, through Nexus.</summary>
 
-&#9989; **Correct.** Payments already calls Compliance through the Endpoint. The registration was dead weight.
+&#9989; **Correct.** Payments already calls Compliance through the Endpoint, and nothing used the registration.
 
 ![What really happens](../assets/08-reveal.svg)
 
 </details>
 
 <details>
-<summary><b>B.</b> No: Compliance's code is gone.</summary>
+<summary><b>B.</b> No, because Compliance's code is gone.</summary>
 
 &#10060; **Not quite.** Compliance's code runs on Compliance's Worker, in its own Namespace.
 
@@ -85,8 +84,8 @@ public static void registerOn(Worker worker) {
     // TODO 6 end
 ```
 
-**Learn.** Nothing calls that Activity any more. While it stays registered,
-every Compliance release is a Payments release.
+**Learn.** Nothing calls that Activity any more. While Payments registers it,
+Compliance cannot ship a change to it without a Payments release.
 
 **Do.**
 
@@ -114,8 +113,8 @@ public static void registerOn(Worker worker) {
 
 # Checkpoint
 
-When **Payments** is green again, click **Send payments**. Compliance's work now
-runs only in `compliance-namespace` (switch Namespace at the top left):
+When **Payments** is green again, click **Send payments**. Switch the Namespace
+at the top left to `compliance-namespace`. Compliance's work now runs only there:
 
 ![compliance-namespace: ComplianceWorkflow runs for TXN-A and TXN-C](../assets/shots/compliance-runs.png)
 

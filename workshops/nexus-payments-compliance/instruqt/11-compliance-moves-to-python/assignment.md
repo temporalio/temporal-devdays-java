@@ -2,15 +2,15 @@
 slug: compliance-moves-to-python
 id: gqlxc03awoky
 type: challenge
-title: '11. Stretch: Compliance Moves to Python'
-teaser: Swap Compliance's Java Worker for a Python one. Payments changes nothing.
+title: "11. Stretch: Compliance Moves to Python"
+teaser: "Swap Compliance's Java Worker for a Python one. Payments changes nothing."
 notes:
 - type: text
   contents: |-
     # Stretch: another SDK
 
-    Optional, for when you finish early. The Compliance team rewrote its Worker in
-    Python. Payments stays on Java.
+    This Challenge is optional, for when you finish early. The Compliance team
+    rewrote its Worker in Python. Payments stays on Java.
 tabs:
 - id: drj0wthpxety
   title: Code
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 780
-enhanced_loading: null
 ---
 
 # Predict
@@ -65,7 +64,7 @@ enhanced_loading: null
 # Swap in the Python Worker
 
 **Observe.** In the [button label="Code" background="#444CE7"](tab-0) tab, press `Ctrl+P` (`Cmd+P` on a Mac) and type
-`compliance_worker`. You read it; you don't edit it:
+`compliance_worker`. You only read this file:
 
 ![compliance_worker.py: the same Service and Operation names as the Java contract](../assets/shots/open-compliance_worker.png)
 

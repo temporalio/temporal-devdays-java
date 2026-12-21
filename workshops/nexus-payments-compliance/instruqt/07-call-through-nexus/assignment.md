@@ -2,15 +2,16 @@
 slug: call-through-nexus
 id: mjvxfjhnl5t0
 type: challenge
-title: 7. Call Compliance Through Nexus
-teaser: Make the compliance field a Nexus stub. The line that calls it does not change.
+title: "7. Call Compliance Through Nexus"
+teaser: "Make the compliance field a Nexus stub. The line that calls it does not change."
 notes:
 - type: text
   contents: |-
     # The same call, across the boundary
 
-    Everything is in place. One field remains: build it as a Nexus stub, and the
-    same call goes to Compliance's Namespace, durably.
+    The Service, handler, Endpoint and mapping are ready. One field is left.
+    Build it as a Nexus stub, and the same call goes to Compliance's Namespace as a
+    durable Nexus Operation.
 tabs:
 - id: 1bndcyizbjge
   title: Code
@@ -26,7 +27,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 900
-enhanced_loading: null
 ---
 
 # Predict
@@ -116,7 +116,8 @@ private final ComplianceNexusService compliance =
 # Checkpoint
 
 When **Payments** is green again, click **Send payments**. Open the newest
-**payment-TXN-A**: Nexus Operation events replace the Compliance Activity.
+**payment-TXN-A**. Its history has Nexus Operation events where the Compliance
+Activity used to be.
 
 ![TXN-A's history with Nexus Operation Scheduled and Completed](../assets/shots/txn-a-nexus.png)
 

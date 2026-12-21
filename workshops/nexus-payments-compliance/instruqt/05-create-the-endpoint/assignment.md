@@ -2,15 +2,16 @@
 slug: create-the-endpoint
 id: mqqklg9svhit
 type: challenge
-title: 5. Create the Endpoint
-teaser: 'Create compliance-endpoint: a name that routes calls to Compliance.'
+title: "5. Create the Endpoint"
+teaser: "Create compliance-endpoint: a name that routes calls to Compliance."
 notes:
 - type: text
   contents: |-
-    # A name, not an address
+    # The Endpoint routes by name
 
-    A Nexus Endpoint is a name in the cluster that routes calls to Compliance's
-    Namespace and Task Queue. If Compliance moves, only the Endpoint changes.
+    A Nexus Endpoint is a name registered in the cluster. It routes calls to
+    Compliance's Namespace and Task Queue. If Compliance moves, only the Endpoint
+    changes.
 tabs:
 - id: isrlt8j569va
   title: Code
@@ -26,7 +27,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 780
-enhanced_loading: null
 ---
 
 # Predict
@@ -38,7 +38,7 @@ enhanced_loading: null
 <details>
 <summary><b>A.</b> Both.</summary>
 
-&#10060; **Not quite.** That is the coupling the Endpoint removes.
+&#10060; **Not quite.** The Endpoint stores both, so Payments does not need either.
 
 ![What really happens](../assets/05-reveal.svg)
 
@@ -54,9 +54,9 @@ enhanced_loading: null
 </details>
 
 <details>
-<summary><b>C.</b> Nothing: the Endpoint routes the call.</summary>
+<summary><b>C.</b> Nothing. The Endpoint routes the call.</summary>
 
-&#9989; **Correct.** An Endpoint is a name, not an address. Compliance can move and Payments never changes a line.
+&#9989; **Correct.** The Endpoint stores the Namespace and Task Queue. Compliance can move, and Payments changes no code.
 
 ![What really happens](../assets/05-reveal.svg)
 
@@ -67,8 +67,9 @@ enhanced_loading: null
 **Observe.** In the [button label="Code" background="#444CE7"](tab-0) tab, open a terminal: **Terminal > New Terminal**,
 or `Ctrl+` backtick.
 
-**Learn.** The Endpoint belongs to the cluster, not to either team's code. Its
-target is Compliance's Namespace and the Task Queue its Worker polls.
+**Learn.** You create the Endpoint in the cluster with the CLI. Neither
+team's code defines it. Its target is Compliance's Namespace and the Task Queue
+its Worker polls.
 
 **Do.**
 

@@ -2,8 +2,8 @@
 slug: point-payments-at-the-endpoint
 id: yvcuogmc3hnp
 type: challenge
-title: 6. Point Payments at the Endpoint
-teaser: Tell Payments that compliance-endpoint serves ComplianceNexusService.
+title: "6. Point Payments at the Endpoint"
+teaser: "Tell Payments that compliance-endpoint serves ComplianceNexusService."
 notes:
 - type: text
   contents: |-
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict
@@ -54,7 +53,7 @@ enhanced_loading: null
 </details>
 
 <details>
-<summary><b>C.</b> They fail: the code is half done.</summary>
+<summary><b>C.</b> They fail, because the code is half done.</summary>
 
 &#10060; **Not quite.** Every step of this lab leaves payments working.
 
@@ -132,7 +131,7 @@ public static WorkflowImplementationOptions
 # Checkpoint
 
 The Payments Worker restarts when you save. Click **Send payments** in the
-[button label="Lab" background="#444CE7"](tab-1) tab: they still complete.
+[button label="Lab" background="#444CE7"](tab-1) tab. All three still complete.
 
 ![Three payments Completed](../assets/shots/payments-completed.png)
 

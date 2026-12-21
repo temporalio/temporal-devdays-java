@@ -142,7 +142,7 @@ try {
   await page.goto(`${LAB}/`);
   await sleep(6000);
   await shot(page, 'lab-tour', [
-    { loc: page.locator('#send'), n: 1 }, { loc: chip(page, 'Monolith'), n: 2 }, { loc: page.locator('#logsBtn'), n: 3 }]);
+    { loc: page.locator('#send'), n: 1 }, { loc: page.locator('#logsBtn'), n: 2 }]);
   await shot(page, 'monolith-start', [{ loc: chip(page, 'Monolith'), n: 1 }, { loc: page.locator('#send'), n: 2 }],
     await dockClip(page));
   sh('panelctl start payments && panelctl wait payments');

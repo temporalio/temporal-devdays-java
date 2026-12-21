@@ -7,17 +7,17 @@ Nexus Endpoint, and keeps taking payments while Compliance is down or failing.
 
 | # | Challenge | Task | File | Min |
 |---|---|---|---|--:|
-| 01 | Break the Monolith | stop the one Worker, watch every payment stall | — | 5 |
+| 01 | Break the Monolith | stop the one Worker, watch every payment stall | none | 5 |
 | 02 | Write the Contract | TODO 1 | `ComplianceNexusService.java` | 4 |
 | 03 | Write the Handler | TODO 2 | `ComplianceNexusServiceImpl.java` | 6 |
 | 04 | Register the Handler | TODO 3, start the Compliance Worker | `ComplianceWorkerApp.java` | 4 |
-| 05 | Create the Endpoint | `temporal operator nexus endpoint create` | — | 3 |
+| 05 | Create the Endpoint | `temporal operator nexus endpoint create` | none | 3 |
 | 06 | Point Payments at the Endpoint | TODO 4 | `PaymentsWorkerApp.java` | 4 |
 | 07 | Call Compliance Through Nexus | TODO 5 | `PaymentProcessingWorkflowImpl.java` | 5 |
 | 08 | Cut the Cord | TODO 6 | `PaymentsWorkerApp.java` | 4 |
-| 09 | Compliance Goes Down | stop Compliance, TXN-D still completes | — | 4 |
-| 10 | Compliance Is Failing | 80% failure rate, retries stay in Compliance | — | 4 |
-| 11 | Stretch: Compliance Moves to Python | Swap in the prebuilt Python Compliance Worker; Payments changes nothing (ADR 0007) | — | 3 |
+| 09 | Compliance Goes Down | stop Compliance, TXN-D still completes | none | 4 |
+| 10 | Compliance Is Failing | 80% failure rate, retries stay in Compliance | none | 4 |
+| 11 | Stretch: Compliance Moves to Python | Swap in the prebuilt Python Compliance Worker; Payments changes nothing (ADR 0007) | none | 3 |
 
 ## Two tabs
 

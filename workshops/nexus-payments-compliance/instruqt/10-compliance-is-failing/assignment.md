@@ -2,15 +2,15 @@
 slug: compliance-is-failing
 id: c9wg5pzcglnm
 type: challenge
-title: 10. Compliance Is Failing
-teaser: Make Compliance fail on demand, and see where the retries happen.
+title: "10. Compliance Is Failing"
+teaser: "Make Compliance fail on demand, and see where the retries happen."
 notes:
 - type: text
   contents: |-
-    # Up, but failing
+    # Compliance runs, but its check fails
 
-    Compliance is up, but its check fails. The dock now has a **Compliance failure
-    rate**.
+    The Compliance Worker is running, but its check fails. The dock now has a
+    **Compliance failure rate** control.
 tabs:
 - id: yafqhv66gfbq
   title: Code
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict
@@ -54,7 +53,7 @@ enhanced_loading: null
 </details>
 
 <details>
-<summary><b>C.</b> Nowhere: the payment fails.</summary>
+<summary><b>C.</b> Nowhere. The payment fails.</summary>
 
 &#10060; **Not quite.** Temporal retries the Activity until it succeeds.
 
@@ -79,7 +78,7 @@ sees one Nexus Operation that is still running.
 
 # Checkpoint
 
-**1** The attempt count climbs. **2** Each failure is the simulated outage:
+**1** The attempt count climbs. **2** Each failure is a simulated outage:
 
 ![Pending Activity CheckCompliance: Attempt 5, Simulated outage](../assets/shots/compliance-retries.png)
 

@@ -2,16 +2,15 @@
 slug: write-the-handler
 id: fggpuwrm7lul
 type: challenge
-title: 3. Write the Handler
-teaser: Serve checkCompliance by starting the ComplianceWorkflow Compliance already
-  owns.
+title: "3. Write the Handler"
+teaser: "Serve checkCompliance by starting the ComplianceWorkflow Compliance already owns."
 notes:
 - type: text
   contents: |-
     # Who does the work when a call arrives?
 
-    The handler is the kitchen behind the menu. Compliance already has a durable
-    `ComplianceWorkflow`: the handler only starts it.
+    The handler is the code that answers each call. Compliance already has a
+    durable `ComplianceWorkflow`, so the handler only starts it.
 tabs:
 - id: loyr5aitdawb
   title: Code
@@ -27,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 960
-enhanced_loading: null
 ---
 
 # Predict

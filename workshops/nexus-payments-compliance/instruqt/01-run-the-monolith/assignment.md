@@ -2,12 +2,12 @@
 slug: run-the-monolith
 id: iyjiobx8idqf
 type: challenge
-title: 1. Break the Monolith
-teaser: One Worker runs both teams' code. Stop it, and every payment stops.
+title: "1. Break the Monolith"
+teaser: "One Worker runs both teams' code. Stop it, and every payment stops."
 notes:
 - type: text
   contents: |-
-    # Their outage is your outage
+    # When Compliance fails, Payments stops
 
     ![Payments and Compliance code run in one Monolith Worker in one Namespace](../assets/00-intro-1.svg)
 
@@ -27,20 +27,20 @@ notes:
     **Author:** [Nikolay Advolodkin](https://www.linkedin.com/in/nikolayadvolodkin/), Staff Developer Advocate
 - type: text
   contents: |-
-    # One sentence and four words
+    # Four Nexus terms
 
     **Nexus lets your Workflow call another team's Workflow, in another Namespace,
     as easily as calling an Activity, and wait for it durably.**
 
-    **Service.** The menu: a Java interface listing what Compliance offers.
+    **Service.** A Java interface that lists the calls Compliance offers.
 
-    **Operation.** One item on the menu: `checkCompliance`.
+    **Operation.** One call in the Service. Here it is `checkCompliance`.
 
-    **Endpoint.** The front desk: a name, not an address, that routes calls to
+    **Endpoint.** A name registered in the cluster. It routes calls to
     Compliance's Namespace and Task Queue.
 
-    **Handler.** The kitchen: Compliance's code that serves each call, here by
-    starting a Workflow Compliance already owns.
+    **Handler.** Compliance's code that answers each call. Here it starts a
+    Workflow Compliance already owns.
 tabs:
 - id: adzrjbbfgvz4
   title: Code
@@ -56,7 +56,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 900
-enhanced_loading: null
 ---
 
 # Predict
@@ -66,7 +65,7 @@ enhanced_loading: null
 **The one Worker stops, and you send three payments. TXN-D fails validation and never needs Compliance. What happens to TXN-D?** Click the answer you expect.
 
 <details>
-<summary><b>A.</b> It completes: it never touches Compliance.</summary>
+<summary><b>A.</b> It completes, because it never touches Compliance.</summary>
 
 &#10060; **Not quite.** Validation is a step of the same Workflow, and only the stopped Worker can run it.
 
@@ -86,7 +85,7 @@ enhanced_loading: null
 <details>
 <summary><b>C.</b> It fails.</summary>
 
-&#10060; **Not quite.** Nothing fails: Temporal keeps every payment safe until a Worker comes back. They just cannot move.
+&#10060; **Not quite.** Nothing fails. Temporal keeps every payment until a Worker comes back, and until then none of them moves.
 
 ![What really happens](../assets/01-reveal.svg)
 
@@ -99,10 +98,9 @@ enhanced_loading: null
 ![The Lab tab: the Temporal UI with the Control Panel dock](../assets/shots/lab-tour.png)
 
 1. **Send payments** starts TXN-A, TXN-C and TXN-D.
-2. One chip per Worker: green is running, red is stopped. Click it to stop or start it.
-3. **Worker logs** shows what each Worker printed.
+2. **Worker logs** shows what each Worker printed.
 
-[button label="Code" background="#444CE7"](tab-0) VS Code, open on this Workshop. You edit `exercise/`; `solution/` is there to compare:
+[button label="Code" background="#444CE7"](tab-0) VS Code, open on this Workshop. You edit files in `exercise/`. The finished code is in `solution/`, for comparing:
 
 ![The Code tab: VS Code with exercise and solution folders](../assets/shots/code-tour.png)
 
@@ -115,7 +113,7 @@ Worker runs both teams' code.
 
 ![The dock: the Monolith chip is stopped](../assets/shots/monolith-start.png)
 
-- [ ] **1** Click **Monolith** to start it. It compiles first: wait until it turns green.
+- [ ] **1** Click **Monolith** to start it. It compiles first, so wait until it turns green.
 - [ ] **2** Click **Send payments**. All three complete:
 
 ![Three payments Completed](../assets/shots/payments-completed.png)
@@ -129,7 +127,7 @@ Worker runs both teams' code.
 
 # Checkpoint
 
-Open the newest **payment-TXN-D**. Its history stops here: no Worker was there to run anything, not even validation.
+Open the newest **payment-TXN-D**. Its history stops at Workflow Task Scheduled, because no Worker was running to pick up any step, not even validation.
 
 ![TXN-D's Event History stops at Workflow Task Scheduled](../assets/shots/txn-d-waiting.png)
 

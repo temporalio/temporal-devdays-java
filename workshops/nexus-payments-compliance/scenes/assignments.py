@@ -128,7 +128,7 @@ def write(slug, text):
 
 
 INTRO = """
-# Their outage is your outage
+# When Compliance fails, Payments stops
 
 ![Payments and Compliance code run in one Monolith Worker in one Namespace](../assets/00-intro-1.svg)
 
@@ -148,20 +148,20 @@ INTRO = """
 **Author:** [Nikolay Advolodkin](https://www.linkedin.com/in/nikolayadvolodkin/), Staff Developer Advocate
 """
 WORDS = """
-# One sentence and four words
+# Four Nexus terms
 
 **Nexus lets your Workflow call another team's Workflow, in another Namespace,
 as easily as calling an Activity, and wait for it durably.**
 
-**Service.** The menu: a Java interface listing what Compliance offers.
+**Service.** A Java interface that lists the calls Compliance offers.
 
-**Operation.** One item on the menu: `checkCompliance`.
+**Operation.** One call in the Service. Here it is `checkCompliance`.
 
-**Endpoint.** The front desk: a name, not an address, that routes calls to
+**Endpoint.** A name registered in the cluster. It routes calls to
 Compliance's Namespace and Task Queue.
 
-**Handler.** The kitchen: Compliance's code that serves each call, here by
-starting a Workflow Compliance already owns.
+**Handler.** Compliance's code that answers each call. Here it starts a
+Workflow Compliance already owns.
 """
 
 
@@ -170,12 +170,12 @@ write("01-run-the-monolith", front("01-run-the-monolith", 1, "Break the Monolith
     "One Worker runs both teams' code. Stop it, and every payment stops.",
     [INTRO, WORDS], 5)
 + predict(1, "The one Worker stops, and you send three payments. TXN-D fails validation and never needs Compliance. What happens to TXN-D?",
-          [("It completes: it never touches Compliance.",
+          [("It completes, because it never touches Compliance.",
             "Validation is a step of the same Workflow, and only the stopped Worker can run it."),
            ("It waits with the others.",
             "One Worker runs every step for both teams. When it stops, all work stops, even work that never needs Compliance."),
            ("It fails.",
-            "Nothing fails: Temporal keeps every payment safe until a Worker comes back. They just cannot move.")], 1)
+            "Nothing fails. Temporal keeps every payment until a Worker comes back, and until then none of them moves.")], 1)
 + f"""# Your tabs
 
 {LAB} the Temporal UI, with the Control Panel docked along the bottom:
@@ -183,10 +183,9 @@ write("01-run-the-monolith", front("01-run-the-monolith", 1, "Break the Monolith
 {shot("lab-tour", "The Lab tab: the Temporal UI with the Control Panel dock")}
 
 1. **Send payments** starts TXN-A, TXN-C and TXN-D.
-2. One chip per Worker: green is running, red is stopped. Click it to stop or start it.
-3. **Worker logs** shows what each Worker printed.
+2. **Worker logs** shows what each Worker printed.
 
-{CODE} VS Code, open on this Workshop. You edit `exercise/`; `solution/` is there to compare:
+{CODE} VS Code, open on this Workshop. You edit files in `exercise/`. The finished code is in `solution/`, for comparing:
 
 {shot("code-tour", "The Code tab: VS Code with exercise and solution folders")}
 
@@ -199,7 +198,7 @@ Worker runs both teams' code.
 
 {shot("monolith-start", "The dock: the Monolith chip is stopped")}
 
-- [ ] **1** Click **Monolith** to start it. It compiles first: wait until it turns green.
+- [ ] **1** Click **Monolith** to start it. It compiles first, so wait until it turns green.
 - [ ] **2** Click **Send payments**. All three complete:
 
 {shot("payments-completed", "Three payments Completed")}
@@ -213,7 +212,7 @@ Worker runs both teams' code.
 
 # Checkpoint
 
-Open the newest **payment-TXN-D**. Its history stops here: no Worker was there to run anything, not even validation.
+Open the newest **payment-TXN-D**. Its history stops at Workflow Task Scheduled, because no Worker was running to pick up any step, not even validation.
 
 {shot("txn-d-waiting", "TXN-D's Event History stops at Workflow Task Scheduled")}
 
@@ -230,12 +229,12 @@ write("02-write-the-contract", front("02-write-the-contract", 2, "Write the Cont
 # What should Payments depend on?
 
 With Nexus the two teams share only a contract: the calls, and their input and
-result types. Compliance's code stays Compliance's.
+result types. The code that implements them stays in Compliance's project.
 """], 4)
 + predict(2, "Payments needs Compliance's answer. What goes in the contract the two teams share?",
-          [("The risk rules.", "The rules are how Compliance decides: its own code, free to change."),
+          [("The risk rules.", "The rules are Compliance's own code. Compliance changes them without asking Payments."),
            ("The call: its name, its input type and its result type.",
-            "A Nexus Service is the menu, not the kitchen. Compliance can change how it decides without touching Payments."),
+            "A Nexus Service lists the calls and their types. Compliance can change how it decides without touching Payments."),
            ("The ComplianceWorkflow class.", "That is Compliance's implementation. Sharing it would couple the teams again.")], 1)
 + f"""# Make the interface a Nexus Service (TODO 1)
 
@@ -265,7 +264,7 @@ public interface Menu {{
 {solution(SOL + "/shared/ComplianceNexusService.java", "TODO 1", "ComplianceNexusService.java")}
 # Checkpoint
 
-Nothing runs differently yet. Click **Check**: it names any annotation that is missing.
+Nothing runs differently yet. Click **Check**. It names any annotation that is missing.
 
 {FEEDBACK}""")
 
@@ -275,8 +274,8 @@ write("03-write-the-handler", front("03-write-the-handler", 3, "Write the Handle
     ["""
 # Who does the work when a call arrives?
 
-The handler is the kitchen behind the menu. Compliance already has a durable
-`ComplianceWorkflow`: the handler only starts it.
+The handler is the code that answers each call. Compliance already has a
+durable `ComplianceWorkflow`, so the handler only starts it.
 """], 6)
 + predict(3, "A Nexus call reaches Compliance's handler. Who does the compliance check?",
           [("The handler itself, inline.", "A handler should return fast. The durable work belongs in a Workflow."),
@@ -326,7 +325,7 @@ polls `compliance-risk` in `compliance-namespace`.
 """], 4)
 + predict(4, "The Compliance Worker has no Nexus handler registered. A Nexus call arrives on compliance-risk. Who answers it?",
           [("The Worker answers anyway.", "A Worker only polls for Nexus tasks once a Nexus Service is registered on it."),
-           ("Nobody: the call waits.", "The call waits until a Worker with the handler polls the queue."),
+           ("Nobody. The call waits.", "The call waits until a Worker with the handler polls the queue."),
            ("The Payments Worker.", "Payments polls its own Task Queue in its own Namespace. It never sees the call.")], 1)
 + f"""# Register the handler on the Compliance Worker (TODO 3)
 
@@ -369,23 +368,25 @@ Click **Check**.
 write("05-create-the-endpoint", front("05-create-the-endpoint", 5, "Create the Endpoint",
     "Create compliance-endpoint: a name that routes calls to Compliance.",
     ["""
-# A name, not an address
+# The Endpoint routes by name
 
-A Nexus Endpoint is a name in the cluster that routes calls to Compliance's
-Namespace and Task Queue. If Compliance moves, only the Endpoint changes.
+A Nexus Endpoint is a name registered in the cluster. It routes calls to
+Compliance's Namespace and Task Queue. If Compliance moves, only the Endpoint
+changes.
 """], 3)
 + predict(5, "Payments calls compliance-endpoint. What does Payments need to know about Compliance's Namespace and Task Queue?",
-          [("Both.", "That is the coupling the Endpoint removes."),
+          [("Both.", "The Endpoint stores both, so Payments does not need either."),
            ("Only the Namespace.", "The Endpoint holds the Namespace too."),
-           ("Nothing: the Endpoint routes the call.",
-            "An Endpoint is a name, not an address. Compliance can move and Payments never changes a line.")], 2)
+           ("Nothing. The Endpoint routes the call.",
+            "The Endpoint stores the Namespace and Task Queue. Compliance can move, and Payments changes no code.")], 2)
 + f"""# Create the Endpoint
 
 **Observe.** In the {CODE} tab, open a terminal: **Terminal > New Terminal**,
 or `Ctrl+` backtick.
 
-**Learn.** The Endpoint belongs to the cluster, not to either team's code. Its
-target is Compliance's Namespace and the Task Queue its Worker polls.
+**Learn.** You create the Endpoint in the cluster with the CLI. Neither
+team's code defines it. Its target is Compliance's Namespace and the Task Queue
+its Worker polls.
 
 **Do.**
 
@@ -422,7 +423,7 @@ calls it yet, so payments keep completing.
           [("They complete, through the local Activity.",
             "A mapping only says where calls would go. Nothing calls through Nexus until the next Challenge."),
            ("They wait for the Endpoint.", "Nothing calls the Endpoint yet, so there is nothing to wait for."),
-           ("They fail: the code is half done.", "Every step of this lab leaves payments working.")], 0)
+           ("They fail, because the code is half done.", "Every step of this lab leaves payments working.")], 0)
 + f"""# Map the Service to the Endpoint (TODO 4)
 
 {observe_file("PaymentsWorkerApp.java")}
@@ -455,7 +456,7 @@ return WorkflowImplementationOptions.newBuilder()
 # Checkpoint
 
 The Payments Worker restarts when you save. Click **Send payments** in the
-{LAB} tab: they still complete.
+{LAB} tab. All three still complete.
 
 {shot("payments-completed", "Three payments Completed")}
 
@@ -469,8 +470,9 @@ write("07-call-through-nexus", front("07-call-through-nexus", 7, "Call Complianc
     ["""
 # The same call, across the boundary
 
-Everything is in place. One field remains: build it as a Nexus stub, and the
-same call goes to Compliance's Namespace, durably.
+The Service, handler, Endpoint and mapping are ready. One field is left.
+Build it as a Nexus stub, and the same call goes to Compliance's Namespace as a
+durable Nexus Operation.
 """], 5)
 + predict(7, "You swap the Activity stub for a Nexus stub. How many lines of the call itself change?",
           [("None.", "The call reads the same. Only how the field is built changes, and the call now goes through the Endpoint."),
@@ -502,7 +504,8 @@ private final SomeService some =
 # Checkpoint
 
 When **Payments** is green again, click **Send payments**. Open the newest
-**payment-TXN-A**: Nexus Operation events replace the Compliance Activity.
+**payment-TXN-A**. Its history has Nexus Operation events where the Compliance
+Activity used to be.
 
 {shot("txn-a-nexus", "TXN-A's history with Nexus Operation Scheduled and Completed")}
 
@@ -517,18 +520,18 @@ write("08-cut-the-cord", front("08-cut-the-cord", 8, "Cut the Cord",
 # The last coupling
 
 Payments no longer calls Compliance's Activity, but its Worker still registers
-it. Delete it, and the teams share nothing but the contract.
+it. Delete the registration, and the teams share only the contract.
 """], 4)
 + predict(8, "You delete Compliance's Activity from the Payments Worker and send three payments. Do they still complete?",
-          [("Yes, through Nexus.", "Payments already calls Compliance through the Endpoint. The registration was dead weight."),
-           ("No: Compliance's code is gone.", "Compliance's code runs on Compliance's Worker, in its own Namespace."),
+          [("Yes, through Nexus.", "Payments already calls Compliance through the Endpoint, and nothing used the registration."),
+           ("No, because Compliance's code is gone.", "Compliance's code runs on Compliance's Worker, in its own Namespace."),
            ("Only TXN-D.", "TXN-D never needs Compliance, but A and C get their answer through Nexus too.")], 0)
 + f"""# Delete the registration (TODO 6)
 
 {observe_file("PaymentsWorkerApp.java")}
 {snippet(PKG + "/payments/PaymentsWorkerApp.java", "TODO 6", "are everything the Payments Worker runs:", before=7)}
-**Learn.** Nothing calls that Activity any more. While it stays registered,
-every Compliance release is a Payments release.
+**Learn.** Nothing calls that Activity any more. While Payments registers it,
+Compliance cannot ship a change to it without a Payments release.
 
 **Do.**
 
@@ -537,8 +540,8 @@ every Compliance release is a Payments release.
 {solution(SOL + "/payments/PaymentsWorkerApp.java", "TODO 6", "PaymentsWorkerApp.java", before=7)}
 # Checkpoint
 
-When **Payments** is green again, click **Send payments**. Compliance's work now
-runs only in `compliance-namespace` (switch Namespace at the top left):
+When **Payments** is green again, click **Send payments**. Switch the Namespace
+at the top left to `compliance-namespace`. Compliance's work now runs only there:
 
 {shot("compliance-runs", "compliance-namespace: ComplianceWorkflow runs for TXN-A and TXN-C")}
 
@@ -552,16 +555,16 @@ write("09-compliance-goes-down", front("09-compliance-goes-down", 9, "Compliance
     ["""
 # Challenge 1's outage, on Compliance alone
 
-Same outage as in Challenge 1, but now only Compliance stops.
+You repeat the outage from Challenge 1, but this time only Compliance stops.
 """], 4)
 + predict(9, "Compliance is down and you send three payments. What happens to TXN-D now?",
           [("It completes.", "TXN-D never reaches Compliance, and the Payments Worker is up. A and C wait at the boundary."),
            ("It waits with the others.", "That was the monolith. Payments now runs on its own Worker."),
-           ("It fails.", "Nothing fails. TXN-D completes; A and C wait durably for Compliance.")], 0)
+           ("It fails.", "Nothing fails. TXN-D completes, and A and C wait durably for Compliance.")], 0)
 + f"""# Take Compliance down
 
 **Learn.** A Nexus Operation waits durably. Payments has no retry or timeout
-code for this: Temporal holds the call.
+code for this. Temporal keeps the call open until Compliance answers.
 
 **Do.**
 
@@ -572,7 +575,7 @@ code for this: Temporal holds the call.
 
 # Checkpoint
 
-TXN-D completes; TXN-A and TXN-C wait for Compliance:
+TXN-D completes, and TXN-A and TXN-C wait for Compliance:
 
 {shot("compliance-down", "Payments list: TXN-A and TXN-C Running, TXN-D Completed")}
 
@@ -586,16 +589,16 @@ Click **Check**.
 write("10-compliance-is-failing", front("10-compliance-is-failing", 10, "Compliance Is Failing",
     "Make Compliance fail on demand, and see where the retries happen.",
     ["""
-# Up, but failing
+# Compliance runs, but its check fails
 
-Compliance is up, but its check fails. The dock now has a **Compliance failure
-rate**.
+The Compliance Worker is running, but its check fails. The dock now has a
+**Compliance failure rate** control.
 """], 4)
 + predict(10, "Compliance's check fails 80% of the time. Where do the retries happen?",
           [("In the Payments Workflow.", "Payments sees one Nexus Operation, still running. It retries nothing itself."),
            ("Inside Compliance's Namespace. Payments just waits.",
             "The check is Compliance's Activity, retried on Compliance's side. Payments sees one result."),
-           ("Nowhere: the payment fails.", "Temporal retries the Activity until it succeeds.")], 1)
+           ("Nowhere. The payment fails.", "Temporal retries the Activity until it succeeds.")], 1)
 + f"""# Make Compliance fail
 
 **Learn.** A failing check is retried on Compliance's own Activity. Payments
@@ -613,7 +616,7 @@ sees one Nexus Operation that is still running.
 
 # Checkpoint
 
-**1** The attempt count climbs. **2** Each failure is the simulated outage:
+**1** The attempt count climbs. **2** Each failure is a simulated outage:
 
 {shot("compliance-retries", "Pending Activity CheckCompliance: Attempt 5, Simulated outage")}
 
@@ -629,8 +632,8 @@ write("11-compliance-moves-to-python", front("11-compliance-moves-to-python", 11
     ["""
 # Stretch: another SDK
 
-Optional, for when you finish early. The Compliance team rewrote its Worker in
-Python. Payments stays on Java.
+This Challenge is optional, for when you finish early. The Compliance team
+rewrote its Worker in Python. Payments stays on Java.
 """], 3)
 + predict(11, "Compliance's Worker is now Python. What must the Java Payments team change?",
           [("Its Nexus stub, to call Python.",
@@ -642,7 +645,7 @@ Python. Payments stays on Java.
 + f"""# Swap in the Python Worker
 
 **Observe.** In the {CODE} tab, press `Ctrl+P` (`Cmd+P` on a Mac) and type
-`compliance_worker`. You read it; you don't edit it:
+`compliance_worker`. You only read this file:
 
 {shot("open-compliance_worker", "compliance_worker.py: the same Service and Operation names as the Java contract")}
 
