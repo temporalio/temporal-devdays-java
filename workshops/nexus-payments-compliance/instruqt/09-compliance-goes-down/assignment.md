@@ -2,8 +2,8 @@
 slug: compliance-goes-down
 id: xvbd3r3ytqbq
 type: challenge
-title: 9. Compliance Goes Down
-teaser: Stop Compliance and watch Payments keep going.
+title: "9. Compliance Goes Down"
+teaser: "Stop Compliance and watch Payments keep going."
 notes:
 - type: text
   contents: |-
@@ -25,7 +25,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict

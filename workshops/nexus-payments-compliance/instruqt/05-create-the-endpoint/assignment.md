@@ -2,8 +2,8 @@
 slug: create-the-endpoint
 id: mqqklg9svhit
 type: challenge
-title: 5. Create the Endpoint
-teaser: 'Create compliance-endpoint: a name that routes calls to Compliance.'
+title: "5. Create the Endpoint"
+teaser: "Create compliance-endpoint: a name that routes calls to Compliance."
 notes:
 - type: text
   contents: |-
@@ -25,9 +25,11 @@ tabs:
   hostname: workshop
   path: /
   port: 8090
+- title: Terminal
+  type: terminal
+  hostname: workshop
 difficulty: advanced
 timelimit: 780
-enhanced_loading: null
 ---
 
 # Predict
@@ -63,20 +65,22 @@ enhanced_loading: null
 
 </details>
 
+# Your new tab
+
+[button label="Terminal" background="#444CE7"](tab-2) a shell in the lab machine, with the `temporal` CLI. A developer
+creates an Endpoint from a terminal like this one, not from Java code.
+
 # Create the Endpoint
 
-**Observe.** In the [button label="Code" background="#444CE7"](tab-0) tab, open a terminal: **Terminal > New Terminal**,
-or `Ctrl+` backtick.
+**Observe.** Open the [button label="Terminal" background="#444CE7"](tab-2) tab.
 
 **Learn.** You create the Endpoint in the cluster with the CLI. Neither
 team's code defines it. Its target is Compliance's Namespace and the Task Queue
 its Worker polls.
 
-**Do.**
+**Do.** Click the command to run it in the [button label="Terminal" background="#444CE7"](tab-2) tab:
 
-Run:
-
-```bash
+```bash,run
 temporal operator nexus endpoint create \
   --name compliance-endpoint \
   --target-namespace compliance-namespace \
@@ -85,9 +89,12 @@ temporal operator nexus endpoint create \
 
 # Checkpoint
 
-The terminal says the Endpoint was created:
+The terminal prints `Endpoint compliance-endpoint successfully created.`
 
-![Terminal: Endpoint compliance-endpoint successfully created](../assets/shots/endpoint-create.png)
+The Temporal UI lists it too. In the [button label="Lab" background="#444CE7"](tab-1) tab, **1** click the **Nexus** icon in the left
+sidebar, and **2** `compliance-endpoint` is there:
+
+![Nexus Endpoints page listing compliance-endpoint](../assets/shots/endpoint-ui.png)
 
 Click **Check**.
 

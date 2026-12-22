@@ -14,6 +14,7 @@ SOL = "solution/src/main/java/io/temporal/devdays/nexus"
 
 CODE = '[button label="Code" background="#444CE7"](tab-0)'
 LAB = '[button label="Lab" background="#444CE7"](tab-1)'
+TERMINAL = '[button label="Terminal" background="#444CE7"](tab-2)'
 
 FEEDBACK = """---
 
@@ -34,6 +35,13 @@ TABS = f"""tabs:
   path: /
   port: 8090"""
 
+# Challenge 5 only: Instruqt's own terminal, where a bash,run block runs on click
+# (pasting into the editor's terminal is blocked inside Instruqt's frame).
+TERMINAL_TAB = """
+- title: Terminal
+  type: terminal
+  hostname: workshop"""
+
 
 def existing_ids(path):
     """Keep the ids Instruqt wrote on the last push, so a push updates rather than recreates."""
@@ -48,10 +56,10 @@ def existing_ids(path):
     return ids
 
 
-def front(slug, n, title, teaser, notes, minutes):
+def front(slug, n, title, teaser, notes, minutes, extra_tabs=""):
     path = os.path.join(ROOT, slug, "assignment.md")
     ids = existing_ids(path)
-    tabs = TABS
+    tabs = TABS + extra_tabs
     for tid, ttitle in ids.get("tabs", []):
         tabs = tabs.replace(f"- title: {ttitle}\n", f"- id: {tid}\n  title: {ttitle}\n", 1)
     idline = f"id: {ids['challenge']}\n" if ids.get("challenge") else ""
@@ -373,26 +381,28 @@ write("05-create-the-endpoint", front("05-create-the-endpoint", 5, "Create the E
 A Nexus Endpoint is a name registered in the cluster. It routes calls to
 Compliance's Namespace and Task Queue. If Compliance moves, only the Endpoint
 changes.
-"""], 3)
+"""], 3, TERMINAL_TAB)
 + predict(5, "Payments calls compliance-endpoint. What does Payments need to know about Compliance's Namespace and Task Queue?",
           [("Both.", "The Endpoint stores both, so Payments does not need either."),
            ("Only the Namespace.", "The Endpoint holds the Namespace too."),
            ("Nothing. The Endpoint routes the call.",
             "The Endpoint stores the Namespace and Task Queue. Compliance can move, and Payments changes no code.")], 2)
-+ f"""# Create the Endpoint
++ f"""# Your new tab
 
-**Observe.** In the {CODE} tab, open a terminal: **Terminal > New Terminal**,
-or `Ctrl+` backtick.
+{TERMINAL} a shell in the lab machine, with the `temporal` CLI. A developer
+creates an Endpoint from a terminal like this one, not from Java code.
+
+# Create the Endpoint
+
+**Observe.** Open the {TERMINAL} tab.
 
 **Learn.** You create the Endpoint in the cluster with the CLI. Neither
 team's code defines it. Its target is Compliance's Namespace and the Task Queue
 its Worker polls.
 
-**Do.**
+**Do.** Click the command to run it in the {TERMINAL} tab:
 
-Run:
-
-```bash
+```bash,run
 temporal operator nexus endpoint create \\
   --name compliance-endpoint \\
   --target-namespace compliance-namespace \\
@@ -401,9 +411,12 @@ temporal operator nexus endpoint create \\
 
 # Checkpoint
 
-The terminal says the Endpoint was created:
+The terminal prints `Endpoint compliance-endpoint successfully created.`
 
-{shot("endpoint-create", "Terminal: Endpoint compliance-endpoint successfully created")}
+The Temporal UI lists it too. In the {LAB} tab, **1** click the **Nexus** icon in the left
+sidebar, and **2** `compliance-endpoint` is there:
+
+{shot("endpoint-ui", "Nexus Endpoints page listing compliance-endpoint")}
 
 Click **Check**.
 

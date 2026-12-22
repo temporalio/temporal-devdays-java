@@ -19,16 +19,18 @@ Nexus Endpoint, and keeps taking payments while Compliance is down or failing.
 | 10 | Compliance Is Failing | 80% failure rate, retries stay in Compliance | none | 4 |
 | 11 | Stretch: Compliance Moves to Python | Swap in the prebuilt Python Compliance Worker; Payments changes nothing (ADR 0007) | none | 3 |
 
-## Two tabs
+## Tabs
 
-- **Code:** code-server on 8080, opened on the Workshop folder. Its terminal is
-  used once, to create the Endpoint.
+- **Code:** code-server on 8080, opened on the Workshop folder.
 - **Lab:** the Control Panel on 8090 ([`sandbox-base/panel/`](../../../sandbox-base/panel/)):
   the Temporal UI with a dock to Start and Stop Workers, read their logs, send
   payments and set Compliance's failure rate. Each Challenge's
   `setup-workshop` stages the panel config from
   [`sandbox/panel/`](../sandbox/panel/): one Monolith Worker in 01–03, Payments
   and Compliance from 04, the failure slider in 10, and Compliance · Python in 11.
+- **Terminal** (Challenge 5 only): Instruqt's own terminal, so the Endpoint
+  command is a `bash,run` block the learner clicks. Pasting into code-server's
+  terminal fails inside Instruqt's frame.
 
 ## Generated content
 

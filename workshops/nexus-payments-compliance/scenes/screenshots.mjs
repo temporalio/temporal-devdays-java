@@ -220,17 +220,14 @@ try {
   await shot(page, 'compliance-log', [{ loc: page.locator('#logBody'), n: null, pad: 2 }], page.locator('#logsPop'), 16);
   await page.locator('#logsBtn').click();
 
-  // ---- Challenge 5: the Endpoint, from the editor's terminal
-  await code.keyboard.press('Control+Backquote');
-  await sleep(5000);
-  await code.locator('.terminal-wrapper, .xterm').first().click();
-  await sleep(1000);
-  await code.keyboard.type('temporal operator nexus endpoint create --name compliance-endpoint '
+  // ---- Challenge 5: the Endpoint, created as the Terminal tab would, then seen in the UI
+  sh('temporal operator nexus endpoint create --name compliance-endpoint '
     + '--target-namespace compliance-namespace --target-task-queue compliance-risk');
-  await code.keyboard.press('Enter');
-  await sleep(4000);
-  await shot(code, 'endpoint-create', [{ loc: code.locator('.terminal-outer-container, .integrated-terminal').first(), n: null, pad: 2 }],
-    code.locator('.terminal-outer-container, .integrated-terminal').first(), 8);
+  f = await ui(page, '/nexus');
+  await shot(page, 'endpoint-ui', [
+    { loc: f.locator('a[href$="/nexus"]').first(), n: 1, pad: 4 },
+    { loc: f.getByText('compliance-endpoint', { exact: true }).first(), n: 2, pad: 4 }],
+    { x: 0, y: 0, width: 900, height: 500 });
 
   // ---- Challenge 7: the call goes through Nexus
   sh('panelctl send >/dev/null');
