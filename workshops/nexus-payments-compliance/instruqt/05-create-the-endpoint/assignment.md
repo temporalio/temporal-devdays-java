@@ -2,8 +2,8 @@
 slug: create-the-endpoint
 id: mqqklg9svhit
 type: challenge
-title: 5. Create the Endpoint
-teaser: 'Create compliance-endpoint: a name that routes calls to Compliance.'
+title: "5. Create the Endpoint"
+teaser: "Create compliance-endpoint: a name that routes calls to Compliance."
 notes:
 - type: text
   contents: |-
@@ -31,7 +31,6 @@ tabs:
   hostname: workshop
 difficulty: advanced
 timelimit: 780
-enhanced_loading: null
 ---
 
 # Predict

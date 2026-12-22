@@ -2,8 +2,8 @@
 slug: compliance-moves-to-python
 id: gqlxc03awoky
 type: challenge
-title: '11. Stretch: Compliance Moves to Python'
-teaser: Swap Compliance's Java Worker for a Python one. Payments changes nothing.
+title: "11. Stretch: Compliance Moves to Python"
+teaser: "Swap Compliance's Java Worker for a Python one. Payments changes nothing."
 notes:
 - type: text
   contents: |-
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 780
-enhanced_loading: null
 ---
 
 # Predict
@@ -81,6 +80,16 @@ names, and **3** the Worker polls the same Task Queue, so the Endpoint reaches i
 3. Click **Send payments**.
 
 # Checkpoint
+
+In the [button label="Lab" background="#444CE7"](tab-1) tab, switch the Namespace at the top left to `compliance-namespace`,
+and click the **Workers** icon in the left sidebar. A Worker with the Worker SDK
+Python is RUNNING on `compliance-risk`:
+
+![Workers page: the Python Compliance Worker RUNNING on compliance-risk](../assets/shots/python-workers.png)
+
+Java Compliance Workers you stopped still show RUNNING for about 6 minutes
+after each stop. The dock stops a Worker without telling the server, so the
+server waits for its heartbeats to run out before it drops the row.
 
 Click **Worker logs**, then **Compliance · Python**. The Python Worker checked
 TXN-A and TXN-C, and all three payments completed. No Java file changed:

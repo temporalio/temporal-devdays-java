@@ -272,7 +272,11 @@ public interface Menu {{
 {solution(SOL + "/shared/ComplianceNexusService.java", "TODO 1", "ComplianceNexusService.java")}
 # Checkpoint
 
-Nothing runs differently yet. Click **Check**. It names any annotation that is missing.
+Nothing changes in the Temporal UI yet, because nothing runs this contract.
+The first visible result comes in Challenge 4, when the Compliance Worker
+appears on the Workers page.
+
+Click **Check**. It names any annotation that is missing.
 
 {FEEDBACK}""")
 
@@ -316,6 +320,10 @@ return WorkflowRunOperation.fromWorkflowMethod(
 
 {solution(SOL + "/compliance/ComplianceNexusServiceImpl.java", "TODO 2", "ComplianceNexusServiceImpl.java", before=3)}
 # Checkpoint
+
+Nothing changes in the Temporal UI yet, because no Worker runs this handler.
+In Challenge 4 you register it, and the Compliance Worker appears on the
+Workers page.
 
 Click **Check**. Its test calls your handler through a real Nexus Endpoint, and
 expects TXN-A approved and TXN-C declined.
@@ -363,10 +371,12 @@ In the {LAB} tab, click **Compliance** to start it, and wait until it turns gree
 
 # Checkpoint
 
-Click **Worker logs**, then **Compliance**. The last line says it is polling.
-Trust this line over the UI's Workers page, which can lag behind.
+This is the first change you can see in the Temporal UI. In the {LAB} tab,
+switch the Namespace at the top left to `compliance-namespace`, and **1** click
+the **Workers** icon in the left sidebar. **2** The Compliance Worker is
+RUNNING on `compliance-risk`, and its Worker SDK is Java:
 
-{shot("compliance-log", "Compliance Worker log: polling compliance-risk in compliance-namespace")}
+{shot("compliance-workers", "Workers page in compliance-namespace: one Java Worker RUNNING on compliance-risk")}
 
 Click **Check**.
 
@@ -468,8 +478,12 @@ return WorkflowImplementationOptions.newBuilder()
 {solution(SOL + "/payments/PaymentsWorkerApp.java", "TODO 4", "PaymentsWorkerApp.java", before=3)}
 # Checkpoint
 
-The Payments Worker restarts when you save. Click **Send payments** in the
-{LAB} tab. All three still complete.
+Nothing changes in the Temporal UI yet. The mapping says where Nexus calls
+would go, but the Workflow still calls the Activity. In Challenge 7, Nexus
+Operation events replace the Compliance Activity in each payment's history.
+
+The Payments Worker restarts when you save. To confirm nothing broke, click
+**Send payments** in the {LAB} tab. All three still complete.
 
 {shot("payments-completed", "Three payments Completed")}
 
@@ -553,10 +567,15 @@ Delete the `registerActivitiesImplementations` call between the TODO 6 markers.
 {solution(SOL + "/payments/PaymentsWorkerApp.java", "TODO 6", "PaymentsWorkerApp.java", before=7)}
 # Checkpoint
 
-When **Payments** is green again, click **Send payments**. Switch the Namespace
-at the top left to `compliance-namespace`. Compliance's work now runs only there:
+Nothing new appears in the Temporal UI. Payments has called Compliance through
+Nexus since Challenge 7, so deleting the unused registration changes no
+history. What changes is who ships what: Compliance can now release its code
+without a Payments release. You'll see the split in Challenge 9, when Compliance
+goes down and TXN-D still completes.
 
-{shot("compliance-runs", "compliance-namespace: ComplianceWorkflow runs for TXN-A and TXN-C")}
+When **Payments** is green again, click **Send payments**. All three still complete:
+
+{shot("payments-completed", "Three payments Completed")}
 
 Click **Check**.
 
@@ -675,6 +694,16 @@ names, and **3** the Worker polls the same Task Queue, so the Endpoint reaches i
 3. Click **Send payments**.
 
 # Checkpoint
+
+In the {LAB} tab, switch the Namespace at the top left to `compliance-namespace`,
+and click the **Workers** icon in the left sidebar. A Worker with the Worker SDK
+Python is RUNNING on `compliance-risk`:
+
+{shot("python-workers", "Workers page: the Python Compliance Worker RUNNING on compliance-risk")}
+
+Java Compliance Workers you stopped still show RUNNING for about 6 minutes
+after each stop. The dock stops a Worker without telling the server, so the
+server waits for its heartbeats to run out before it drops the row.
 
 Click **Worker logs**, then **Compliance · Python**. The Python Worker checked
 TXN-A and TXN-C, and all three payments completed. No Java file changed:

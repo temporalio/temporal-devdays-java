@@ -2,8 +2,8 @@
 slug: register-the-handler
 id: 2z8gu1kwye8j
 type: challenge
-title: 4. Register the Handler
-teaser: Give Compliance its own Worker, in its own Namespace, answering Nexus calls.
+title: "4. Register the Handler"
+teaser: "Give Compliance its own Worker, in its own Namespace, answering Nexus calls."
 notes:
 - type: text
   contents: |-
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict
@@ -126,10 +125,12 @@ In the [button label="Lab" background="#444CE7"](tab-1) tab, click **Compliance*
 
 # Checkpoint
 
-Click **Worker logs**, then **Compliance**. The last line says it is polling.
-Trust this line over the UI's Workers page, which can lag behind.
+This is the first change you can see in the Temporal UI. In the [button label="Lab" background="#444CE7"](tab-1) tab,
+switch the Namespace at the top left to `compliance-namespace`, and **1** click
+the **Workers** icon in the left sidebar. **2** The Compliance Worker is
+RUNNING on `compliance-risk`, and its Worker SDK is Java:
 
-![Compliance Worker log: polling compliance-risk in compliance-namespace](../assets/shots/compliance-log.png)
+![Workers page in compliance-namespace: one Java Worker RUNNING on compliance-risk](../assets/shots/compliance-workers.png)
 
 Click **Check**.
 

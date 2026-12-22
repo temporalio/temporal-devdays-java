@@ -2,8 +2,8 @@
 slug: point-payments-at-the-endpoint
 id: yvcuogmc3hnp
 type: challenge
-title: 6. Point Payments at the Endpoint
-teaser: Tell Payments that compliance-endpoint serves ComplianceNexusService.
+title: "6. Point Payments at the Endpoint"
+teaser: "Tell Payments that compliance-endpoint serves ComplianceNexusService."
 notes:
 - type: text
   contents: |-
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict
@@ -131,8 +130,12 @@ public static WorkflowImplementationOptions
 
 # Checkpoint
 
-The Payments Worker restarts when you save. Click **Send payments** in the
-[button label="Lab" background="#444CE7"](tab-1) tab. All three still complete.
+Nothing changes in the Temporal UI yet. The mapping says where Nexus calls
+would go, but the Workflow still calls the Activity. In Challenge 7, Nexus
+Operation events replace the Compliance Activity in each payment's history.
+
+The Payments Worker restarts when you save. To confirm nothing broke, click
+**Send payments** in the [button label="Lab" background="#444CE7"](tab-1) tab. All three still complete.
 
 ![Three payments Completed](../assets/shots/payments-completed.png)
 

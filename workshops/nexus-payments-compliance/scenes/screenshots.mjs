@@ -217,8 +217,12 @@ try {
   await sleep(800);
   await page.locator('#logTabs button', { hasText: 'Compliance' }).click();
   await sleep(1500);
-  await shot(page, 'compliance-log', [{ loc: page.locator('#logBody'), n: null, pad: 2 }], page.locator('#logsPop'), 16);
   await page.locator('#logsBtn').click();
+  f = await ui(page, '/namespaces/compliance-namespace/workers');
+  await shot(page, 'compliance-workers', [
+    { loc: f.locator('a[href$="/workers"]').first(), n: 1, pad: 4 },
+    { loc: f.locator('tbody tr').first(), n: 2, pad: 2 }],
+    { x: 0, y: 0, width: 1280, height: 450 });
 
   // ---- Challenge 5: the Endpoint, created as the Terminal tab would, then seen in the UI
   sh('temporal operator nexus endpoint create --name compliance-endpoint '
@@ -237,9 +241,6 @@ try {
   await shot(page, 'txn-a-nexus', [
     { loc: f.getByText('Nexus Operation Scheduled').last(), n: null, pad: 4 },
     { loc: f.getByText('Nexus Operation Completed').last(), n: null, pad: 4 }], 'marks');
-  f = await ui(page, '/namespaces/compliance-namespace/workflows');
-  await shot(page, 'compliance-runs', [{ loc: f.locator('a', { hasText: 'compliance-TXN-A' }).first(), n: null, pad: 4 }],
-    { x: 60, y: 0, width: 900, height: 470 });
 
   // ---- Challenge 9: Compliance goes down
   await page.goto(`${LAB}/`);
@@ -297,6 +298,10 @@ try {
   await sleep(1500);
   await shot(page, 'python-log', [{ loc: page.locator('#logBody'), n: null, pad: 2 }], page.locator('#logsPop'), 16);
   await page.locator('#logsBtn').click();
+  f = await ui(page, '/namespaces/compliance-namespace/workers');
+  await shot(page, 'python-workers', [
+    { loc: f.locator('tbody tr', { hasText: 'compliance-python' }).first(), n: null, pad: 2 }],
+    { x: 0, y: 0, width: 1280, height: 450 });
 } finally {
   await browser.close();
   if (!process.env.KEEP) execFileSync('docker', ['rm', '-f', NAME], { stdio: 'ignore' });

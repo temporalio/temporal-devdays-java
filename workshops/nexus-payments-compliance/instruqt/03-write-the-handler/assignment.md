@@ -2,9 +2,8 @@
 slug: write-the-handler
 id: fggpuwrm7lul
 type: challenge
-title: 3. Write the Handler
-teaser: Serve checkCompliance by starting the ComplianceWorkflow Compliance already
-  owns.
+title: "3. Write the Handler"
+teaser: "Serve checkCompliance by starting the ComplianceWorkflow Compliance already owns."
 notes:
 - type: text
   contents: |-
@@ -27,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 960
-enhanced_loading: null
 ---
 
 # Predict
@@ -121,6 +119,10 @@ public OperationHandler<ComplianceRequest, ComplianceResult>
 </details>
 
 # Checkpoint
+
+Nothing changes in the Temporal UI yet, because no Worker runs this handler.
+In Challenge 4 you register it, and the Compliance Worker appears on the
+Workers page.
 
 Click **Check**. Its test calls your handler through a real Nexus Endpoint, and
 expects TXN-A approved and TXN-C declined.

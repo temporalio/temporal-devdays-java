@@ -2,8 +2,8 @@
 slug: cut-the-cord
 id: gek1jeyifqqg
 type: challenge
-title: 8. Cut the Cord
-teaser: 'Delete the last coupling: Compliance''s Activity on the Payments Worker.'
+title: "8. Cut the Cord"
+teaser: "Delete the last coupling: Compliance's Activity on the Payments Worker."
 notes:
 - type: text
   contents: |-
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict
@@ -114,10 +113,15 @@ public static void registerOn(Worker worker) {
 
 # Checkpoint
 
-When **Payments** is green again, click **Send payments**. Switch the Namespace
-at the top left to `compliance-namespace`. Compliance's work now runs only there:
+Nothing new appears in the Temporal UI. Payments has called Compliance through
+Nexus since Challenge 7, so deleting the unused registration changes no
+history. What changes is who ships what: Compliance can now release its code
+without a Payments release. You'll see the split in Challenge 9, when Compliance
+goes down and TXN-D still completes.
 
-![compliance-namespace: ComplianceWorkflow runs for TXN-A and TXN-C](../assets/shots/compliance-runs.png)
+When **Payments** is green again, click **Send payments**. All three still complete:
+
+![Three payments Completed](../assets/shots/payments-completed.png)
 
 Click **Check**.
 

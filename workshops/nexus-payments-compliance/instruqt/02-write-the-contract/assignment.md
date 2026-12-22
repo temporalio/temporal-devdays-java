@@ -2,8 +2,8 @@
 slug: write-the-contract
 id: wiijnyihqsol
 type: challenge
-title: 2. Write the Contract
-teaser: 'Turn ComplianceNexusService into a Nexus Service: the menu Compliance offers.'
+title: "2. Write the Contract"
+teaser: "Turn ComplianceNexusService into a Nexus Service: the menu Compliance offers."
 notes:
 - type: text
   contents: |-
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict
@@ -122,7 +121,11 @@ public interface ComplianceNexusService {
 
 # Checkpoint
 
-Nothing runs differently yet. Click **Check**. It names any annotation that is missing.
+Nothing changes in the Temporal UI yet, because nothing runs this contract.
+The first visible result comes in Challenge 4, when the Compliance Worker
+appears on the Workers page.
+
+Click **Check**. It names any annotation that is missing.
 
 ---
 
