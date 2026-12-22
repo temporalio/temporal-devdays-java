@@ -2,8 +2,8 @@
 slug: compliance-goes-down
 id: xvbd3r3ytqbq
 type: challenge
-title: 9. Compliance Goes Down
-teaser: Stop Compliance and watch Payments keep going.
+title: "9. Compliance Goes Down"
+teaser: "Stop Compliance and watch Payments keep going."
 notes:
 - type: text
   contents: |-
@@ -25,7 +25,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict
@@ -70,8 +69,8 @@ code for this. Temporal keeps the call open until Compliance answers.
 
 ![The dock: Compliance is running](../assets/shots/compliance-stop.png)
 
-- [ ] **1** Click **Compliance** to stop it.
-- [ ] **2** Click **Send payments**.
+1. Click **Compliance** to stop it.
+2. Click **Send payments**.
 
 # Checkpoint
 
@@ -79,7 +78,7 @@ TXN-D completes, and TXN-A and TXN-C wait for Compliance:
 
 ![Payments list: TXN-A and TXN-C Running, TXN-D Completed](../assets/shots/compliance-down.png)
 
-- [ ] Click **Compliance** to start it again, and watch A and C finish.
+Click **Compliance** to start it again, and watch A and C finish.
 
 Click **Check**.
 

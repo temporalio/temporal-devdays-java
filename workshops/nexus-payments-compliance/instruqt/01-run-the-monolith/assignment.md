@@ -2,8 +2,8 @@
 slug: run-the-monolith
 id: iyjiobx8idqf
 type: challenge
-title: 1. Break the Monolith
-teaser: One Worker runs both teams' code. Stop it, and every payment stops.
+title: "1. Break the Monolith"
+teaser: "One Worker runs both teams' code. Stop it, and every payment stops."
 notes:
 - type: text
   contents: |-
@@ -56,7 +56,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 900
-enhanced_loading: null
 ---
 
 # Predict
@@ -114,15 +113,15 @@ Worker runs both teams' code.
 
 ![The dock: the Monolith chip is stopped](../assets/shots/monolith-start.png)
 
-- [ ] **1** Click **Monolith** to start it. It compiles first, so wait until it turns green.
-- [ ] **2** Click **Send payments**. All three complete:
+1. Click **Monolith** to start it. It compiles first, so wait until it turns green.
+2. Click **Send payments**. All three complete:
 
 ![Three payments Completed](../assets/shots/payments-completed.png)
 
 ![The dock: the Monolith chip is running](../assets/shots/monolith-stop.png)
 
-- [ ] **1** Click **Monolith** to stop it, as a crash would.
-- [ ] **2** Click **Send payments** again. All three stay **Running**:
+1. Click **Monolith** to stop it, as a crash would.
+2. Click **Send payments** again. All three stay **Running**:
 
 ![Three new payments Running](../assets/shots/payments-running.png)
 
@@ -132,7 +131,7 @@ Open the newest **payment-TXN-D**. Its history stops at Workflow Task Scheduled,
 
 ![TXN-D's Event History stops at Workflow Task Scheduled](../assets/shots/txn-d-waiting.png)
 
-- [ ] Click **Monolith** to start it again, and watch all three finish.
+Click **Monolith** to start it again, and watch all three finish.
 
 Click **Check**.
 

@@ -2,8 +2,8 @@
 slug: create-the-endpoint
 id: mqqklg9svhit
 type: challenge
-title: 5. Create the Endpoint
-teaser: 'Create compliance-endpoint: a name that routes calls to Compliance.'
+title: "5. Create the Endpoint"
+teaser: "Create compliance-endpoint: a name that routes calls to Compliance."
 notes:
 - type: text
   contents: |-
@@ -27,7 +27,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 780
-enhanced_loading: null
 ---
 
 # Predict
@@ -74,7 +73,7 @@ its Worker polls.
 
 **Do.**
 
-- [ ] Run:
+Run:
 
 ```bash
 temporal operator nexus endpoint create \

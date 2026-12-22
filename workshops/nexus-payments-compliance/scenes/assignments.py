@@ -198,15 +198,15 @@ Worker runs both teams' code.
 
 {shot("monolith-start", "The dock: the Monolith chip is stopped")}
 
-- [ ] **1** Click **Monolith** to start it. It compiles first, so wait until it turns green.
-- [ ] **2** Click **Send payments**. All three complete:
+1. Click **Monolith** to start it. It compiles first, so wait until it turns green.
+2. Click **Send payments**. All three complete:
 
 {shot("payments-completed", "Three payments Completed")}
 
 {shot("monolith-stop", "The dock: the Monolith chip is running")}
 
-- [ ] **1** Click **Monolith** to stop it, as a crash would.
-- [ ] **2** Click **Send payments** again. All three stay **Running**:
+1. Click **Monolith** to stop it, as a crash would.
+2. Click **Send payments** again. All three stay **Running**:
 
 {shot("payments-running", "Three new payments Running")}
 
@@ -216,7 +216,7 @@ Open the newest **payment-TXN-D**. Its history stops at Workflow Task Scheduled,
 
 {shot("txn-d-waiting", "TXN-D's Event History stops at Workflow Task Scheduled")}
 
-- [ ] Click **Monolith** to start it again, and watch all three finish.
+Click **Monolith** to start it again, and watch all three finish.
 
 Click **Check**.
 
@@ -245,8 +245,8 @@ marks each method another team may call.
 
 **Do.**
 
-- [ ] Put `@Service` on the interface and `@Operation` on `checkCompliance`.
-  The imports are already there.
+Put `@Service` on the interface and `@Operation` on `checkCompliance`.
+The imports are already there.
 
 <details>
 <summary>Hint</summary>
@@ -292,8 +292,8 @@ the file, builds the `ComplianceWorkflow` stub in Compliance's Namespace.
 
 **Do.**
 
-- [ ] Replace the `throw` with a `fromWorkflowMethod` whose lambda returns
-  `newWorkflow(details, input)::run`.
+Replace the `throw` with a `fromWorkflowMethod` whose lambda returns
+`newWorkflow(details, input)::run`.
 
 <details>
 <summary>Hint</summary>
@@ -336,7 +336,7 @@ polls `compliance-risk` in `compliance-namespace`.
 
 **Do.**
 
-- [ ] Register a new `ComplianceNexusServiceImpl` on `worker`.
+Register a new `ComplianceNexusServiceImpl` on `worker`.
 
 <details>
 <summary>Hint</summary>
@@ -351,7 +351,7 @@ worker.registerNexusServiceImplementation(
 {solution(SOL + "/compliance/ComplianceWorkerApp.java", "TODO 3", "ComplianceWorkerApp.java", before=6)}
 {shot("compliance-start", "The dock: the Compliance chip is stopped")}
 
-- [ ] **1** In the {LAB} tab, click **Compliance** to start it, and wait until it turns green.
+In the {LAB} tab, click **Compliance** to start it, and wait until it turns green.
 
 # Checkpoint
 
@@ -390,7 +390,7 @@ its Worker polls.
 
 **Do.**
 
-- [ ] Run:
+Run:
 
 ```bash
 temporal operator nexus endpoint create \\
@@ -433,8 +433,8 @@ Endpoint. `Shared.COMPLIANCE_SERVICE` and `Shared.COMPLIANCE_ENDPOINT` hold both
 
 **Do.**
 
-- [ ] Return options that map `Shared.COMPLIANCE_SERVICE` to
-  `NexusServiceOptions` with the Endpoint `Shared.COMPLIANCE_ENDPOINT`.
+Return options that map `Shared.COMPLIANCE_SERVICE` to
+`NexusServiceOptions` with the Endpoint `Shared.COMPLIANCE_ENDPOINT`.
 
 <details>
 <summary>Hint</summary>
@@ -487,8 +487,8 @@ type. It finds its Endpoint through the mapping from Challenge 6.
 
 **Do.**
 
-- [ ] Declare `compliance` as a `ComplianceNexusService` built with
-  `Workflow.newNexusServiceStub`. Leave the call further down alone.
+Declare `compliance` as a `ComplianceNexusService` built with
+`Workflow.newNexusServiceStub`. Leave the call further down alone.
 
 <details>
 <summary>Hint</summary>
@@ -535,7 +535,7 @@ Compliance cannot ship a change to it without a Payments release.
 
 **Do.**
 
-- [ ] Delete the `registerActivitiesImplementations` call between the TODO 6 markers.
+Delete the `registerActivitiesImplementations` call between the TODO 6 markers.
 
 {solution(SOL + "/payments/PaymentsWorkerApp.java", "TODO 6", "PaymentsWorkerApp.java", before=7)}
 # Checkpoint
@@ -570,8 +570,8 @@ code for this. Temporal keeps the call open until Compliance answers.
 
 {shot("compliance-stop", "The dock: Compliance is running")}
 
-- [ ] **1** Click **Compliance** to stop it.
-- [ ] **2** Click **Send payments**.
+1. Click **Compliance** to stop it.
+2. Click **Send payments**.
 
 # Checkpoint
 
@@ -579,7 +579,7 @@ TXN-D completes, and TXN-A and TXN-C wait for Compliance:
 
 {shot("compliance-down", "Payments list: TXN-A and TXN-C Running, TXN-D Completed")}
 
-- [ ] Click **Compliance** to start it again, and watch A and C finish.
+Click **Compliance** to start it again, and watch A and C finish.
 
 Click **Check**.
 
@@ -608,11 +608,12 @@ sees one Nexus Operation that is still running.
 
 {shot("failure-rate", "The dock: Compliance failure rate, the 80% preset, Send payments")}
 
-- [ ] **1** Click **Compliance failure rate**.
-- [ ] **2** Pick **80%**.
-- [ ] **3** Click **Send payments**.
-- [ ] Switch the Namespace (top left) to `compliance-namespace`, open the newest
-  **compliance-TXN-A**, then **Pending Activities**.
+1. Click **Compliance failure rate**.
+2. Pick **80%**.
+3. Click **Send payments**.
+
+Then switch the Namespace at the top left to `compliance-namespace`, open the
+newest **compliance-TXN-A**, and open **Pending Activities**.
 
 # Checkpoint
 
@@ -620,7 +621,7 @@ sees one Nexus Operation that is still running.
 
 {shot("compliance-retries", "Pending Activity CheckCompliance: Attempt 5, Simulated outage")}
 
-- [ ] Set the failure rate back to **0%**, and watch every payment finish.
+Set the failure rate back to **0%**, and watch every payment finish.
 
 Click **Check**.
 
@@ -656,9 +657,9 @@ names, and **3** the Worker polls the same Task Queue, so the Endpoint reaches i
 
 {shot("python-swap", "The dock: Compliance, Compliance · Python and Send payments")}
 
-- [ ] **1** Click **Compliance** to stop the Java Worker.
-- [ ] **2** Click **Compliance · Python** to start it. Wait for green.
-- [ ] **3** Click **Send payments**.
+1. Click **Compliance** to stop the Java Worker.
+2. Click **Compliance · Python** to start it. Wait for green.
+3. Click **Send payments**.
 
 # Checkpoint
 

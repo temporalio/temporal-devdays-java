@@ -2,8 +2,8 @@
 slug: compliance-is-failing
 id: c9wg5pzcglnm
 type: challenge
-title: 10. Compliance Is Failing
-teaser: Make Compliance fail on demand, and see where the retries happen.
+title: "10. Compliance Is Failing"
+teaser: "Make Compliance fail on demand, and see where the retries happen."
 notes:
 - type: text
   contents: |-
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict
@@ -71,11 +70,12 @@ sees one Nexus Operation that is still running.
 
 ![The dock: Compliance failure rate, the 80% preset, Send payments](../assets/shots/failure-rate.png)
 
-- [ ] **1** Click **Compliance failure rate**.
-- [ ] **2** Pick **80%**.
-- [ ] **3** Click **Send payments**.
-- [ ] Switch the Namespace (top left) to `compliance-namespace`, open the newest
-  **compliance-TXN-A**, then **Pending Activities**.
+1. Click **Compliance failure rate**.
+2. Pick **80%**.
+3. Click **Send payments**.
+
+Then switch the Namespace at the top left to `compliance-namespace`, open the
+newest **compliance-TXN-A**, and open **Pending Activities**.
 
 # Checkpoint
 
@@ -83,7 +83,7 @@ sees one Nexus Operation that is still running.
 
 ![Pending Activity CheckCompliance: Attempt 5, Simulated outage](../assets/shots/compliance-retries.png)
 
-- [ ] Set the failure rate back to **0%**, and watch every payment finish.
+Set the failure rate back to **0%**, and watch every payment finish.
 
 Click **Check**.
 

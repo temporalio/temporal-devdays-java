@@ -2,8 +2,8 @@
 slug: point-payments-at-the-endpoint
 id: yvcuogmc3hnp
 type: challenge
-title: 6. Point Payments at the Endpoint
-teaser: Tell Payments that compliance-endpoint serves ComplianceNexusService.
+title: "6. Point Payments at the Endpoint"
+teaser: "Tell Payments that compliance-endpoint serves ComplianceNexusService."
 notes:
 - type: text
   contents: |-
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict
@@ -86,8 +85,8 @@ Endpoint. `Shared.COMPLIANCE_SERVICE` and `Shared.COMPLIANCE_ENDPOINT` hold both
 
 **Do.**
 
-- [ ] Return options that map `Shared.COMPLIANCE_SERVICE` to
-  `NexusServiceOptions` with the Endpoint `Shared.COMPLIANCE_ENDPOINT`.
+Return options that map `Shared.COMPLIANCE_SERVICE` to
+`NexusServiceOptions` with the Endpoint `Shared.COMPLIANCE_ENDPOINT`.
 
 <details>
 <summary>Hint</summary>

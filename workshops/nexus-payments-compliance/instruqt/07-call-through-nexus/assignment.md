@@ -2,8 +2,8 @@
 slug: call-through-nexus
 id: mjvxfjhnl5t0
 type: challenge
-title: 7. Call Compliance Through Nexus
-teaser: Make the compliance field a Nexus stub. The line that calls it does not change.
+title: "7. Call Compliance Through Nexus"
+teaser: "Make the compliance field a Nexus stub. The line that calls it does not change."
 notes:
 - type: text
   contents: |-
@@ -27,7 +27,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 900
-enhanced_loading: null
 ---
 
 # Predict
@@ -85,8 +84,8 @@ type. It finds its Endpoint through the mapping from Challenge 6.
 
 **Do.**
 
-- [ ] Declare `compliance` as a `ComplianceNexusService` built with
-  `Workflow.newNexusServiceStub`. Leave the call further down alone.
+Declare `compliance` as a `ComplianceNexusService` built with
+`Workflow.newNexusServiceStub`. Leave the call further down alone.
 
 <details>
 <summary>Hint</summary>

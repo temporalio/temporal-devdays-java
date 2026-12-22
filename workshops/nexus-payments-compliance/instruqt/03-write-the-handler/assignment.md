@@ -2,9 +2,8 @@
 slug: write-the-handler
 id: fggpuwrm7lul
 type: challenge
-title: 3. Write the Handler
-teaser: Serve checkCompliance by starting the ComplianceWorkflow Compliance already
-  owns.
+title: "3. Write the Handler"
+teaser: "Serve checkCompliance by starting the ComplianceWorkflow Compliance already owns."
 notes:
 - type: text
   contents: |-
@@ -27,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 960
-enhanced_loading: null
 ---
 
 # Predict
@@ -87,8 +85,8 @@ the file, builds the `ComplianceWorkflow` stub in Compliance's Namespace.
 
 **Do.**
 
-- [ ] Replace the `throw` with a `fromWorkflowMethod` whose lambda returns
-  `newWorkflow(details, input)::run`.
+Replace the `throw` with a `fromWorkflowMethod` whose lambda returns
+`newWorkflow(details, input)::run`.
 
 <details>
 <summary>Hint</summary>

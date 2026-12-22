@@ -2,8 +2,8 @@
 slug: register-the-handler
 id: 2z8gu1kwye8j
 type: challenge
-title: 4. Register the Handler
-teaser: Give Compliance its own Worker, in its own Namespace, answering Nexus calls.
+title: "4. Register the Handler"
+teaser: "Give Compliance its own Worker, in its own Namespace, answering Nexus calls."
 notes:
 - type: text
   contents: |-
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict
@@ -87,7 +86,7 @@ public static void registerOn(Worker worker) {
 
 **Do.**
 
-- [ ] Register a new `ComplianceNexusServiceImpl` on `worker`.
+Register a new `ComplianceNexusServiceImpl` on `worker`.
 
 <details>
 <summary>Hint</summary>
@@ -122,7 +121,7 @@ public static void registerOn(Worker worker) {
 
 ![The dock: the Compliance chip is stopped](../assets/shots/compliance-start.png)
 
-- [ ] **1** In the [button label="Lab" background="#444CE7"](tab-1) tab, click **Compliance** to start it, and wait until it turns green.
+In the [button label="Lab" background="#444CE7"](tab-1) tab, click **Compliance** to start it, and wait until it turns green.
 
 # Checkpoint
 

@@ -105,7 +105,11 @@ idea that fixes it. Not the answer.>
 
 **Do.**
 
-- [ ] Between the TODO N markers, <the concrete edit, in words, not the answer>.
+Between the TODO N markers, <the concrete edit, in words, not the answer>.
+
+<Several actions in a row, such as clicks in the Lab, are a numbered list:
+one number per click, matching the numbered callouts in the screenshot above
+it. A wait goes in the same step as the click that causes it.>
 
 <details>
 <summary>Hint</summary>

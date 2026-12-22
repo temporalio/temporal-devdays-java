@@ -2,8 +2,8 @@
 slug: compliance-moves-to-python
 id: gqlxc03awoky
 type: challenge
-title: '11. Stretch: Compliance Moves to Python'
-teaser: Swap Compliance's Java Worker for a Python one. Payments changes nothing.
+title: "11. Stretch: Compliance Moves to Python"
+teaser: "Swap Compliance's Java Worker for a Python one. Payments changes nothing."
 notes:
 - type: text
   contents: |-
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 780
-enhanced_loading: null
 ---
 
 # Predict
@@ -76,9 +75,9 @@ names, and **3** the Worker polls the same Task Queue, so the Endpoint reaches i
 
 ![The dock: Compliance, Compliance · Python and Send payments](../assets/shots/python-swap.png)
 
-- [ ] **1** Click **Compliance** to stop the Java Worker.
-- [ ] **2** Click **Compliance · Python** to start it. Wait for green.
-- [ ] **3** Click **Send payments**.
+1. Click **Compliance** to stop the Java Worker.
+2. Click **Compliance · Python** to start it. Wait for green.
+3. Click **Send payments**.
 
 # Checkpoint
 

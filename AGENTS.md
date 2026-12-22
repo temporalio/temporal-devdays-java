@@ -40,9 +40,14 @@ between repos or changing the Sandbox Image.
 - **One change at a time: Observe, Learn, Do.** Each TODO gets its own
   section, in the order the learner makes them: open the file and show the
   code (Observe), say what it does today and why that matters (Learn), then the
-  edit as a checkbox with its own hint and solution (Do). Never a "Where"
+  edit as one plain sentence with its own hint and solution (Do). Never a "Where"
   section of snippets followed by a separate "Change it" list. Challenges that
   change no code say so in their heading ("Read the code").
+- **Actions are sentences or numbered steps, never checkboxes.** Instruqt
+  draws `- [ ]` as a box the learner cannot tick. One action is a plain
+  sentence. Several in a row are a numbered list whose numbers match the
+  callouts in the screenshot above it, with each wait in the same step as the
+  click that causes it.
 - **One Task, one file per Challenge.** A Challenge asks for exactly one Task
   (CONTEXT.md) and opens at most one file. Two goals are two Challenges.
 - **Every Challenge opens with a Predict whose answers are clickable.** One
