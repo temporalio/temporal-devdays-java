@@ -2,8 +2,8 @@
 slug: compliance-moves-to-python
 id: gqlxc03awoky
 type: challenge
-title: "11. Stretch: Compliance Moves to Python"
-teaser: "Swap Compliance's Java Worker for a Python one. Payments changes nothing."
+title: '11. Stretch: Compliance Moves to Python'
+teaser: Swap Compliance's Java Worker for a Python one. Payments changes nothing.
 notes:
 - type: text
   contents: |-
@@ -26,6 +26,7 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 780
+enhanced_loading: null
 ---
 
 # Predict

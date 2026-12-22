@@ -2,8 +2,8 @@
 slug: run-the-monolith
 id: iyjiobx8idqf
 type: challenge
-title: "1. Break the Monolith"
-teaser: "One Worker runs both teams' code. Stop it, and every payment stops."
+title: 1. Break the Monolith
+teaser: One Worker runs both teams' code. Stop it, and every payment stops.
 notes:
 - type: text
   contents: |-
@@ -56,6 +56,7 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 900
+enhanced_loading: null
 ---
 
 # Predict
