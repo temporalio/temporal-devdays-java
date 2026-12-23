@@ -17,11 +17,23 @@ between repos or changing the Sandbox Image.
   otherwise. The one exception is a Workshop whose lesson is calling across
   SDKs: its second-SDK code is prebuilt, never a TODO, and it is listed in
   `verify-content.sh` (ADR 0007).
+  Another: the Nexus diagram (`decks/java-master/components/NexusFlow.vue`)
+  labels the handler team with another language, to show that Nexus connects
+  teams across SDKs.
 - **Exercise and Solution are structurally identical.** Same files, same names,
   same tests. The Exercise differs only where a numbered TODO is left undone.
 - **TODOs are numbered** (`// TODO 1 start` ... `// TODO 1 end`, `TODO 2a`,
   `TODO 2b`) and match the Track's Challenge assignments. Stretch TODOs are
   marked `STRETCH` and nothing later depends on them.
+- **Temporal Primitives are capitalized and have one icon.** Every Primitive
+  in `CONTEXT.md` is capitalized in prose (slides, speaker notes, Tracks,
+  Checks, test messages, ADRs), never in code, identifiers, CLI flags or URLs.
+  Ordinary verbs stay lowercase ("update the Endpoint"); reword the generic
+  sense ("a business process", not "a business workflow"). Icons are optional,
+  but a Primitive's icon is always its own: `<TemporalIcon primitive="Task
+  Queue" />`, mapped once in `decks/java-master/components/TemporalIcon.vue`.
+  Every other functional icon also comes from that Temporal UI set, never an
+  emoji; ZiggyHero mascot art is exempt.
 - **A Track step that clicks a Temporal UI icon shows that icon**, inline
   before its name: the Temporal UI's own drawing (`TemporalIcon.vue`), white on
   the button blue, saved under the Track's `assets/icons/`. The learner links

@@ -18,3 +18,50 @@
   text-transform: uppercase;
   color: var(--temporal-green);
 }
+
+/* Icon cards that pop in one per click (`<div v-click class="pop-card">`).
+   Used for short value and use-case grids instead of bullet lists. */
+.pop-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.2rem;
+  margin-top: 2rem;
+}
+.pop-card {
+  padding: 1.4rem 1rem 1.2rem;
+  border: 1px solid var(--temporal-border-hi);
+  border-radius: 16px;
+  background: var(--temporal-bg-elev);
+  text-align: center;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.pop-card.slidev-vclick-hidden {
+  transform: translateY(24px) scale(0.92);
+}
+.pop-card .pop-icon {
+  font-size: 2.6rem;
+  color: var(--temporal-green);
+  line-height: 1;
+  margin-bottom: 0.7rem;
+}
+.pop-card strong {
+  display: block;
+  font-size: 1.1rem;
+  color: var(--temporal-text-strong);
+}
+.pop-card p {
+  margin: 0.45rem 0 0 !important;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--temporal-text-muted);
+}
+.pop-chip {
+  display: inline-block;
+  margin-top: 0.7rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-family: var(--slidev-code-font-family, ui-monospace, monospace);
+  font-size: 0.72rem;
+  color: var(--temporal-bg);
+  background: var(--temporal-green);
+}

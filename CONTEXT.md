@@ -100,6 +100,19 @@ _Avoid_: bonus lab, optional workshop, extra
 The completed counterpart of an Exercise, structurally identical to it.
 _Avoid_: answer, final, complete
 
+**Temporal Primitive**:
+A building block Temporal itself defines, always written capitalized in prose:
+Workflow, Activity, Worker, Task Queue, Namespace, Event History, Signal,
+Query, Update, Child Workflow, Continue-As-New, Timer, Schedule, Retry Policy,
+Heartbeat, Timeout, Nexus Service, Nexus Operation, Nexus Endpoint, Workflow
+Execution, Activity Execution, Workflow ID, Run ID, Search Attribute. The list
+is closed: a term is a Primitive only once it is added here. Patterns built
+from Primitives (Saga, Claim Check) are not Primitives. Capitalized when the
+word names the Primitive ("send a Signal"), not when it is an ordinary verb
+("update the Endpoint").
+_Avoid_: lowercase forms in prose; the generic sense of a Primitive's name
+("a business workflow": say "a business process")
+
 **Sandbox Image**:
 The container image Instruqt boots for a Track, holding the toolchain, the
 editor, a local Temporal dev server, and the pre-warmed dependency cache.

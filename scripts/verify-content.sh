@@ -3,7 +3,9 @@
 #
 #   1. Every assignment snippet matches its code (scripts/check-snippets.py).
 #   2. One SDK per Workshop (AGENTS.md): no Workshop, Track or Deck names another
-#      Temporal SDK language.
+#      Temporal SDK language. One exception: the Nexus diagram
+#      (decks/java-master/components/NexusFlow.vue) tags the two teams with
+#      different languages, because cross-language calls are part of the point.
 #   3. Every Challenge ends by asking for feedback (AGENTS.md).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -23,7 +25,8 @@ HITS="$(grep -rnIE '\b(Python|TypeScript|JavaScript|Golang|Go SDK|Python SDK|\.N
     "${DIRS[@]}" \
     --exclude-dir=target --exclude-dir=target-check --exclude-dir=node_modules \
     --exclude-dir=_template --exclude-dir=theme \
-    --exclude='package-lock.json' 2>/dev/null || true)"
+    --exclude='package-lock.json' \
+    --exclude='NexusFlow.vue' 2>/dev/null || true)"
 for entry in "${CROSS_SDK[@]}"; do
     prefix="$ROOT/${entry%%|*}"; lang="${entry##*|}"
     # Drop a hit only if the allowed language is the sole SDK it names.
