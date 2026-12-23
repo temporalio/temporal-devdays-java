@@ -674,7 +674,7 @@ write("11-compliance-moves-to-python", front("11-compliance-moves-to-python", 11
 
 This Challenge is optional, for when you finish early. The Compliance team
 rewrote its Worker in Python. Payments stays on Java.
-"""], 3)
+"""], 5)
 + predict(11, "Compliance's Worker is now Python. What must the Java Payments team change?",
           [("Its Nexus stub, to call Python.",
             "The stub names a Service and an Operation, not a language."),
@@ -716,6 +716,33 @@ Click **Worker logs**, then **Compliance · Python**. The Python Worker checked
 TXN-A and TXN-C, and all three payments completed. No Java file changed:
 
 {shot("python-log", "Worker logs: the Python Compliance Worker checked TXN-A and TXN-C")}
+
+# Make the Python check fail, then recover
+
+**Learn.** The failure-rate control works on the Python Worker too. Its check
+now fails with a Python error, and Temporal retries it inside Compliance's
+Namespace, as it did for the Java Worker in Challenge 10. The Java Payments
+Workflow still sees one running Nexus Operation.
+
+**Do.** In the {LAB} tab:
+
+1. Click **Compliance failure rate** and pick **100%**.
+2. Click **Send payments**.
+3. Switch the Namespace at the top left to `compliance-namespace`, open the
+   newest **compliance-TXN-A**, and open **Pending Activities**.
+
+Every attempt fails, and Temporal keeps retrying:
+
+{shot("python-retries", "Pending Activity CheckCompliance: attempts climbing, a Python RuntimeError")}
+
+The payment doesn't fail. It waits, because the Retry Policy sets no maximum
+attempts.
+
+Set **Compliance failure rate** back to **0%**. Switch the Namespace to
+`payments-namespace`. The newest TXN-A, TXN-C and TXN-D are Completed, with
+no change to any Java file:
+
+{shot("python-recovered", "payments-namespace: the newest three payments Completed")}
 
 Click **Check**.
 

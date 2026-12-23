@@ -1,6 +1,7 @@
 #!/bin/bash
 # ABOUTME: Check for Challenge 11: a payment sent in this Challenge was checked
-# by the Python Compliance Worker, and every payment finished.
+# by the Python Compliance Worker, one Python check was retried after a failure,
+# and every payment finished.
 set -uo pipefail
 fail() {
     if command -v fail-message >/dev/null 2>&1; then fail-message "$1"; else echo "FAIL: $1" >&2; fi
@@ -13,17 +14,25 @@ count() {
 }
 SINCE=$(cat /root/workshop/.panel/challenge11-start 2>/dev/null || echo 1970-01-01T00:00:00Z)
 BY_PYTHON=0
+RETRIED=0
 for id in $(temporal workflow list --address 127.0.0.1:7233 --namespace compliance-namespace \
         --query "WorkflowType=\"ComplianceWorkflow\" AND ExecutionStatus=\"Completed\" AND StartTime > \"$SINCE\"" \
         --limit 20 -o json 2>/dev/null | jq -r '.[].execution.workflowId'); do
     if temporal workflow show --address 127.0.0.1:7233 --namespace compliance-namespace -w "$id" -o json 2>/dev/null \
             | jq -e '[.events[] | .activityTaskStartedEventAttributes.identity // empty] | index("compliance-python")' >/dev/null; then
         BY_PYTHON=1
-        break
+    fi
+    # The started event of a retried Activity records its last attempt.
+    if temporal workflow show --address 127.0.0.1:7233 --namespace compliance-namespace -w "$id" -o json 2>/dev/null \
+            | jq -e '[.events[] | .activityTaskStartedEventAttributes // empty
+                     | select(.identity == "compliance-python" and ((.attempt // 1) | tonumber) >= 2)] | length > 0' >/dev/null; then
+        RETRIED=1
     fi
 done
 [ "$BY_PYTHON" = 1 ] \
     || fail "No payment has been checked by the Python Worker yet. In the Lab tab, click Compliance to stop the Java Worker, click Compliance · Python to start it, wait for green, then click Send payments."
+[ "$RETRIED" = 1 ] \
+    || fail "No Python check has been retried yet. In the Lab tab, set Compliance failure rate to 100%, click Send payments, watch the attempts fail in compliance-namespace, then set it back to 0%."
 [ "$(count Running)" = "0" ] \
     || fail "Some payments are still waiting on Compliance. Make sure Compliance · Python is green, and watch them finish."
 echo "PASS: the Java Payments Workflow called the Python Compliance team through Nexus"

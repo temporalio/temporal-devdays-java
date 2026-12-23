@@ -318,6 +318,22 @@ try {
   await shot(page, 'python-workers', [
     { loc: f.locator('tbody tr', { hasText: 'compliance-python' }).first(), n: null, pad: 2 }],
     { x: 0, y: 0, width: 1280, height: 450 });
+  // The Python check fails at 100%, is retried in Compliance's Namespace, then recovers at 0%.
+  sh('panelctl condition compliance 100 && panelctl send >/dev/null');
+  await sleep(9000);
+  const pc = newest('compliance-TXN-A', 'compliance-namespace');
+  f = await ui(page, `/namespaces/compliance-namespace/workflows/${pc}/${runId(pc, 'compliance-namespace')}`);
+  await f.getByText('Pending Activities').first().click();
+  await sleep(2500);
+  await shot(page, 'python-retries', [
+    { loc: f.getByText(/\/ unlimited/i).first(), n: 1, pad: 4, note: 'Retried, with no maximum attempts' },
+    { loc: f.getByText(/Simulated outage/).first(), n: 2, pad: 4, note: 'A RuntimeError from the Python Worker' }], 'marks');
+  sh('panelctl condition compliance 0');
+  await until(COUNT('Running'), '0');
+  f = await ui(page, '/namespaces/payments-namespace/workflows');
+  await sleep(1500);
+  await shot(page, 'python-recovered', [{ loc: [0, 1, 2].map((i) => f.locator('tbody').getByText('Completed', { exact: true }).nth(i)), n: null, pad: 4 }],
+    { x: 60, y: 0, width: 600, height: 640 });
 } finally {
   await browser.close();
   if (!process.env.KEEP) execFileSync('docker', ['rm', '-f', NAME], { stdio: 'ignore' });
