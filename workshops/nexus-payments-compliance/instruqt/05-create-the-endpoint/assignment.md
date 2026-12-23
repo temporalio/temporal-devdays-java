@@ -2,8 +2,8 @@
 slug: create-the-endpoint
 id: mqqklg9svhit
 type: challenge
-title: 5. Create the Endpoint
-teaser: 'Create compliance-endpoint: a name that routes calls to Compliance.'
+title: "5. Create the Endpoint"
+teaser: "Create compliance-endpoint: a name that routes calls to Compliance."
 notes:
 - type: text
   contents: |-
@@ -31,7 +31,6 @@ tabs:
   hostname: workshop
 difficulty: advanced
 timelimit: 780
-enhanced_loading: null
 ---
 
 # Predict
@@ -93,8 +92,8 @@ temporal operator nexus endpoint create \
 
 The terminal prints `Endpoint compliance-endpoint successfully created.`
 
-The Temporal UI lists it too. In the [button label="Lab" background="#444CE7"](tab-1) tab, **1** click the **Nexus** icon in the left
-sidebar, and **2** `compliance-endpoint` is there:
+The Temporal UI lists it too. In the [button label="Lab" background="#444CE7"](tab-1) tab, **1** click the <img src="../assets/icons/nexus.svg" alt="" width="20" height="20" style="display:inline;vertical-align:-4px;margin:0 2px"> **Nexus** icon near the bottom of the
+left sidebar, and **2** `compliance-endpoint` is there:
 
 ![Nexus Endpoints page listing compliance-endpoint](../assets/shots/endpoint-ui.png)
 

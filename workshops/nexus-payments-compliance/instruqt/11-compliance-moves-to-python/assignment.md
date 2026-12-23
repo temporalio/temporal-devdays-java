@@ -2,8 +2,8 @@
 slug: compliance-moves-to-python
 id: gqlxc03awoky
 type: challenge
-title: '11. Stretch: Compliance Moves to Python'
-teaser: Swap Compliance's Java Worker for a Python one. Payments changes nothing.
+title: "11. Stretch: Compliance Moves to Python"
+teaser: "Swap Compliance's Java Worker for a Python one. Payments changes nothing."
 notes:
 - type: text
   contents: |-
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 780
-enhanced_loading: null
 ---
 
 # Predict
@@ -69,8 +68,8 @@ enhanced_loading: null
 
 ![compliance_worker.py: the same Service and Operation names as the Java contract](../assets/shots/open-compliance_worker.png)
 
-**Learn.** **1** The Service and **2** the Operation have the Java contract's
-names, and **3** the Worker polls the same Task Queue, so the Endpoint reaches it.
+**Learn.** The Python Worker has the Java Worker's Service name, Operation
+name and Task Queue, so Payments can't tell which language answers.
 
 **Do.** In the [button label="Lab" background="#444CE7"](tab-1) tab:
 
@@ -83,7 +82,7 @@ names, and **3** the Worker polls the same Task Queue, so the Endpoint reaches i
 # Checkpoint
 
 In the [button label="Lab" background="#444CE7"](tab-1) tab, switch the Namespace at the top left to `compliance-namespace`,
-and click the **Workers** icon in the left sidebar. A Worker with the Worker SDK
+and click the <img src="../assets/icons/worker.svg" alt="" width="20" height="20" style="display:inline;vertical-align:-4px;margin:0 2px"> **Workers** icon in the left sidebar. A Worker with the Worker SDK
 Python is RUNNING on `compliance-risk`:
 
 ![Workers page: the Python Compliance Worker RUNNING on compliance-risk](../assets/shots/python-workers.png)

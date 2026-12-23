@@ -16,6 +16,13 @@ CODE = '[button label="Code" background="#444CE7"](tab-0)'
 LAB = '[button label="Lab" background="#444CE7"](tab-1)'
 TERMINAL = '[button label="Terminal" background="#444CE7"](tab-2)'
 
+
+def icon(name, label):
+    """A Temporal UI sidebar icon, inline before its name, so the learner links the word to the symbol.
+    The drawings are the Temporal UI's own (TemporalIcon.vue), white on the button blue."""
+    return (f'<img src="../assets/icons/{name}.svg" alt="" width="20" height="20" '
+            f'style="display:inline;vertical-align:-4px;margin:0 2px"> **{label}**')
+
 FEEDBACK = """---
 
 **Please share your feedback so we can make better content for you.** The
@@ -373,7 +380,7 @@ In the {LAB} tab, click **Compliance** to start it, and wait until it turns gree
 
 This is the first change you can see in the Temporal UI. In the {LAB} tab,
 switch the Namespace at the top left to `compliance-namespace`, and **1** click
-the **Workers** icon in the left sidebar. **2** The Compliance Worker is
+the {icon('worker', 'Workers')} icon in the left sidebar. **2** The Compliance Worker is
 RUNNING on `compliance-risk`, and its Worker SDK is Java:
 
 {shot("compliance-workers", "Workers page in compliance-namespace: one Java Worker RUNNING on compliance-risk")}
@@ -423,8 +430,8 @@ temporal operator nexus endpoint create \\
 
 The terminal prints `Endpoint compliance-endpoint successfully created.`
 
-The Temporal UI lists it too. In the {LAB} tab, **1** click the **Nexus** icon in the left
-sidebar, and **2** `compliance-endpoint` is there:
+The Temporal UI lists it too. In the {LAB} tab, **1** click the {icon('nexus', 'Nexus')} icon near the bottom of the
+left sidebar, and **2** `compliance-endpoint` is there:
 
 {shot("endpoint-ui", "Nexus Endpoints page listing compliance-endpoint")}
 
@@ -682,8 +689,8 @@ rewrote its Worker in Python. Payments stays on Java.
 
 {shot("open-compliance_worker", "compliance_worker.py: the same Service and Operation names as the Java contract")}
 
-**Learn.** **1** The Service and **2** the Operation have the Java contract's
-names, and **3** the Worker polls the same Task Queue, so the Endpoint reaches it.
+**Learn.** The Python Worker has the Java Worker's Service name, Operation
+name and Task Queue, so Payments can't tell which language answers.
 
 **Do.** In the {LAB} tab:
 
@@ -696,7 +703,7 @@ names, and **3** the Worker polls the same Task Queue, so the Endpoint reaches i
 # Checkpoint
 
 In the {LAB} tab, switch the Namespace at the top left to `compliance-namespace`,
-and click the **Workers** icon in the left sidebar. A Worker with the Worker SDK
+and click the {icon('worker', 'Workers')} icon in the left sidebar. A Worker with the Worker SDK
 Python is RUNNING on `compliance-risk`:
 
 {shot("python-workers", "Workers page: the Python Compliance Worker RUNNING on compliance-risk")}

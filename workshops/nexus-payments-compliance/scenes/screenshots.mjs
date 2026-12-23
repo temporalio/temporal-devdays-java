@@ -58,9 +58,10 @@ const newest = (prefix, ns = 'payments-namespace') =>
     .map((w) => w.execution.workflowId).find((id) => id.startsWith(prefix));
 
 // ---------------------------------------------------------------- highlights
-// marks: [{ loc, n, pad }] — loc is a Playwright locator (main page or the UI
+// marks: [{ loc, n, pad, note }] — loc is a Playwright locator (main page or the UI
 // frame: boundingBox is always in page coordinates). Draws an outline and a
-// numbered badge for each, then screenshots `clip` (an element locator, a
+// numbered badge for each, and the note, if any, as a label just right of the
+// outline, in the blank space after the code. Then screenshots `clip` (an element locator, a
 // {x,y,width,height}, or null for the whole viewport).
 async function shot(page, name, marks = [], clip = null, pad = 14) {
   if (ONLY && !ONLY.has(name)) return;
@@ -79,9 +80,10 @@ async function shot(page, name, marks = [], clip = null, pad = 14) {
     }
     const x = Math.min(...bs.map((b) => b.x)), y = Math.min(...bs.map((b) => b.y));
     const r = Math.max(...bs.map((b) => b.x + b.width)), btm = Math.max(...bs.map((b) => b.y + b.height));
-    boxes.push({ x, y, width: r - x, height: btm - y, n: m.n, p: m.pad ?? 6 });
+    boxes.push({ x, y, width: r - x, height: btm - y, n: m.n, p: m.pad ?? 6, note: m.note });
   }
-  await page.evaluate((boxes) => {
+  const right = await page.evaluate((boxes) => {
+    let right = 0;
     for (const b of boxes) {
       const r = document.createElement('div');
       r.className = '__mark';
@@ -96,13 +98,24 @@ async function shot(page, name, marks = [], clip = null, pad = 14) {
           textAlign: 'center' });
         r.appendChild(n);
       }
+      if (b.note) {
+        const t = document.createElement('div');
+        t.textContent = b.note;
+        Object.assign(t.style, { position: 'absolute', left: 'calc(100% + 14px)', top: '50%',
+          transform: 'translateY(-50%)', whiteSpace: 'nowrap', padding: '3px 10px', borderRadius: '6px',
+          background: '#ff5a1f', color: '#fff', font: '600 14px/20px system-ui' });
+        r.appendChild(t);
+      }
       document.body.appendChild(r);
+      for (const e of [r, ...r.children]) right = Math.max(right, e.getBoundingClientRect().right);
     }
+    return right;
   }, boxes);
   let area;
   if (clip === 'marks') {
     const y = Math.min(...boxes.map((b) => b.y)) - 160, btm = Math.max(...boxes.map((b) => b.y + b.height)) + 90;
-    area = { x: 60, y: Math.max(0, y), width: 720, height: btm - Math.max(0, y) };
+    // Wide enough for every note, so none is cut off.
+    area = { x: 60, y: Math.max(0, y), width: Math.max(720, right + 24 - 60), height: btm - Math.max(0, y) };
   } else if (clip && typeof clip.boundingBox === 'function') {
     const b = await clip.boundingBox();
     area = { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: b.width + 2 * pad, height: b.height + 2 * pad };
@@ -200,9 +213,12 @@ try {
   // A line's outer span is as wide as its text, not the editor.
   const line = (t) => code.locator('.view-line', { hasText: t }).first().locator('> span');
   await shot(code, 'open-compliance_worker', [
-    { loc: line('name="ComplianceNexusService"'), n: 1, pad: 3, noScroll: true },
-    { loc: line('name="checkCompliance"'), n: 2, pad: 3, noScroll: true },
-    { loc: line('task_queue="compliance-risk"'), n: 3, pad: 3, noScroll: true }], 'marks');
+    { loc: line('name="ComplianceNexusService"'), n: 1, pad: 3, noScroll: true,
+      note: 'Same Service name as the Java contract' },
+    { loc: line('name="checkCompliance"'), n: 2, pad: 3, noScroll: true,
+      note: 'Same Operation name as the Java contract' },
+    { loc: line('task_queue="compliance-risk"'), n: 3, pad: 3, noScroll: true,
+      note: 'Same Task Queue, so the Endpoint reaches this Worker' }], 'marks');
   await code.keyboard.press('ControlOrMeta+B');
   await code.setViewportSize({ width: 1280, height: 800 });
 

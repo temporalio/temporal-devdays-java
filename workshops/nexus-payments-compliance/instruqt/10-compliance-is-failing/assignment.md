@@ -2,8 +2,8 @@
 slug: compliance-is-failing
 id: c9wg5pzcglnm
 type: challenge
-title: 10. Compliance Is Failing
-teaser: Make Compliance fail on demand, and see where the retries happen.
+title: "10. Compliance Is Failing"
+teaser: "Make Compliance fail on demand, and see where the retries happen."
 notes:
 - type: text
   contents: |-
@@ -26,7 +26,6 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
-enhanced_loading: null
 ---
 
 # Predict

@@ -22,6 +22,14 @@ between repos or changing the Sandbox Image.
 - **TODOs are numbered** (`// TODO 1 start` ... `// TODO 1 end`, `TODO 2a`,
   `TODO 2b`) and match the Track's Challenge assignments. Stretch TODOs are
   marked `STRETCH` and nothing later depends on them.
+- **A Track step that clicks a Temporal UI icon shows that icon**, inline
+  before its name: the Temporal UI's own drawing (`TemporalIcon.vue`), white on
+  the button blue, saved under the Track's `assets/icons/`. The learner links
+  the word to the symbol they then click.
+- **Callout notes go in the screenshot.** When a screenshot numbers several
+  highlights, put each one's explanation next to its highlight (`note:` in the
+  `shot()` marks), in blank space, never over code. Don't explain the numbers
+  in the text below.
 - **Every Workshop has one Level**: Foundations or Advanced.
 - **Solutions are proven**: `mvn test` in `solution/` must pass, using
   `TestWorkflowEnvironment`, or a dev server the test starts itself
