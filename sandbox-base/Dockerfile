@@ -74,7 +74,7 @@ RUN mkdir -p /root/.cs-workshop/User && printf '%s\n' \
       '    "files.exclude": { "**/target": true, "**/target-*": true, "**/__pycache__": true, "**/.classpath": true, "**/.project": true, "**/.settings": true, "**/.factorypath": true, "**/*.bak": false },' \
       '    "java.configuration.updateBuildConfiguration": "automatic",' \
       '    "java.import.gradle.enabled": false,' \
-      '    "java.import.exclusions": ["**/node_modules/**", "**/.metadata/**", "**/archetype-resources/**", "**/META-INF/maven/**", "**/solution/**"],' \
+      '    "java.import.exclusions": ["**/node_modules/**", "**/.metadata/**", "**/archetype-resources/**", "**/META-INF/maven/**", "**/solution", "**/solution/**"],' \
       '    "java.server.launchMode": "Standard",' \
       '    "java.jdt.ls.vmargs": "-XX:+UseParallelGC -Xmx1G -Xms256m",' \
       '    "java.help.firstView": "none",' \
