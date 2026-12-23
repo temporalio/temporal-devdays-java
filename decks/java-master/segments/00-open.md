@@ -117,7 +117,7 @@ current: why
 
 <!--
 Source: PPT slide 3, expanded to every topic in this master, in delivery order.
-The list lives in themeConfig.toc in slides.md: 27 entries, so the grid above
+The list lives in themeConfig.toc in slides.md: 28 entries, so the grid above
 has 14 rows per column. The labs slide for Child Workflows, Heartbeats and
 Continue-As-New, and the Saga lab, are left off; if you hide or add a segment,
 update the list and the row count.

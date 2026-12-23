@@ -14,12 +14,23 @@ between repos or changing the Sandbox Image.
   Refer to "a customer Dev Day" and a date instead.
 - **One SDK per Workshop.** A Workshop teaches Java and never names the other
   SDKs or other-language versions of itself. `scripts/verify-content.sh` fails
-  otherwise.
+  otherwise. One exception: the Nexus diagram
+  (`decks/java-master/components/NexusFlow.vue`) labels the handler team with
+  another language, to show that Nexus connects teams across SDKs.
 - **Exercise and Solution are structurally identical.** Same files, same names,
   same tests. The Exercise differs only where a numbered TODO is left undone.
 - **TODOs are numbered** (`// TODO 1 start` ... `// TODO 1 end`, `TODO 2a`,
   `TODO 2b`) and match the Track's Challenge assignments. Stretch TODOs are
   marked `STRETCH` and nothing later depends on them.
+- **Temporal Primitives are capitalized and have one icon.** Every Primitive
+  in `CONTEXT.md` is capitalized in prose (slides, speaker notes, Tracks,
+  Checks, test messages, ADRs), never in code, identifiers, CLI flags or URLs.
+  Ordinary verbs stay lowercase ("update the Endpoint"); reword the generic
+  sense ("a business process", not "a business workflow"). Icons are optional,
+  but a Primitive's icon is always its own: `<TemporalIcon primitive="Task
+  Queue" />`, mapped once in `decks/java-master/components/TemporalIcon.vue`.
+  Every other functional icon also comes from that Temporal UI set, never an
+  emoji; ZiggyHero mascot art is exempt.
 - **Every Workshop has one Level**: Foundations or Advanced.
 - **Solutions are proven**: `mvn test` in `solution/` must pass, using
   `TestWorkflowEnvironment`, or a dev server the test starts itself
