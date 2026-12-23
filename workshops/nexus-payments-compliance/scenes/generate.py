@@ -76,7 +76,11 @@ def worker(x, y, label, alive_times=None, w=150):
     return s + "</g>"
 
 
+DOTS = set()  # the payments drawn in the scene being built; svg() keys them, then clears it
+
+
 def dot(label, points, times, color=C["pay"], fade=None):
+    DOTS.add(label)
     s = f"<g>{move(points, times)}"
     if fade:
         s += anim("opacity", fade[0], fade[1])
@@ -95,7 +99,26 @@ def caption(lines, times=None):
     return s
 
 
-def svg(name, body, title):
+def dot_key(meaning=None):
+    """Says what the lettered dots are: one line under the Namespaces, naming only this scene's payments.
+    meaning replaces the default wording, for scenes where a dot is a call rather than a payment."""
+    if not DOTS:
+        return ""
+    labels = sorted(DOTS)
+    s, x, y = "", 34, 252
+    for lbl in labels:
+        s += f"<circle cx='{x + 9}' cy='{y}' r='9' fill='{C['pay']}'/>" + text(x + 9, y + 3.5, lbl, 9.5, "#fff", 700, "middle")
+        x += 22
+    names = [f"TXN-{l}" for l in labels]
+    which = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    noun = "a payment" if len(names) == 1 else "payments"
+    each = "a" if len(names) == 1 else "each a"
+    return s + text(x + 4, y + 4.5, "= " + (meaning or f"{noun} {which}, {each} PaymentProcessing Workflow"), 12, C["muted"], 500)
+
+
+def svg(name, body, title, key=None):
+    body += dot_key(key)
+    DOTS.clear()
     doc = (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}' height='{H}' role='img' aria-label='{html.escape(title)}'>"
            f"<title>{html.escape(title)}</title><rect width='{W}' height='{H}' rx='16' fill='{C['bg']}'/>{body}</svg>")
     with open(os.path.join(OUT, name + ".svg"), "w") as f:
@@ -203,8 +226,8 @@ def handler(reveal):
     return b
 
 
-svg("03-predict", handler(False), "A Nexus call arrives at Compliance's handler")
-svg("03-reveal", handler(True), "The handler starts a ComplianceWorkflow and returns its result")
+svg("03-predict", handler(False), "A Nexus call arrives at Compliance's handler", key="the Nexus call that payment TXN-A sends to checkCompliance")
+svg("03-reveal", handler(True), "The handler starts a ComplianceWorkflow and returns its result", key="the Nexus call that payment TXN-A sends to checkCompliance")
 
 # --------------------------------------------------------------------------- 4: register
 def register(reveal):
@@ -238,8 +261,8 @@ def register(reveal):
     return b
 
 
-svg("04-predict", register(False), "A Nexus task waits on the compliance-risk Task Queue, whose Worker polls only Workflow and Activity tasks")
-svg("04-reveal", register(True), "Once registered, the Compliance Worker polls Nexus tasks and picks the task up")
+svg("04-predict", register(False), "A Nexus task waits on the compliance-risk Task Queue, whose Worker polls only Workflow and Activity tasks", key="the Nexus call that payment TXN-A sends to checkCompliance")
+svg("04-reveal", register(True), "Once registered, the Compliance Worker polls Nexus tasks and picks the task up", key="the Nexus call that payment TXN-A sends to checkCompliance")
 
 # --------------------------------------------------------------------------- 5: the endpoint
 def endpoint(reveal):
