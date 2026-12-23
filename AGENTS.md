@@ -14,12 +14,11 @@ between repos or changing the Sandbox Image.
   Refer to "a customer Dev Day" and a date instead.
 - **One SDK per Workshop.** A Workshop teaches Java and never names the other
   SDKs or other-language versions of itself. `scripts/verify-content.sh` fails
-  otherwise. The one exception is a Workshop whose lesson is calling across
-  SDKs: its second-SDK code is prebuilt, never a TODO, and it is listed in
-  `verify-content.sh` (ADR 0007).
-  Another: the Nexus diagram (`decks/java-master/components/NexusFlow.vue`)
-  labels the handler team with another language, to show that Nexus connects
-  teams across SDKs.
+  otherwise. Two exceptions. A Workshop whose lesson is calling across SDKs:
+  its second-SDK code is prebuilt, never a TODO, and it is listed in
+  `verify-content.sh` (ADR 0007). And the Nexus diagram
+  (`decks/java-master/components/NexusFlow.vue`), which labels the handler team
+  with another language to show that Nexus connects teams across SDKs.
 - **Exercise and Solution are structurally identical.** Same files, same names,
   same tests. The Exercise differs only where a numbered TODO is left undone.
 - **TODOs are numbered** (`// TODO 1 start` ... `// TODO 1 end`, `TODO 2a`,
