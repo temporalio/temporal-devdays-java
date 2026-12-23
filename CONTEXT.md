@@ -49,7 +49,19 @@ _Avoid_: lab, workshop, course
 
 **Challenge**:
 One numbered step within a Track, with an assignment and its lifecycle scripts.
-_Avoid_: exercise (that word names the code tree), lesson, step
+Opens with a Predict and asks for exactly one Task, in one file.
+_Avoid_: exercise (that word names the code tree), lesson, step, module
+
+**Predict**:
+The question that opens a Challenge: the learner clicks the answer they
+expect, sees whether it was right, and watches what really happens, before
+doing the Task. Not a Task itself, and never gates progress.
+_Avoid_: quiz, guess
+
+**Task**:
+The one goal a learner reaches in a Challenge, however many clicks it takes,
+including looking at its result. Every Challenge has exactly one.
+_Avoid_: activity (names the Temporal Activity), step, exercise
 
 **Check**:
 The gate on a Challenge: it fails until that Challenge's work is done and says

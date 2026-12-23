@@ -1,0 +1,8 @@
+#!/bin/bash
+# ABOUTME: Challenge 11 (stretch) setup. Adds the Python Compliance Worker to the
+# dock, and records when the Challenge started.
+set -u
+panelctl stage /opt/lab/panel/split-python.json
+panelctl condition compliance 0
+date -u +%Y-%m-%dT%H:%M:%SZ > /root/workshop/.panel/challenge11-start
+exit 0

@@ -1,0 +1,7 @@
+#!/bin/bash
+# ABOUTME: Challenge 8 setup. Records when the Challenge started, so the Check
+# can tell this Challenge's payments from earlier ones.
+set -u
+panelctl stage /opt/lab/panel/split.json
+date -u +%Y-%m-%dT%H:%M:%SZ > /root/workshop/.panel/challenge8-start
+exit 0

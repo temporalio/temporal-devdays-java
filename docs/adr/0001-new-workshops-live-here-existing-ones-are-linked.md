@@ -15,8 +15,9 @@ exception would quickly become the norm.
 
 "No existing home" is the test, not "new to Java". A Port whose Workshop
 already lives in a Temporal-owned topic repo with other language siblings and a
-Track pipeline (for example `edu-nexus-code`) goes into that repo as a new
-`java/` sibling, and is linked from here. Everything else lands here.
+Track pipeline goes into that repo as a new `java/` sibling, and is linked from
+here. Everything else lands here. The Java Nexus Workshop is a recorded
+exception: see [ADR 0006](0006-java-nexus-workshop-lives-here.md).
 
 ## Considered Options
 

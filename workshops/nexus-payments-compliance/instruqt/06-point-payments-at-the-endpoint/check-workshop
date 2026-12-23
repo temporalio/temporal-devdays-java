@@ -1,0 +1,9 @@
+#!/bin/bash
+# ABOUTME: Check for Challenge 6: Payments maps ComplianceNexusService to
+# compliance-endpoint (TODO 4).
+set -uo pipefail
+fail() {
+    if command -v fail-message >/dev/null 2>&1; then fail-message "$1"; else echo "FAIL: $1" >&2; fi
+    exit 1
+}
+exec workshop-check /root/workshop/nexus-payments-compliance/exercise 6

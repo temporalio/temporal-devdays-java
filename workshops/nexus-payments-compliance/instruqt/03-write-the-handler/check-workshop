@@ -1,0 +1,10 @@
+#!/bin/bash
+# ABOUTME: Gated Check for Challenge 3 (ADR 0002). Compiles the Exercise, runs the
+# tests tagged challenge1..challenge3, and shows the first failing assertion, which
+# names the file and the TODO still to do.
+set -uo pipefail
+fail() {
+    if command -v fail-message >/dev/null 2>&1; then fail-message "$1"; else echo "FAIL: $1" >&2; fi
+    exit 1
+}
+exec workshop-check /root/workshop/nexus-payments-compliance/exercise 3

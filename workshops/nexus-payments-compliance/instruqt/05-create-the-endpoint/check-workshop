@@ -1,0 +1,13 @@
+#!/bin/bash
+# ABOUTME: Check for Challenge 5: compliance-endpoint exists and routes to
+# Compliance's Namespace and Task Queue.
+set -uo pipefail
+fail() {
+    if command -v fail-message >/dev/null 2>&1; then fail-message "$1"; else echo "FAIL: $1" >&2; fi
+    exit 1
+}
+OUT=$(temporal operator nexus endpoint get --address 127.0.0.1:7233 --name compliance-endpoint 2>&1) \
+    || fail "There is no Nexus Endpoint named compliance-endpoint yet. Click the temporal operator nexus endpoint create command in the assignment to run it in the Terminal tab."
+echo "$OUT" | grep -q compliance-namespace && echo "$OUT" | grep -q compliance-risk \
+    || fail "compliance-endpoint exists but does not target compliance-namespace and the compliance-risk Task Queue. Delete it (temporal operator nexus endpoint delete --name compliance-endpoint) and create it again."
+echo "PASS: compliance-endpoint routes to compliance-namespace / compliance-risk"

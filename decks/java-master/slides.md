@@ -80,6 +80,8 @@ themeConfig:
       label: Observability
     - id: tuning
       label: Worker tuning
+    - id: nexus
+      label: Calling another team's Workflow
 layout: cover
 variant: planet-teal
 ---
@@ -379,6 +381,46 @@ src: ./segments/25-observability.md
 ---
 src: ./segments/26-worker-tuning.md
 ---
+
+---
+layout: section
+---
+
+<ZiggyHero scene="bridge">
+
+# Calling another team's Workflow
+
+Across Namespaces, durably
+
+</ZiggyHero>
+
+<!--
+Segment 27 is the Nexus block of a customer Dev Day: 30 minutes of slides, the
+45-minute lab, then 15 minutes of Q&A. It runs on its own as slides-nexus.md.
+The live demos use the lab's own Sandbox Image
+(workshops/nexus-payments-compliance/sandbox/demo.sh).
+-->
+
+---
+src: ./segments/27-nexus.md
+---
+
+---
+layout: exercise
+minutes: 45
+heading: "Lab: Call Another Team's Workflow"
+---
+
+<CopyLink href="https://play.instruqt.com/temporal/tracks/nexus-java" />
+
+<!--
+The Nexus Workshop's lab (workshops/nexus-payments-compliance): Payments and
+Compliance start in one Worker and end in two Namespaces joined by a Nexus
+Endpoint. 44 minutes of Challenges; the Track's own limit is 60.
+
+Replace the link with the invite link before the Dev Day. Leave this slide up
+while people open the lab.
+-->
 
 ---
 layout: qa

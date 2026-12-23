@@ -1,0 +1,14 @@
+#!/bin/bash
+# ABOUTME: Gated Check for Challenge 4 (ADR 0002). Compiles the Exercise, runs the
+# tests tagged challenge1..challenge4, and shows the first failing assertion, which
+# names the file and the TODO still to do.
+# Then the Compliance Worker must be running, so the next Challenges have a
+# handler to reach.
+set -uo pipefail
+fail() {
+    if command -v fail-message >/dev/null 2>&1; then fail-message "$1"; else echo "FAIL: $1" >&2; fi
+    exit 1
+}
+workshop-check /root/workshop/nexus-payments-compliance/exercise 4 || exit 1
+[ "$(panelctl state compliance)" = "up" ] \
+    || fail "Your code passes. Now start the Compliance Worker: in the Lab tab, click the red Compliance chip and wait for it to turn green. If it says crashed, open Worker logs."

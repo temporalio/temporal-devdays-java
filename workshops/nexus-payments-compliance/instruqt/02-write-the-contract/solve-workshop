@@ -1,0 +1,10 @@
+#!/bin/bash
+# ABOUTME: Skip for Challenge 2. Splices only "TODO 1" from solution/ into the
+# learner's ComplianceNexusService.java, keeping their own work everywhere else (the original is
+# saved as ComplianceNexusService.java.bak). run-worker restarts the Monolith on the change by itself.
+set -euxo pipefail
+W=/root/workshop/nexus-payments-compliance
+
+workshop-solve "$W/exercise" "$W/solution" \
+    src/main/java/io/temporal/devdays/nexus/shared/ComplianceNexusService.java "TODO 1"
+

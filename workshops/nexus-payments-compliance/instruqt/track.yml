@@ -1,0 +1,55 @@
+slug: nexus-java
+id: lc1mnxg00hbf
+title: 'Nexus: Call Another Team''s Workflow (Java)'
+teaser: Two teams share one Worker, so one team's outage stops the other. Split them
+  with Nexus, one change at a time, then break Compliance and watch Payments keep
+  going.
+description: |-
+  **Nexus lets your Workflow call another team's Workflow, in another Namespace, and wait for it durably.**
+
+  ![Payments and Compliance code run in one Monolith Worker in one Namespace](https://raw.githubusercontent.com/temporalio/temporal-devdays-java/66e57be80673020b2644046e9ddf9eeaf76c5931/workshops/nexus-payments-compliance/instruqt/assets/00-intro-1.svg)
+
+  <details>
+  <summary><b>Next step &#9656;</b></summary>
+
+  ![A bug in Compliance takes the shared Worker down and every payment stops](https://raw.githubusercontent.com/temporalio/temporal-devdays-java/66e57be80673020b2644046e9ddf9eeaf76c5931/workshops/nexus-payments-compliance/instruqt/assets/00-intro-2.svg)
+
+  <details>
+  <summary><b>Next step &#9656;</b></summary>
+
+  ![Split with Nexus: Compliance is down, TXN-D still finishes, TXN-A and TXN-C wait](https://raw.githubusercontent.com/temporalio/temporal-devdays-java/66e57be80673020b2644046e9ddf9eeaf76c5931/workshops/nexus-payments-compliance/instruqt/assets/00-intro-3.svg)
+
+  </details>
+  </details>
+
+  **Prerequisite:** Temporal Essentials (Workflow, Activity, Worker, Namespace).
+icon: ""
+tags:
+- temporal
+- java
+- nexus
+owner: temporal
+developers:
+- nikolay.advolodkin@temporal.io
+maintenance: true
+skipping_enabled: true
+idle_timeout: 3600
+timelimit: 3600
+lab_config:
+  extend_ttl: 900
+  sidebar_enabled: true
+  feedback_recap_enabled: true
+  feedback_tab_enabled: true
+  loadingMessages:
+  - Starting the Temporal dev server...
+  - Creating the Payments and Compliance Namespaces...
+  - Starting the Control Panel...
+  - Opening the code editor...
+  - Warming the Java language server...
+  - Almost ready...
+  override_challenge_layout: true
+  hideStopButton: false
+  default_layout: AssignmentLeft
+  default_layout_sidebar_size: 33
+checksum: "5929721040776807059"
+enhanced_loading: false

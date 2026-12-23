@@ -4,7 +4,7 @@ containers:
   # Pinned by digest, not :latest. A moving tag lets a sandbox boot a cached older
   # image. Re-pin after every rebuild with:
   #   docker buildx imagetools inspect ghcr.io/nadvolod/continue-as-new-java-sandbox:latest --format "{{.Manifest.Digest}}"
-  image: ghcr.io/nadvolod/continue-as-new-java-sandbox@sha256:43c7496870e4ca237115d466fb377779c54658bfd6cb5313f2d806eaa6d3610f
+  image: ghcr.io/nadvolod/continue-as-new-java-sandbox@sha256:8a982cb643e45c1755effea57da2758080340d5a4c45a29a12d536fcaa8f6518
   shell: /bin/bash
   # One Java Worker, a Temporal dev server, one code-server with the Java
   # language server (~1 GB on its own), and Maven Checks.

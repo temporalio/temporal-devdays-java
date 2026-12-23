@@ -3,7 +3,9 @@
 Every Java Track boots a Sandbox Image built `FROM` one shared base,
 `sandbox-base/`. The base holds JDK 21, Maven, the Temporal CLI, code-server
 with Java language support, watchexec, and the `workshop-check` and
-`workshop-solve` helpers. A Workshop's own `sandbox/Dockerfile` adds only its
+`workshop-solve` helpers, and the Control Panel (`sandbox-base/panel/`: the
+Temporal UI with a Worker and failure-condition dock, started only by Tracks
+that use it). A Workshop's own `sandbox/Dockerfile` adds only its
 Exercise and Solution code and a pre-warmed `~/.m2` cache.
 
 The Python repo copies its helpers byte-for-byte into each Workshop and repeats
