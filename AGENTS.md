@@ -30,6 +30,11 @@ between repos or changing the Sandbox Image.
   highlights, put each one's explanation next to its highlight (`note:` in the
   `shot()` marks), in blank space, never over code. Don't explain the numbers
   in the text below.
+- **Every UI we build is responsive.** The Control Panel, Deck components and
+  any page in a Sandbox fit the width they're given, from a phone-width
+  Instruqt tab to a wide monitor: nothing runs off the edge or needs a
+  sideways scroll. Rows wrap, and labels give way before controls do. Check a
+  UI change at 1600, 1150, 900, 700 and 420 px wide before calling it done.
 - **Every Workshop has one Level**: Foundations or Advanced.
 - **Solutions are proven**: `mvn test` in `solution/` must pass, using
   `TestWorkflowEnvironment`, or a dev server the test starts itself
