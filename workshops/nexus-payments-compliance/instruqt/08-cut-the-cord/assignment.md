@@ -2,8 +2,8 @@
 slug: cut-the-cord
 id: gek1jeyifqqg
 type: challenge
-title: "8. Cut the Cord"
-teaser: "Delete the last coupling: Compliance's Activity on the Payments Worker."
+title: 8. Cut the Cord
+teaser: 'Delete the last coupling: Compliance''s Activity on the Payments Worker.'
 notes:
 - type: text
   contents: |-
@@ -26,6 +26,7 @@ tabs:
   port: 8090
 difficulty: advanced
 timelimit: 840
+enhanced_loading: null
 ---
 
 # Predict
