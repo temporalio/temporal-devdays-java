@@ -5,6 +5,7 @@
 # really happens. Re-run after editing: python3 scenes/generate.py
 import html
 import os
+import re
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "instruqt", "assets")
 W, H = 760, 300
@@ -298,7 +299,7 @@ def cord(reveal):
     b = namespace(30, 40, 330, 190, "payments-namespace", C["pay"])
     b += namespace(470, 40, 260, 190, "compliance-namespace", C["comp"])
     b += worker(60, 190, "Payments Worker", None, 150)
-    b += box(395, 106, 60, 44, "EP", None, C["accent"], C["soft"])
+    b += box(385, 106, 80, 44, "Endpoint", None, C["accent"], C["soft"])
     b += box(500, 96, 200, 56, "ComplianceWorkflow", None, C["comp"])
     alive = [(0, False), (5.6, True), (T, True)] if reveal else [(0, False), (T, False)]
     b += worker(505, 190, "Compliance Worker", alive, 170)
@@ -372,7 +373,7 @@ def cutcord(reveal):
     b += text(64, 86, "Payments Worker", 12, C["muted"], 600)
     b += box(62, 98, 146, 56, "PaymentProcessing", "Workflow", C["pay"])
     act = box(216, 98, 112, 56, "Compliance", "Activity", C["comp"])
-    b += box(385, 106, 60, 44, "EP", None, C["accent"], C["soft"])
+    b += box(375, 106, 80, 44, "Endpoint", None, C["accent"], C["soft"])
     b += box(490, 100, 220, 56, "ComplianceWorkflow", "its own Worker", C["comp"])
     b += worker(505, 190, "Compliance Worker", None, 170)
     if not reveal:
@@ -406,7 +407,7 @@ def failing(reveal):
     b = namespace(30, 40, 330, 190, "payments-namespace", C["pay"])
     b += namespace(470, 40, 260, 190, "compliance-namespace", C["comp"])
     b += worker(60, 190, "Payments Worker", None, 150)
-    b += box(385, 106, 60, 44, "EP", None, C["accent"], C["soft"])
+    b += box(375, 106, 80, 44, "Endpoint", None, C["accent"], C["soft"])
     b += box(490, 64, 220, 44, "ComplianceWorkflow", None, C["comp"])
     b += box(490, 118, 130, 40, "check", "Activity", C["comp"])
     b += worker(505, 190, "Compliance Worker", None, 170)
@@ -445,24 +446,39 @@ svg("10-predict", failing(False), "Compliance's check fails 80% of the time whil
 svg("10-reveal", failing(True), "Retries happen inside Compliance's Namespace; Payments sees one running Nexus Operation that then completes")
 
 # --------------------------------------------------------------------------- 11: Compliance moves to Python
-def lang_tag(x, y, label, color):
-    return (f"<rect x='{x}' y='{y}' width='{len(label) * 7.6 + 16}' height='20' rx='10' fill='{color}'/>"
-            + text(x + 8, y + 14, label, 11.5, "#fff", 700, mono=True))
+LOGOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logos")
+
+
+def logo(name, x, y, size=24, extra=""):
+    """A language logo (Devicon, MIT), drawn inline so the scene still works inside an <img>."""
+    with open(os.path.join(LOGOS, name + ".svg")) as f:
+        inner = re.sub(r"^<svg[^>]*>|</svg>\s*$", "", f.read().strip())
+    return f"<svg x='{x}' y='{y}' width='{size}' height='{size}' viewBox='0 0 128 128' {extra}>{inner}</svg>"
+
+
+def lang_badge(ns_right, ns_top, name, color):
+    """A language logo on a Namespace's top-right border, mirroring the name pill on its top-left."""
+    cx = ns_right - 34
+    return (f"<circle cx='{cx}' cy='{ns_top}' r='19' fill='{C['surface']}' stroke='{color}' stroke-width='1.5'/>"
+            + logo(name, cx - 13, ns_top - 13, 26))
 
 
 def polyglot(reveal):
     b = namespace(30, 40, 330, 190, "payments-namespace", C["pay"])
     b += namespace(470, 40, 260, 190, "compliance-namespace", C["comp"])
     b += box(50, 70, 200, 56, "PaymentProcessing", "Workflow", C["pay"])
-    b += lang_tag(260, 86, "Java", C["pay"])
+    # Each Namespace shows its team's language in its top-right corner.
+    b += lang_badge(360, 40, "java", C["pay"])
     b += worker(60, 190, "Payments Worker", None, 150)
-    b += box(385, 106, 60, 44, "EP", None, C["accent"], C["soft"])
+    b += box(375, 106, 80, 44, "Endpoint", None, C["accent"], C["soft"])
     b += box(490, 70, 220, 56, "ComplianceNexusService", "checkCompliance", C["comp"])
     # The Java Compliance Worker goes away and a Python one takes its place.
     java = f"<g>{anim('opacity', [1, 1, 0, 0], [0, 1.2, 1.8, T])}" + worker(505, 140, "Compliance · Java", None, 170) + "</g>"
     py = (f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1], [0, 1.8, 2.4, T])}"
           + worker(505, 140, "Compliance · Python", None, 170) + "</g>")
     b += java + py
+    b += (f"<g>{anim('opacity', [1, 1, 0, 0], [0, 1.2, 1.8, T])}" + lang_badge(730, 40, "java", C["comp"]) + "</g>"
+          f"<g opacity='0'>{anim('opacity', [0, 0, 1, 1], [0, 1.8, 2.4, T])}" + lang_badge(730, 40, "python", C["comp"]) + "</g>")
     if not reveal:
         for i, lbl in enumerate("AC"):
             b += dot(lbl, [(90 + i * 40, 160), (90 + i * 40, 160)], [0, T], C["pay"], fade=([1, .5, 1], [0, T / 2, T]))
