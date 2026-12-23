@@ -28,7 +28,7 @@ mvn test        # Java 21, Maven 3.9; no Temporal server needed
 Four kinds of check, all in `mvn test`:
 
 - Compiling `src/main` type-checks every snippet against the Temporal Java SDK
-  1.40.0.
+  1.42.0.
 - `deck/SlidesMatchTest` fails when a slide and its snippet (or its parts)
   drift apart. Edit one, edit the other.
 - `deck/SlidesParseTest` parses every Java block in the Deck with JavaParser,

@@ -9,11 +9,11 @@ info: |
   Signals, Queries and Updates; then Child Workflows, Continue-As-New,
   Heartbeats, Sagas, versioning, data conversion, Schedules, Serverless
   Workers, AI integrations, Priority and Fairness, timeouts and retries, error
-  handling, observability and Worker tuning.
+  handling, Nexus, observability and Worker tuning.
 
   Pull the segments a Workshop needs with `src:` and leave the rest behind.
 author: Nikolay Advolodkin
-keywords: temporal,java,workflows,activities,workers,signals,queries,updates,patterns,saga,observability
+keywords: temporal,java,workflows,activities,workers,signals,queries,updates,patterns,saga,nexus,observability
 colorSchema: dark
 fonts:
   sans: "Inter"
@@ -74,6 +74,8 @@ themeConfig:
       label: Timeouts and Retry Policies
     - id: errors
       label: Error handling
+    - id: nexus
+      label: Nexus
     - id: observability
       label: Observability
     - id: tuning
@@ -88,7 +90,7 @@ variant: planet-teal
 
 <!--
 Temporal Essentials, the Foundations Deck for a Java Dev Day. Every snippet
-here is idiomatic Java 21 against the Temporal Java SDK 1.40.0, and the code on
+here is idiomatic Java 21 against the Temporal Java SDK 1.42.0, and the code on
 each slide is proven by the runnable snippets in `snippets/`.
 
 The opening follows decks/_template: cover, presenter, agenda
@@ -364,6 +366,10 @@ src: ./segments/23-timeouts-and-retries.md
 
 ---
 src: ./segments/24-error-handling.md
+---
+
+---
+src: ./segments/24b-nexus.md
 ---
 
 ---

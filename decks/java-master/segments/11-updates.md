@@ -126,7 +126,7 @@ run by UpdatesTest. `activities` is an Activity stub from
   arguments. The SDK calls it before the Workflow method and before any Update
   or Signal handler, so the validator never sees a balance of zero just because
   the Update arrived in the same Workflow Task as the start. It is marked
-  `@Experimental` in SDK 1.40.0.
+  `@Experimental` in SDK 1.42.0.
 - **Build 2 - the Workflow method.** It just waits. All the work happens in the
   handler.
 - **Build 3 - blocking work.** An Update handler can call Activities, sleep, and

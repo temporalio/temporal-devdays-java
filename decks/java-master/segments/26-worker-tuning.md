@@ -12,7 +12,7 @@ layout: section
 Source: PPT slides 187-206.
 
 The defaults on these slides are the Java SDK's, read from the
-`temporal-sdk` 1.40.0 source (`WorkerOptions`, `WorkerFactoryOptions`). If you
+`temporal-sdk` 1.42.0 source (`WorkerOptions`, `WorkerFactoryOptions`). If you
 deliver this against a newer SDK, re-check them: `TuningTest` asserts every
 default in the tables, and `TuningOptions.java` compiles every option name the
 slides use.
