@@ -149,6 +149,111 @@ Source: new for this Deck; no PPT slide.
 -->
 
 ---
+layout: default
+---
+
+# In production: Duolingo
+
+<div class="pop-grid" style="grid-template-columns: repeat(3, 1fr)">
+<div v-click class="pop-card">
+<div class="pop-icon"><TemporalIcon name="xmark-circle-solid" /></div>
+<strong>Before</strong>
+<p>Cloud Ops ran and approved every request by hand.</p>
+<span class="pop-chip">one team, the bottleneck</span>
+</div>
+<div v-click class="pop-card" style="border-color: var(--temporal-magenta)">
+<div class="pop-icon"><TemporalIcon primitive="Nexus Service" /></div>
+<strong>With Nexus</strong>
+<p>Teams call Cloud Ops' Workflows themselves. Approvals and access stay with Cloud Ops.</p>
+<span class="pop-chip">portal → Nexus → Cloud Ops</span>
+</div>
+<div v-click class="pop-card">
+<div class="pop-icon"><TemporalIcon name="check-circle" /></div>
+<strong>Result</strong>
+<p>20+ self-service Workflows from 6+ teams in a few months. Hundreds of hours saved.</p>
+<span class="pop-chip">minutes, not tickets</span>
+</div>
+</div>
+
+<div style="margin-top: 1.6rem; text-align: center; font-size: 0.75rem; opacity: 0.55">Source: Temporal case study, October 2025</div>
+
+<!--
+Source: Temporal's public case study, "Duolingo + Temporal Nexus"
+(temporal.io/resources/case-studies/duolingo-temporal-nexus, October 2025).
+Every figure here is quoted from it; don't add others.
+
+- **Before.** Cloud Operations owns Workflows other teams need, many with
+  approval steps. One shared Namespace would let anyone trigger or change
+  critical steps; separate Namespaces meant building an API layer plus retries
+  by hand. So Cloud Ops copied parameters out of help requests and was both
+  trigger and approver.
+- **With Nexus.** A self-service portal starts a Workflow in a shared
+  Namespace, which calls the owning team's Workflow through a Nexus Endpoint.
+  Approvals go through Slack, and each Worker gets only the access it needs:
+  the Worker that resizes databases can't delete cloud accounts.
+- **Result.** Cloud Ops and more than six other teams built over 20
+  self-service Workflows in a few months. Tasks that waited on Cloud Ops now
+  take minutes, and together they save hundreds of hours.
+
+This is the "Shared platform" card from the previous slide, in production.
+-->
+
+---
+layout: default
+---
+
+# In production: Netflix InfraAPI
+
+<div class="pop-grid" style="grid-template-columns: repeat(3, 1fr)">
+<div v-click class="pop-card">
+<div class="pop-icon"><TemporalIcon name="temporal-service" /></div>
+<strong>The goal</strong>
+<p>A control plane for control planes.</p>
+<span class="pop-chip">100,000s of resources</span>
+</div>
+<div v-click class="pop-card" style="border-color: var(--temporal-magenta)">
+<div class="pop-icon"><TemporalIcon primitive="Nexus Service" /></div>
+<strong>What they like</strong>
+<p>One global API contract. Each team owns its own infrastructure.</p>
+<span class="pop-chip">one contract, many owners</span>
+</div>
+<div v-click class="pop-card">
+<div class="pop-icon"><TemporalIcon primitive="Workflow" /></div>
+<strong>Why Temporal</strong>
+<p>Developers prefer plain code to a hand-built state machine.</p>
+<span class="pop-chip">code, not controllers</span>
+</div>
+</div>
+
+<div style="margin-top: 1.6rem; text-align: center; font-size: 0.75rem; opacity: 0.55">Source: "Temporal Nexus is now generally available", Temporal blog, March 2025</div>
+
+<!--
+Sources: Temporal's Nexus GA post, "Used in production by companies like
+Netflix and Miro"
+(temporal.io/blog/temporal-nexus-now-available#used-in-production-by-companies-like-netflix-and-miro,
+March 2025), and the "Use Case: InfraAPI" slide from the Netflix talk it links.
+Stick to what they say; don't add figures.
+
+The post: Netflix wants each team to own its own Namespace, and teams to call
+into each other's Workflows through a clean service contract. That's Nexus.
+
+- **The goal.** InfraAPI is Netflix's internal cloud platform, "a control plane
+  for control planes": every control plane offered with one consistent
+  interaction model. Think Kubernetes API Server without workload scheduling,
+  with lots of CRDs and hundreds of thousands (eventually millions) of
+  resources.
+- **What they like.** A single global API contract for any and all
+  infrastructure, with federated ownership: each team still owns its piece.
+  Nexus is how teams meet: the contract is shared, the implementation isn't.
+- **Why Temporal.** Kubernetes performed poorly for this use case, and their
+  developers didn't like its developer experience. Their line: developers
+  prefer the procedural programming of Temporal over building their own state
+  machine in a Controller.
+
+This is the "Team to team" card from two slides back, at platform scale.
+-->
+
+---
 layout: code-walkthrough
 heading: "The contract: a Nexus Service"
 notes:
