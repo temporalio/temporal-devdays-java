@@ -373,6 +373,24 @@ src: ./segments/24b-nexus.md
 ---
 
 ---
+layout: exercise
+minutes: 30
+heading: "Lab: Nexus"
+---
+
+<CopyLink href="https://t.mp/dd122326" />
+
+<!--
+The Nexus lab, after the Nexus Segment. Its Track lives outside this repo;
+the short link opens its Instruqt invite.
+
+The minutes are a planning figure, not the Track's measured time; trim them to
+fit the day.
+
+Leave this slide up while people open the lab.
+-->
+
+---
 src: ./segments/25-observability.md
 ---
 

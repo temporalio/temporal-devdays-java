@@ -44,6 +44,45 @@ with a thirty-second failure detection time.
 
 ---
 layout: default
+clicks: 3
+---
+
+# Without and with a Heartbeat Timeout
+
+<HeartbeatTimeline />
+
+<!--
+Source: new for this Deck; no PPT slide.
+
+Same Activity in both rows: a 60-minute Start-To-Close Timeout, about 50
+minutes of work, Heartbeats carrying progress, and the Worker crashes 10
+minutes in. The only difference: the bottom row sets a Heartbeat Timeout.
+
+- **Click 1, the crash.** Nothing tells Temporal the Worker is gone; the Task
+  just stops making progress.
+- **Click 2, no Heartbeat Timeout.** Heartbeats were recorded, but without a
+  Heartbeat Timeout the Temporal Service detects a failed Worker only at the
+  Start-To-Close Timeout, at 60 minutes. Fifty minutes of nothing. Attempt 2
+  still gets the last Heartbeat's details and resumes at minute 10, so it's
+  done around minute 100.
+- **Click 3, Heartbeat Timeout of 30 seconds** (`setHeartbeatTimeout`). The
+  Heartbeats stop at the crash, and 30 seconds later Temporal retries. Attempt
+  2 resumes at minute 10 the same way, and it's done before the top row has
+  even retried.
+
+Heartbeat details are the checkpoint; the Heartbeat Timeout is the alarm. You
+get the checkpoint either way, but only the timeout gets you back to work
+quickly. Docs: docs.temporal.io/encyclopedia/detecting-activity-failures#heartbeat-timeout
+("Without a Heartbeat Timeout, Heartbeat calls still deliver Cancellations, but
+the Temporal Service detects a failed Worker only at the Start-To-Close
+Timeout") and #heartbeat-details.
+
+The point: Start-To-Close says how long the work may take; the Heartbeat
+Timeout says how quickly you find out it died.
+-->
+
+---
+layout: default
 ---
 
 # Business benefits
